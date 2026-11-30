@@ -5,7 +5,7 @@ import { createClient } from '@supabase/supabase-js';
 import {
   CalendarDays, ChevronLeft, ChevronRight, Plus, Trash2, X, Save,
   AlertCircle, RefreshCw, MapPin, User, CheckCircle2, Clock, XCircle,
-  LayoutGrid, Calendar,
+  LayoutGrid, Calendar, ExternalLink, ChevronDown, Layers,
 } from 'lucide-react';
 
 // ── Supabase ─────────────────────────────────────────────────────────────────
@@ -13,8 +13,11 @@ const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
 // ── Types ─────────────────────────────────────────────────────────────────────
+// Evento = item exibido no calendário. Vem de duas fontes:
+//  · lançado aqui (tabela plano_anual_eventos)  → origem 'manual', editável
+//  · automático (view plano_anual_auto)         → origem = tela de origem, somente leitura
 interface Evento {
-  id: string;
+  id: string;                  // manual: uuid · automático: "<origem>:<origem_id>"
   titulo: string;
   categoria: string;
   data_inicio: string;
@@ -22,16 +25,34 @@ interface Evento {
   unidade: string | null;
   responsavel: string | null;
   status: string;
-  observacoes: string | null;
-  created_at: string;
-  updated_at: string;
+  observacoes: string | null;  // só nos eventos lançados aqui
+  origem: string;              // 'manual' ou chave da tela de origem (ver ORIGENS)
+  detalhe: string | null;      // só nos eventos automáticos
+}
+
+interface LinhaAuto {
+  origem: string;
+  origem_id: string;
+  titulo: string;
+  categoria: string;
+  data_inicio: string;
+  data_fim: string | null;
+  unidade: string | null;
+  responsavel: string | null;
+  status: string;
+  detalhe: string | null;
 }
 
 type View = 'calendario' | 'ano';
 
+interface PlanoAnualProps {
+  /** Abre outra tela do sistema (usado pelo botão "Abrir ..." dos eventos automáticos). */
+  onNavigate?: (tab: string) => void;
+}
+
 const CATEGORIAS = [
   'Auditoria', 'Recertificação', 'Calibração', 'Análise Crítica', 'Treinamento',
-  'Simulado', 'Inspeção', 'Reunião', 'Outros',
+  'Simulado', 'Inspeção', 'Reunião', 'Revisão', 'Vencimento', 'Prazo', 'Outros',
 ];
 const STATUS_OPTIONS = ['Planejado', 'Realizado', 'Cancelado'];
 const UNIDADES = ['Macaé', 'Rio das Ostras', 'Macaé e Rio das Ostras'];
@@ -52,8 +73,33 @@ const CAT_STYLE: Record<string, { chip: string; dot: string }> = {
   'Simulado':        { chip: 'bg-orange-500/20 text-orange-200 border-orange-500/40',    dot: 'bg-orange-400'  },
   'Inspeção':        { chip: 'bg-teal-500/20 text-teal-200 border-teal-500/40',          dot: 'bg-teal-400'    },
   'Reunião':         { chip: 'bg-indigo-500/20 text-indigo-200 border-indigo-500/40',    dot: 'bg-indigo-400'  },
+  'Revisão':         { chip: 'bg-fuchsia-500/20 text-fuchsia-200 border-fuchsia-500/40', dot: 'bg-fuchsia-400' },
+  'Vencimento':      { chip: 'bg-rose-500/20 text-rose-200 border-rose-500/40',          dot: 'bg-rose-400'    },
+  'Prazo':           { chip: 'bg-lime-500/20 text-lime-200 border-lime-500/40',          dot: 'bg-lime-400'    },
   'Outros':          { chip: 'bg-slate-500/20 text-slate-200 border-slate-500/40',       dot: 'bg-slate-400'   },
 };
+
+// Fontes de eventos. As chaves de origem automática são as da coluna "origem" da view
+// plano_anual_auto (supabase/migrations/20261130_plano_anual_auto.sql).
+// tab = id da aba no menu lateral; padrao = começa visível (false = volume grande, começa oculta).
+const ORIGENS: Record<string, { label: string; tab: string | null; padrao: boolean }> = {
+  'manual':        { label: 'Lançados aqui',            tab: null,                    padrao: true  },
+  'cipa':          { label: 'CIPA',                     tab: 'cipa',                  padrao: true  },
+  'procedimentos': { label: 'Procedimentos & POPs',     tab: 'procedimentos',         padrao: true  },
+  'doc-controle':  { label: 'Controle Documental',      tab: 'doc-controle',          padrao: true  },
+  'obrigacoes':    { label: 'Obrigações Legais',        tab: 'obrigacoes-legais',     padrao: true  },
+  'grl':           { label: 'Requisitos Legais (GRL)',  tab: 'requisitos-legais-grl', padrao: true  },
+  'objetivos':     { label: 'Objetivos e Metas',        tab: 'objetivos-metas',       padrao: true  },
+  'riscos':        { label: 'Riscos e Oportunidades',   tab: 'riscos-oportunidades',  padrao: true  },
+  'mudancas':      { label: 'Gestão de Mudanças',       tab: 'gestao-mudancas',       padrao: true  },
+  'certificados':  { label: 'Certificados',             tab: 'certificados',          padrao: false },
+  'treinamentos':  { label: 'Treinamentos',             tab: 'matriz',                padrao: false },
+  'epis':          { label: 'EPI / EPC',                tab: 'epi-epc',               padrao: false },
+};
+
+function infoOrigem(origem: string) {
+  return ORIGENS[origem] ?? { label: origem, tab: null, padrao: true };
+}
 
 interface FormState {
   titulo: string;
@@ -121,6 +167,17 @@ function emptyForm(data: string): FormState {
   };
 }
 
+function cmpEvento(a: Evento, b: Evento) {
+  return a.data_inicio.localeCompare(b.data_inicio) || a.titulo.localeCompare(b.titulo, 'pt-BR');
+}
+
+function msgErro(e: unknown) {
+  if (e && typeof e === 'object' && 'message' in e && typeof (e as { message: unknown }).message === 'string') {
+    return (e as { message: string }).message;
+  }
+  return 'erro desconhecido';
+}
+
 function StatusIcon({ status, size = 12 }: { status: string; size?: number }) {
   if (status === 'Realizado') return <CheckCircle2 size={size} className="text-emerald-400 shrink-0" />;
   if (status === 'Cancelado') return <XCircle size={size} className="text-slate-500 shrink-0" />;
@@ -128,7 +185,7 @@ function StatusIcon({ status, size = 12 }: { status: string; size?: number }) {
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
-export default function PlanoAnual() {
+export default function PlanoAnual({ onNavigate }: PlanoAnualProps) {
   const [supabase] = useState(() => createClient(SB_URL, SB_KEY));
   const [hojeIso] = useState(hojeLocal);
 
@@ -142,27 +199,70 @@ export default function PlanoAnual() {
   const [mes,  setMes]  = useState(() => Number(hojeIso.slice(5, 7)) - 1);
   const [diaSel, setDiaSel] = useState<string | null>(null);
   const [ocultas, setOcultas] = useState<Set<string>>(new Set());
+  const [origensOcultas, setOrigensOcultas] = useState<Set<string>>(
+    () => new Set(Object.keys(ORIGENS).filter(k => !ORIGENS[k].padrao))
+  );
+  const [fontesAbertas, setFontesAbertas] = useState(false);
+  const [detalheAuto, setDetalheAuto] = useState<Evento | null>(null);
 
   const [modal, setModal] = useState<{ open: boolean; editing: Evento | null }>({ open: false, editing: null });
   const [form,  setForm]  = useState<FormState>(() => emptyForm(hojeLocal()));
 
   // ── Load ──────────────────────────────────────────────────────────────────
+  // Eventos lançados nesta tela
+  async function fetchManuais(): Promise<Evento[]> {
+    const { data, error: err } = await supabase
+      .from('plano_anual_eventos')
+      .select('id, titulo, categoria, data_inicio, data_fim, unidade, responsavel, status, observacoes');
+    if (err) throw err;
+    return (data ?? []).map(r => ({ ...r, origem: 'manual', detalhe: null }));
+  }
+
+  // Eventos automáticos (view somente leitura). Pagina de 1000 em 1000 para nunca truncar.
+  async function fetchAuto(): Promise<Evento[]> {
+    const tamanho = 1000;
+    const linhas: LinhaAuto[] = [];
+    for (let de = 0; ; de += tamanho) {
+      const { data, error: err } = await supabase
+        .from('plano_anual_auto')
+        .select('origem, origem_id, titulo, categoria, data_inicio, data_fim, unidade, responsavel, status, detalhe')
+        .order('data_inicio')
+        .order('origem')
+        .order('origem_id')
+        .range(de, de + tamanho - 1);
+      if (err) throw err;
+      linhas.push(...((data ?? []) as LinhaAuto[]));
+      if (!data || data.length < tamanho) break;
+    }
+    return linhas.map(l => ({
+      id: `${l.origem}:${l.origem_id}`,
+      titulo: l.titulo,
+      categoria: l.categoria,
+      data_inicio: l.data_inicio,
+      data_fim: l.data_fim,
+      unidade: l.unidade,
+      responsavel: l.responsavel,
+      status: l.status,
+      observacoes: null,
+      origem: l.origem,
+      detalhe: l.detalhe,
+    }));
+  }
+
   async function loadAll() {
     setLoading(true);
     setError(null);
-    try {
-      const { data, error: err } = await supabase
-        .from('plano_anual_eventos')
-        .select('*')
-        .order('data_inicio')
-        .order('titulo');
-      if (err) throw err;
-      setEventos(data ?? []);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Erro ao carregar eventos');
-    } finally {
-      setLoading(false);
-    }
+    const [manuais, auto] = await Promise.allSettled([fetchManuais(), fetchAuto()]);
+    const lista: Evento[] = [];
+    const falhas: string[] = [];
+    if (manuais.status === 'fulfilled') lista.push(...manuais.value);
+    else falhas.push(`eventos lançados aqui (${msgErro(manuais.reason)})`);
+    if (auto.status === 'fulfilled') lista.push(...auto.value);
+    else falhas.push(`eventos automáticos (${msgErro(auto.reason)})`);
+    lista.sort(cmpEvento);
+    setEventos(lista);
+    if (falhas.length > 0) setError(`Não foi possível carregar: ${falhas.join(' e ')}.`);
+    setLoading(false);
   }
 
   // Initial load — avoids react-hooks/set-state-in-effect
@@ -196,6 +296,20 @@ export default function PlanoAnual() {
       if (n.has(c)) n.delete(c); else n.add(c);
       return n;
     });
+  }
+
+  function toggleOrigem(o: string) {
+    setOrigensOcultas(prev => {
+      const n = new Set(prev);
+      if (n.has(o)) n.delete(o); else n.add(o);
+      return n;
+    });
+  }
+
+  // Lançado aqui → abre para editar · automático → abre o detalhe (somente leitura)
+  function openEvento(e: Evento) {
+    if (e.origem === 'manual') openEdit(e);
+    else setDetalheAuto(e);
   }
 
   // ── Modal / CRUD ──────────────────────────────────────────────────────────
@@ -275,18 +389,30 @@ export default function PlanoAnual() {
   }
 
   // ── Derivados ─────────────────────────────────────────────────────────────
-  const visiveis = eventos.filter(e => !ocultas.has(e.categoria));
+  // Filtros: categoria (legenda) e fonte (seletor "Fontes"). KPIs, próximos e calendário usam o mesmo recorte.
+  const visiveis = eventos.filter(e => !ocultas.has(e.categoria) && !origensOcultas.has(e.origem));
   const atrasado = (e: Evento) => e.status === 'Planejado' && (e.data_fim ?? e.data_inicio) < hojeIso;
 
-  const doAno = eventos.filter(e => e.data_inicio.startsWith(`${ano}-`));
+  const doAno = visiveis.filter(e => e.data_inicio.startsWith(`${ano}-`));
   const kpiTotal      = doAno.length;
   const kpiRealizados = doAno.filter(e => e.status === 'Realizado').length;
   const kpiAFazer     = doAno.filter(e => e.status === 'Planejado' && !atrasado(e)).length;
   const kpiAtrasados  = doAno.filter(atrasado).length;
 
-  const proximos = eventos
+  const proximos = visiveis
     .filter(e => e.status === 'Planejado' && (e.data_fim ?? e.data_inicio) >= hojeIso)
     .slice(0, 4);
+
+  // Fontes presentes: quantidade de eventos de cada origem no ano exibido (mesmo recorte dos KPIs, sem o filtro de fonte)
+  const eventosAnoSemFiltroFonte = eventos.filter(
+    e => !ocultas.has(e.categoria) && e.data_inicio.startsWith(`${ano}-`)
+  );
+  const origensLista = [
+    ...Object.keys(ORIGENS),
+    ...Array.from(new Set(eventos.map(e => e.origem))).filter(o => !(o in ORIGENS)),
+  ];
+  const origensAtivas = origensLista.filter(o => !origensOcultas.has(o)).length;
+  const origemDet = detalheAuto ? infoOrigem(detalheAuto.origem) : null;
 
   // Eventos por dia (para o mês exibido), expandindo períodos
   const porDia = new Map<string, Evento[]>();
@@ -329,7 +455,7 @@ export default function PlanoAnual() {
                 Plano Geral Anual
                 {loading && <RefreshCw size={14} className="text-slate-500 animate-spin" />}
               </h1>
-              <p className="text-xs text-slate-500">Agenda do QSMS — auditorias, recertificações, calibrações e demais eventos</p>
+              <p className="text-xs text-slate-500">Agenda do QSMS — o que você lança aqui e o que vem automático das demais telas</p>
             </div>
           </div>
           <button
@@ -410,7 +536,7 @@ export default function PlanoAnual() {
               {proximos.map(e => (
                 <button
                   key={e.id}
-                  onClick={() => openEdit(e)}
+                  onClick={() => openEvento(e)}
                   className="flex items-center gap-3 text-left rounded-lg px-3 py-2 hover:bg-slate-800/50 transition-colors"
                 >
                   <span className={`w-2 h-2 rounded-full shrink-0 ${(CAT_STYLE[e.categoria] ?? CAT_STYLE['Outros']).dot}`} />
@@ -442,6 +568,49 @@ export default function PlanoAnual() {
               </button>
             );
           })}
+        </div>
+
+        {/* Fontes: o que vem automático de cada tela */}
+        <div>
+          <button
+            onClick={() => setFontesAbertas(v => !v)}
+            className="inline-flex items-center gap-2 text-xs text-slate-400 hover:text-slate-200 transition-colors"
+            aria-expanded={fontesAbertas}
+          >
+            <Layers size={13} />
+            Fontes automáticas · {origensAtivas} de {origensLista.length} ativas
+            <ChevronDown size={13} className={`transition-transform ${fontesAbertas ? 'rotate-180' : ''}`} />
+          </button>
+          {fontesAbertas && (
+            <div className="mt-2 rounded-xl border border-slate-800/60 bg-slate-900/40 p-3">
+              <p className="text-xs text-slate-500 mb-2">
+                Tudo que é lançado nestas telas aparece aqui sozinho. Certificados, treinamentos e EPIs começam
+                ocultos por terem muitos itens; ative quando quiser ver.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {origensLista.map(o => {
+                  const oculta = origensOcultas.has(o);
+                  const qtd = eventosAnoSemFiltroFonte.filter(e => e.origem === o).length;
+                  return (
+                    <button
+                      key={o}
+                      onClick={() => toggleOrigem(o)}
+                      aria-pressed={!oculta}
+                      className={`inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border transition-colors ${
+                        oculta
+                          ? 'border-slate-800 text-slate-600'
+                          : 'border-amber-500/40 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20'
+                      }`}
+                      title={oculta ? 'Mostrar no calendário' : 'Ocultar do calendário'}
+                    >
+                      {infoOrigem(o).label}
+                      <span className={oculta ? 'text-slate-700' : 'text-amber-400/80'}>{qtd}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* ── Calendário mensal ── */}
@@ -479,9 +648,11 @@ export default function PlanoAnual() {
                         {evs.slice(0, 3).map(e => (
                           <button
                             key={e.id}
-                            onClick={ev => { ev.stopPropagation(); openEdit(e); }}
-                            title={`${e.titulo} — ${e.status}`}
+                            onClick={ev => { ev.stopPropagation(); openEvento(e); }}
+                            title={`${e.titulo} — ${e.status}${e.origem !== 'manual' ? ` · ${infoOrigem(e.origem).label}` : ''}`}
                             className={`w-full text-left truncate text-[11px] leading-tight px-1.5 py-0.5 rounded border ${
+                              e.origem !== 'manual' ? 'border-dashed' : ''
+                            } ${
                               (CAT_STYLE[e.categoria] ?? CAT_STYLE['Outros']).chip
                             } ${e.status === 'Cancelado' ? 'opacity-50 line-through' : ''}`}
                           >
@@ -517,7 +688,7 @@ export default function PlanoAnual() {
                   {eventosDoDiaSel.map(e => (
                     <button
                       key={e.id}
-                      onClick={() => openEdit(e)}
+                      onClick={() => openEvento(e)}
                       className="w-full text-left flex items-start gap-3 rounded-lg border border-slate-800/60 bg-slate-950/40 hover:bg-slate-800/40 p-3 transition-colors"
                     >
                       <span className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${(CAT_STYLE[e.categoria] ?? CAT_STYLE['Outros']).dot}`} />
@@ -525,6 +696,9 @@ export default function PlanoAnual() {
                         <p className="text-sm font-medium text-slate-100">{e.titulo}</p>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-slate-500">
                           <span>{e.categoria}</span>
+                          {e.origem !== 'manual' && (
+                            <span className="inline-flex items-center gap-1 text-amber-400/80"><Layers size={11} />{infoOrigem(e.origem).label}</span>
+                          )}
                           <span>{periodo(e)}</span>
                           {e.unidade && <span className="inline-flex items-center gap-1"><MapPin size={11} />{e.unidade}</span>}
                           {e.responsavel && <span className="inline-flex items-center gap-1"><User size={11} />{e.responsavel}</span>}
@@ -563,7 +737,7 @@ export default function PlanoAnual() {
                     {doMes.map(e => (
                       <button
                         key={e.id}
-                        onClick={() => openEdit(e)}
+                        onClick={() => openEvento(e)}
                         className="w-full flex items-center gap-2 text-left rounded-md px-1.5 py-1 hover:bg-slate-800/50 transition-colors"
                       >
                         <span className={`w-2 h-2 rounded-full shrink-0 ${(CAT_STYLE[e.categoria] ?? CAT_STYLE['Outros']).dot}`} />
@@ -581,6 +755,90 @@ export default function PlanoAnual() {
           </div>
         )}
       </div>
+
+      {/* ── Detalhe de evento automático (somente leitura) ── */}
+      {detalheAuto && origemDet && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div role="dialog" aria-label="Evento automático" className="bg-slate-900 border border-slate-700/60 rounded-2xl w-full max-w-lg shadow-2xl max-h-[90vh] flex flex-col">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800/60">
+              <div className="flex items-center gap-2">
+                <Layers size={18} className="text-amber-400" />
+                <h2 className="text-base font-semibold text-slate-100">Evento automático</h2>
+              </div>
+              <button onClick={() => setDetalheAuto(null)} className="text-slate-400 hover:text-slate-200" aria-label="Fechar">
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto px-6 py-5 space-y-4 flex-1">
+              <p className="text-base font-semibold text-slate-100">{detalheAuto.titulo}</p>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <span className={`text-xs px-2 py-0.5 rounded border ${(CAT_STYLE[detalheAuto.categoria] ?? CAT_STYLE['Outros']).chip}`}>
+                  {detalheAuto.categoria}
+                </span>
+                <span className={`inline-flex items-center gap-1 text-xs ${atrasado(detalheAuto) ? 'text-red-300' : 'text-slate-400'}`}>
+                  <StatusIcon status={detalheAuto.status} size={13} />
+                  {atrasado(detalheAuto) ? 'Atrasado' : detalheAuto.status}
+                </span>
+              </div>
+
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3 text-sm">
+                <div>
+                  <dt className="text-xs text-slate-500">Data</dt>
+                  <dd className="text-slate-200">
+                    {fmtDate(detalheAuto.data_inicio)}
+                    {detalheAuto.data_fim && detalheAuto.data_fim !== detalheAuto.data_inicio && ` a ${fmtDate(detalheAuto.data_fim)}`}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-slate-500">Origem</dt>
+                  <dd className="text-slate-200">{origemDet.label}</dd>
+                </div>
+                {detalheAuto.unidade && (
+                  <div>
+                    <dt className="text-xs text-slate-500">Unidade</dt>
+                    <dd className="text-slate-200">{detalheAuto.unidade}</dd>
+                  </div>
+                )}
+                {detalheAuto.responsavel && (
+                  <div>
+                    <dt className="text-xs text-slate-500">Responsável</dt>
+                    <dd className="text-slate-200">{detalheAuto.responsavel}</dd>
+                  </div>
+                )}
+                {detalheAuto.detalhe && (
+                  <div className="sm:col-span-2">
+                    <dt className="text-xs text-slate-500">Detalhes</dt>
+                    <dd className="text-slate-200 break-words">{detalheAuto.detalhe}</dd>
+                  </div>
+                )}
+              </dl>
+
+              <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-amber-200/90">
+                Vem automaticamente de <strong>{origemDet.label}</strong>. Para alterar, edite lá: o calendário se atualiza sozinho.
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-slate-800/60">
+              <button
+                onClick={() => setDetalheAuto(null)}
+                className="px-4 py-2 rounded-lg text-sm text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors"
+              >
+                Fechar
+              </button>
+              {origemDet.tab && onNavigate && (
+                <button
+                  onClick={() => { const tab = origemDet.tab!; setDetalheAuto(null); onNavigate(tab); }}
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-amber-700 hover:bg-amber-600 text-white transition-colors"
+                >
+                  <ExternalLink size={14} /> Abrir {origemDet.label}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Modal: Evento ── */}
       {modal.open && (

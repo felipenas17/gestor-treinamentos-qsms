@@ -1749,7 +1749,7 @@ export default function GestorTreinamentosApp() {
             <GrlRelatorios />
           )}
           {currentTab === 'plano-anual' && (
-            <PlanoAnual />
+            <PlanoAnual onNavigate={setCurrentTab} />
           )}
         </main>
       </div>

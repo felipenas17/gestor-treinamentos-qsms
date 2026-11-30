@@ -207,6 +207,19 @@ export function Sidebar({ currentTab, onSelectTab }: SidebarProps) {
     });
   };
 
+  // Quando a aba muda por fora do menu (ex.: botão "Abrir ..." do Plano Geral Anual),
+  // abre o módulo e o grupo dela. Só abre; nunca fecha o que o usuário deixou aberto.
+  const [tabAnterior, setTabAnterior] = useState(currentTab);
+  if (tabAnterior !== currentTab) {
+    setTabAnterior(currentTab);
+    if (!openModules.has(activeModuleId)) {
+      setOpenModules(prev => new Set(prev).add(activeModuleId));
+    }
+    if (activeGroupId && !openGroups.has(activeGroupId)) {
+      setOpenGroups(prev => new Set(prev).add(activeGroupId));
+    }
+  }
+
   const handleSelectTab = (tabId: string, moduleId: string) => {
     setOpenModules(prev => {
       const next = new Set(prev);
