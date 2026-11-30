@@ -155,10 +155,10 @@ FROM doc_control d
 WHERE d.expiry_date IS NOT NULL
 
 UNION ALL
--- Obrigações Legais · próximo vencimento
+-- Condicionantes (antigas Obrigações Legais) · próximo vencimento
 SELECT 'obrigacoes'::text,
        ('obr:' || o.id::text)::text,
-       ('Prazo legal: ' || o.title)::text,
+       ('Condicionante: ' || o.title)::text,
        'Prazo'::text,
        o.next_due_date,
        o.next_due_date,

@@ -454,7 +454,7 @@ export function LegalObligationsScreen({
             <ClipboardCheck className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-slate-900">Obrigações Legais</h1>
+            <h1 className="text-lg font-bold text-slate-900">Condicionantes</h1>
             <p className="text-xs text-slate-400">Controle de cumprimento de requisitos periódicos</p>
           </div>
         </div>
@@ -463,7 +463,7 @@ export function LegalObligationsScreen({
           className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow-sm"
         >
           <Plus className="w-3.5 h-3.5" />
-          Nova Obrigação
+          Nova Condicionante
         </button>
       </div>
 
@@ -509,7 +509,7 @@ export function LegalObligationsScreen({
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
           <input
             type="text"
-            placeholder="Buscar obrigação, responsável…"
+            placeholder="Buscar condicionante, responsável…"
             value={search}
             onChange={e => setSearch(e.target.value)}
             className="w-full pl-8 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
@@ -545,7 +545,7 @@ export function LegalObligationsScreen({
       {filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <ClipboardCheck className="w-12 h-12 text-slate-200 mb-3" />
-          <p className="text-sm font-semibold text-slate-400">Nenhuma obrigação encontrada</p>
+          <p className="text-sm font-semibold text-slate-400">Nenhuma condicionante encontrada</p>
           <p className="text-xs text-slate-300 mt-1">
             {obligations.length === 0
               ? 'Cadastre os requisitos periódicos das licenças da empresa.'
@@ -556,7 +556,7 @@ export function LegalObligationsScreen({
               onClick={() => setIsNewOpen(true)}
               className="mt-4 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg"
             >
-              + Nova Obrigação
+              + Nova Condicionante
             </button>
           )}
         </div>
@@ -566,7 +566,7 @@ export function LegalObligationsScreen({
             <table className="w-full text-xs">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-100">
-                  <th className="text-left px-4 py-2.5 font-semibold text-slate-500">Obrigação</th>
+                  <th className="text-left px-4 py-2.5 font-semibold text-slate-500">Condicionante</th>
                   <th className="text-left px-4 py-2.5 font-semibold text-slate-500 whitespace-nowrap">Frequência</th>
                   <th className="text-left px-4 py-2.5 font-semibold text-slate-500 whitespace-nowrap">Base</th>
                   <th className="text-left px-4 py-2.5 font-semibold text-slate-500 whitespace-nowrap">Responsável</th>
@@ -654,7 +654,7 @@ export function LegalObligationsScreen({
             </table>
           </div>
           <div className="px-4 py-2 border-t border-slate-100 text-xs text-slate-400">
-            {filtered.length} obrigação{filtered.length !== 1 ? 'ões' : ''}
+            {filtered.length} condicionante{filtered.length !== 1 ? 's' : ''}
           </div>
         </div>
       )}

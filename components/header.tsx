@@ -26,9 +26,10 @@ export function Header({
       case 'auditoria-plano':    return 'Plano Anual da Auditoria Interna';
       case 'auditoria-relatorio': return 'Relatório da Auditoria Interna';
       case 'auditoria-interna':  return 'Auditoria Interna — Diagnóstico Automático do SGI';
+      case 'mapeamento-processos': return 'Mapeamento de Processos — Fluxos Operacionais';
       case 'procedimentos':      return 'Procedimentos & POPs — Biblioteca Documental';
       case 'doc-controle':       return 'Controle Documental — Licenças e Autorizações';
-      case 'obrigacoes-legais':  return 'Obrigações Legais — Cumprimento e Prazos';
+      case 'obrigacoes-legais':  return 'Condicionantes — Cumprimento e Prazos';
       // SMS / Treinamentos
       case 'dashboard':          return 'Dashboard de Treinamentos — Painel Geral';
       case 'provas':             return 'Gestão de Provas & Links de Avaliação';
@@ -62,9 +63,10 @@ export function Header({
       case 'auditoria-plano':    return 'SGI / Auditoria Interna / Plano Anual';
       case 'auditoria-relatorio': return 'SGI / Auditoria Interna / Relatório';
       case 'auditoria-interna':  return 'SGI / Auditoria Interna / Diagnóstico Automático';
-      case 'procedimentos':      return 'SGI / Procedimentos & POPs';
-      case 'doc-controle':       return 'SGI / Controle Documental';
-      case 'obrigacoes-legais':  return 'SGI / Obrigações Legais';
+      case 'mapeamento-processos': return 'SGI / Gestão de Processos / Mapeamento';
+      case 'procedimentos':      return 'SGI / Gestão de Processos / Procedimentos & POPs';
+      case 'obrigacoes-legais':  return 'SGI / Gestão de Documentos / Condicionantes';
+      case 'doc-controle':       return 'SGI / Gestão de Documentos / Controle Documental';
       // SMS / Treinamentos
       case 'dashboard':          return 'SMS / Treinamentos / Dashboard';
       case 'provas':             return 'SMS / Treinamentos / Provas & Links';

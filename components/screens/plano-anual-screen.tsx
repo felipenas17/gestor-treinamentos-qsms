@@ -87,7 +87,7 @@ const ORIGENS: Record<string, { label: string; tab: string | null; padrao: boole
   'cipa':          { label: 'CIPA',                     tab: 'cipa',                  padrao: true  },
   'procedimentos': { label: 'Procedimentos & POPs',     tab: 'procedimentos',         padrao: true  },
   'doc-controle':  { label: 'Controle Documental',      tab: 'doc-controle',          padrao: true  },
-  'obrigacoes':    { label: 'Obrigações Legais',        tab: 'obrigacoes-legais',     padrao: true  },
+  'obrigacoes':    { label: 'Condicionantes',           tab: 'obrigacoes-legais',     padrao: true  },
   'grl':           { label: 'Requisitos Legais (GRL)',  tab: 'requisitos-legais-grl', padrao: true  },
   'objetivos':     { label: 'Objetivos e Metas',        tab: 'objetivos-metas',       padrao: true  },
   'riscos':        { label: 'Riscos e Oportunidades',   tab: 'riscos-oportunidades',  padrao: true  },

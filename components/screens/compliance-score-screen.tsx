@@ -260,7 +260,7 @@ export function ComplianceScoreScreen({ score, onRefresh }: ComplianceScoreScree
             Score de Conformidade Global
           </h1>
           <p className="text-sm text-slate-500 mt-0.5">
-            Índice consolidado — Documentos · Obrigações Legais · Treinamentos · NCs
+            Índice consolidado — Documentos · Condicionantes · Treinamentos · NCs
           </p>
         </div>
         <button
@@ -396,7 +396,7 @@ export function ComplianceScoreScreen({ score, onRefresh }: ComplianceScoreScree
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mt-3">
             {[
               { icon: <FileText className="w-3.5 h-3.5 text-blue-500" />, label: 'Documentos', rule: 'Status = "Vigente" → conforme' },
-              { icon: <Scale className="w-3.5 h-3.5 text-purple-500" />, label: 'Obrigações Legais', rule: 'Status = "Vigente" → conforme' },
+              { icon: <Scale className="w-3.5 h-3.5 text-purple-500" />, label: 'Condicionantes', rule: 'Status = "Vigente" → conforme' },
               { icon: <GraduationCap className="w-3.5 h-3.5 text-emerald-500" />, label: 'Treinamentos', rule: 'Status = "Certificado" → conforme' },
               { icon: <ClipboardList className="w-3.5 h-3.5 text-orange-500" />, label: 'Não Conformidades', rule: 'Status = "Encerrada" → conforme' },
             ].map((item) => (

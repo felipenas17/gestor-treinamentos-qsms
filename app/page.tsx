@@ -250,7 +250,7 @@ export default function GestorTreinamentosApp() {
     const docIndefinido  = documents.filter((d) => !d.docStatus || d.docStatus === 'Indefinido').length;
     const docScore       = documents.length ? (docVigente / documents.length) * 100 : 0;
 
-    // ── Obrigações Legais ──────────────────────────────────────────────────────
+    // ── Condicionantes ──────────────────────────────────────────────────────
     const oblVigente = obligations.filter((o) => o.status === 'Vigente').length;
     const oblProximo = obligations.filter((o) => o.status === 'Próximo').length;
     const oblVencido = obligations.filter((o) => o.status === 'Vencido').length;
@@ -291,7 +291,7 @@ export default function GestorTreinamentosApp() {
         const days = Math.floor((new Date(o.nextDueDate).getTime() - now.getTime()) / 86400000);
         if (days <= 60) {
           alerts.push({
-            id: o.id, module: 'Obrigações Legais', label: o.title,
+            id: o.id, module: 'Condicionantes', label: o.title,
             daysUntilExpiry: days,
             severity: days < 0 ? 'expired' : days <= 30 ? 'critical' : 'warning',
           });
@@ -338,7 +338,7 @@ export default function GestorTreinamentosApp() {
         ],
       },
       {
-        module: 'Obrigações Legais', compliant: oblVigente, total: obligations.length, score: oblScore,
+        module: 'Condicionantes', compliant: oblVigente, total: obligations.length, score: oblScore,
         breakdown: [
           { label: 'Vigente', count: oblVigente, variant: 'green' },
           { label: 'Próximo', count: oblProximo, variant: 'yellow' },
@@ -1087,10 +1087,10 @@ export default function GestorTreinamentosApp() {
   }) => {
     const result = await saveLegalObligation(data);
     if (result.error) {
-      showToast('Erro ao salvar obrigação: ' + result.error, 'error');
+      showToast('Erro ao salvar condicionante: ' + result.error, 'error');
       return;
     }
-    showToast(`Obrigação "${data.title}" cadastrada ✓`);
+    showToast(`Condicionante "${data.title}" cadastrada ✓`);
     const dbObs = await fetchLegalObligations();
     if (dbObs) setObligations(mapObligations(dbObs));
   }, [showToast, mapObligations]);
