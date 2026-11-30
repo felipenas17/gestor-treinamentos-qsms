@@ -141,7 +141,7 @@ const MODULES: Module[] = [
     id: 'sms',
     label: 'SMS',
     icon: Shield,
-    groups: [
+    children: [
       {
         id: 'treinamentos',
         label: 'Treinamentos',
@@ -159,9 +159,17 @@ const MODULES: Module[] = [
         icon: ShieldCheck,
         items: [
           { id: 'programas-sst', label: 'Programas SST', sublabel: 'Documentos e Laudos', icon: FileText },
-          { id: 'acidentes-indicadores', label: 'TFCA / TFSA', sublabel: 'Indicadores de Acidentes', icon: Activity },
           { id: 'pt-pet',  label: 'PT / PET',   sublabel: 'Permissões de Trabalho',  icon: FileCheck2 },
           { id: 'epi-epc', label: 'EPI / EPC',  sublabel: 'Gestão de Equipamentos',  icon: Shield     },
+        ],
+      },
+      {
+        id: 'incidentes',
+        label: 'Incidentes / Desvios',
+        icon: Activity,
+        items: [
+          { id: 'acidentes-indicadores', label: 'TFCA / TFSA', sublabel: 'Indicadores de Acidentes', icon: Activity },
+          { id: 'acidentes-rem',         label: 'REM',         sublabel: 'Resumo Estatístico Mensal', icon: BarChart3 },
         ],
       },
       {
@@ -170,9 +178,9 @@ const MODULES: Module[] = [
         icon: AlertTriangle,
         items: [
           { id: 'laaipr', label: 'LAAIPR', sublabel: 'Aspectos, Impactos e Riscos', icon: Layers },
-          { id: 'cipa', label: 'CIPA', sublabel: 'Comissão Interna de Prevenção', icon: HardHat },
         ],
       },
+      { id: 'cipa', label: 'CIPA', sublabel: 'Comissão Interna de Prevenção', icon: HardHat },
       {
         id: 'gestao-ambiental',
         label: 'Gestão Ambiental',

@@ -67,6 +67,8 @@ function tfcaBand(tfca: number): { label: string; color: string; bgColor: string
 // ──────────────────────────────────────────────
 interface AccidentIndicatorsScreenProps {
   onToast?: (msg: string, type?: 'success' | 'error') => void;
+  /** 'indicadores' = TFCA/TFSA (Dashboard + Consolidado) · 'rem' = lançamento mensal do REM */
+  modo?: 'indicadores' | 'rem';
 }
 
 function emptyRow(site: AccidentSite, year: number, month: number): Partial<AccidentRem> {
@@ -115,7 +117,7 @@ function KpiCard({
 // ──────────────────────────────────────────────
 // Main Component
 // ──────────────────────────────────────────────
-export function AccidentIndicatorsScreen({ onToast }: AccidentIndicatorsScreenProps) {
+export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: AccidentIndicatorsScreenProps) {
   const currentYear = new Date().getFullYear();
   const [rows, setRows] = useState<AccidentRem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -129,7 +131,7 @@ export function AccidentIndicatorsScreen({ onToast }: AccidentIndicatorsScreenPr
   const [filterSite, setFilterSite] = useState<AccidentSite | 'Todos'>('Todos');
 
   // tabs: agora inclui consolidado (8)
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'rem' | 'consolidado'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'rem' | 'consolidado'>(modo === 'rem' ? 'rem' : 'dashboard');
 
   // edit state
   const [editingRow, setEditingRow] = useState<Partial<AccidentRem> | null>(null);
@@ -301,7 +303,10 @@ export function AccidentIndicatorsScreen({ onToast }: AccidentIndicatorsScreenPr
       setDeleteConfirm(false);
       await fetchRows();
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : 'Erro ao salvar';
+      const duplicado = (e as { code?: string } | null)?.code === '23505';
+      const msg = duplicado
+        ? 'Já existe um registro REM para esta base neste mês — edite o existente'
+        : e instanceof Error ? e.message : 'Erro ao salvar';
       onToast?.(msg, 'error');
     } finally {
       setSaving(false);
@@ -393,10 +398,10 @@ export function AccidentIndicatorsScreen({ onToast }: AccidentIndicatorsScreenPr
               <div className="w-8 h-8 rounded-lg bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
                 <Activity className="w-4 h-4 text-orange-500" />
               </div>
-              <h1 className="text-xl font-bold text-slate-900 dark:text-slate-50">TFCA / TFSA</h1>
+              <h1 className="text-xl font-bold text-slate-900 dark:text-slate-50">{modo === 'rem' ? 'REM' : 'TFCA / TFSA'}</h1>
             </div>
             <p className="text-sm text-slate-500 dark:text-slate-400 ml-10.5">
-              Indicadores de Frequência de Acidentes · {filterSite === 'Todos' ? 'Todos os sites' : filterSite} · {filterYear}
+              {modo === 'rem' ? 'Resumo Estatístico Mensal' : 'Indicadores de Frequência de Acidentes'} · {filterSite === 'Todos' ? 'Todos os sites' : filterSite} · {filterYear}
             </p>
           </div>
 
@@ -422,7 +427,8 @@ export function AccidentIndicatorsScreen({ onToast }: AccidentIndicatorsScreenPr
                 {['Todos', ...SITES].map(s => <option key={s} value={s}>{s}</option>)}
               </select>
             </div>
-            {/* Meta configurável (7) */}
+            {/* Meta configurável (7) — só nos indicadores */}
+            {modo === 'indicadores' && (
             <button
               onClick={() => setShowMetaConfig(v => !v)}
               className={`flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg border transition-colors ${
@@ -434,11 +440,12 @@ export function AccidentIndicatorsScreen({ onToast }: AccidentIndicatorsScreenPr
               <Settings className="w-3.5 h-3.5" />
               Meta: {metaTfca}
             </button>
+            )}
           </div>
         </div>
 
         {/* Meta config inline (7) */}
-        {showMetaConfig && (
+        {modo === 'indicadores' && showMetaConfig && (
           <div className="mt-3 flex items-center gap-3 px-3 py-2.5 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
             <Settings className="w-4 h-4 text-blue-500 shrink-0" />
             <span className="text-xs font-medium text-blue-700 dark:text-blue-300">Meta TFCA:</span>
@@ -456,9 +463,10 @@ export function AccidentIndicatorsScreen({ onToast }: AccidentIndicatorsScreenPr
           </div>
         )}
 
-        {/* Tabs */}
+        {/* Tabs — o REM tem tela própria no menu; aqui ficam só os indicadores */}
+        {modo === 'indicadores' && (
         <div className="flex gap-1 mt-4 border-b border-slate-200 dark:border-slate-700 -mb-4">
-          {(['dashboard', 'rem', 'consolidado'] as const).map(tab => (
+          {(['dashboard', 'consolidado'] as const).map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
@@ -468,10 +476,11 @@ export function AccidentIndicatorsScreen({ onToast }: AccidentIndicatorsScreenPr
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
               }`}
             >
-              {tab === 'dashboard' ? 'Dashboard' : tab === 'rem' ? 'Resumo Estatístico (REM)' : 'Consolidado'}
+              {tab === 'dashboard' ? 'Dashboard' : 'Consolidado'}
             </button>
           ))}
         </div>
+        )}
       </div>
 
       {/* ── Content ── */}

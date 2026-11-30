@@ -1714,6 +1714,9 @@ export default function GestorTreinamentosApp() {
           {currentTab === 'acidentes-indicadores' && (
             <AccidentIndicatorsScreen onToast={showToast} />
           )}
+          {currentTab === 'acidentes-rem' && (
+            <AccidentIndicatorsScreen modo="rem" onToast={showToast} />
+          )}
           {currentTab === 'pt-pet' && (
             <PtPetScreen onToast={showToast} />
           )}

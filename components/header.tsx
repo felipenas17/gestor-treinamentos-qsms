@@ -38,6 +38,7 @@ export function Header({
       // SMS / Programas SST
       case 'programas-sst':      return 'Programas SST — Documentos e Laudos';
       case 'acidentes-indicadores': return 'TFCA / TFSA — Indicadores de Acidentes';
+      case 'acidentes-rem':      return 'REM — Resumo Estatístico Mensal';
       case 'pt-pet':             return 'PT / PET — Permissões de Trabalho';
       case 'epi-epc':            return 'EPI / EPC — Gestão de Equipamentos';
       // SMS / Gestão de Riscos
@@ -74,12 +75,13 @@ export function Header({
       case 'matriz':             return 'SMS / Treinamentos / Matriz & Colaboradores';
       // SMS / Programas SST
       case 'programas-sst':      return 'SMS / Programas SST';
-      case 'acidentes-indicadores': return 'SMS / Programas SST / TFCA·TFSA';
+      case 'acidentes-indicadores': return 'SMS / Incidentes / Desvios / TFCA·TFSA';
+      case 'acidentes-rem':      return 'SMS / Incidentes / Desvios / REM';
       case 'pt-pet':             return 'SMS / Programas SST / PT·PET';
       case 'epi-epc':            return 'SMS / Programas SST / EPI·EPC';
       // SMS / Gestão de Riscos
       case 'laaipr':             return 'SMS / Gestão de Riscos / LAAIPR';
-      case 'cipa':               return 'SMS / Gestão de Riscos / CIPA';
+      case 'cipa':               return 'SMS / CIPA';
       // SMS / Gestão Ambiental
       case 'indicadores-ambientais': return 'SMS / Gestão Ambiental / Indicadores';
       case 'residuos-ete':       return 'SMS / Gestão Ambiental / Resíduos · ETE';
