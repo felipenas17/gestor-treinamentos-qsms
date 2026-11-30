@@ -28,6 +28,7 @@ import {
   Target,
   Handshake,
   Scale,
+  CalendarDays,
 } from 'lucide-react';
 
 interface NavItem {
@@ -82,6 +83,7 @@ const MODULES: Module[] = [
     icon: BarChart3,
     items: [
       { id: 'relatorio', label: 'Painel Geral', sublabel: 'Visão Consolidada', icon: BarChart3 },
+      { id: 'plano-anual', label: 'Plano Geral Anual', sublabel: 'Calendário do QSMS', icon: CalendarDays },
     ],
   },
   {

@@ -17,6 +17,7 @@ export function Header({
     switch (currentTab) {
       // Visão Geral
       case 'relatorio':          return 'Painel Geral de Conformidade Operacional';
+      case 'plano-anual':        return 'Plano Geral Anual — Agenda do QSMS';
       // SGI
       case 'conformidade':       return 'Score de Conformidade — Índice Global SGI';
       case 'nc-capa':            return 'RNC — Registro de Não Conformidade';
@@ -50,6 +51,7 @@ export function Header({
     switch (currentTab) {
       // Visão Geral
       case 'relatorio':          return 'SGI / Visão Geral';
+      case 'plano-anual':        return 'SGI / Visão Geral / Plano Geral Anual';
       // SGI
       case 'conformidade':       return 'SGI / Score de Conformidade';
       case 'nc-capa':            return 'SGI / Não Conformidade / RNC';
