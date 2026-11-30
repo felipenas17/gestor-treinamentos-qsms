@@ -44,6 +44,8 @@ import ObjetivosMetas from '@/components/screens/objetivos-metas-screen';
 import PartesInteressadas from '@/components/screens/partes-interessadas-screen';
 import GrlRelatorios from '@/components/screens/grl-relatorios-screen';
 import PlanoAnual from '@/components/screens/plano-anual-screen';
+import AuditoriaPlano from '@/components/screens/auditoria-plano-screen';
+import AuditoriaRelatorio from '@/components/screens/auditoria-relatorio-screen';
 // import { ImportDocumentModal } from '@/components/modals/import-document-modal'; // modal não ativo
 
 import {
@@ -1750,6 +1752,12 @@ export default function GestorTreinamentosApp() {
           )}
           {currentTab === 'plano-anual' && (
             <PlanoAnual onNavigate={setCurrentTab} />
+          )}
+          {currentTab === 'auditoria-plano' && (
+            <AuditoriaPlano onNavigate={setCurrentTab} />
+          )}
+          {currentTab === 'auditoria-relatorio' && (
+            <AuditoriaRelatorio onNavigate={setCurrentTab} />
           )}
         </main>
       </div>

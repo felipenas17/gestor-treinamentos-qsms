@@ -23,7 +23,9 @@ export function Header({
       case 'nc-capa':            return 'RNC — Registro de Não Conformidade';
       case 'nc-roi':             return 'ROI — Registro de Ocorrência Interna';
       case 'nc-dashboard':       return 'Dashboard de Não Conformidades';
-      case 'auditoria-interna':  return 'Auditoria Interna — Diagnóstico Automático';
+      case 'auditoria-plano':    return 'Plano Anual da Auditoria Interna';
+      case 'auditoria-relatorio': return 'Relatório da Auditoria Interna';
+      case 'auditoria-interna':  return 'Auditoria Interna — Diagnóstico Automático do SGI';
       case 'procedimentos':      return 'Procedimentos & POPs — Biblioteca Documental';
       case 'doc-controle':       return 'Controle Documental — Licenças e Autorizações';
       case 'obrigacoes-legais':  return 'Obrigações Legais — Cumprimento e Prazos';
@@ -57,7 +59,9 @@ export function Header({
       case 'nc-capa':            return 'SGI / Não Conformidade / RNC';
       case 'nc-roi':             return 'SGI / Não Conformidade / ROI';
       case 'nc-dashboard':       return 'SGI / Não Conformidade / Dashboard';
-      case 'auditoria-interna':  return 'SGI / Auditoria Interna';
+      case 'auditoria-plano':    return 'SGI / Auditoria Interna / Plano Anual';
+      case 'auditoria-relatorio': return 'SGI / Auditoria Interna / Relatório';
+      case 'auditoria-interna':  return 'SGI / Auditoria Interna / Diagnóstico Automático';
       case 'procedimentos':      return 'SGI / Procedimentos & POPs';
       case 'doc-controle':       return 'SGI / Controle Documental';
       case 'obrigacoes-legais':  return 'SGI / Obrigações Legais';

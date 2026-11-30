@@ -8,6 +8,8 @@
 -- Para ligar uma nova fonte: acrescentar um SELECT (UNION ALL) abaixo e registrar a
 -- origem em components/screens/plano-anual-screen.tsx (constante ORIGENS).
 --
+-- Ordem de execução: 20261130_auditoria_interna.sql (cria as tabelas de auditoria) vem antes deste.
+--
 -- Colunas: origem, origem_id, titulo, categoria, data_inicio, data_fim (sempre preenchida),
 --          unidade, responsavel, status (Planejado | Realizado | Cancelado), detalhe
 
@@ -296,7 +298,46 @@ SELECT 'epis'::text,
        nullif(concat_ws(' · ', e.tipo, e.categoria, e.fabricante), '')::text
 FROM epis e
 WHERE e.ca_validade IS NOT NULL
-  AND coalesce(e.status, 'ativo') ILIKE 'ativ%';
+  AND coalesce(e.status, 'ativo') ILIKE 'ativ%'
+
+UNION ALL
+-- Auditoria Interna · Plano Anual da Auditoria (requer 20261130_auditoria_interna.sql)
+SELECT 'auditorias'::text,
+       ('plano:' || a.id::text)::text,
+       ('Auditoria interna: ' || a.titulo)::text,
+       'Auditoria'::text,
+       a.data_inicio,
+       coalesce(a.data_fim, a.data_inicio),
+       a.unidade::text,
+       a.auditor_lider::text,
+       (CASE a.status WHEN 'Concluída' THEN 'Realizado'
+                      WHEN 'Cancelada' THEN 'Cancelado'
+                      ELSE 'Planejado' END)::text,
+       nullif(concat_ws(' · ',
+         nullif(array_to_string(a.normas, ', '), ''),
+         nullif(btrim(regexp_replace(coalesce(a.escopo, ''), '\s+', ' ', 'g')), ''),
+         CASE WHEN nullif(btrim(coalesce(a.equipe, '')), '') IS NOT NULL THEN 'Equipe: ' || btrim(a.equipe) END
+       ), '')::text
+FROM auditoria_plano a
+
+UNION ALL
+-- Auditoria Interna · Relatórios sem item no plano (os vinculados já aparecem pelo plano)
+SELECT 'auditorias-relatorios'::text,
+       ('rel:' || r.id::text)::text,
+       ('Auditoria interna: ' || r.titulo)::text,
+       'Auditoria'::text,
+       r.data_auditoria,
+       coalesce(r.data_fim, r.data_auditoria),
+       r.unidade::text,
+       r.auditor_lider::text,
+       'Realizado'::text,
+       nullif(concat_ws(' · ',
+         nullif(array_to_string(r.normas, ', '), ''),
+         nullif(btrim(regexp_replace(coalesce(r.escopo, ''), '\s+', ' ', 'g')), ''),
+         CASE WHEN nullif(btrim(coalesce(r.equipe, '')), '') IS NOT NULL THEN 'Equipe: ' || btrim(r.equipe) END
+       ), '')::text
+FROM auditoria_relatorios r
+WHERE r.plano_id IS NULL;
 
 COMMENT ON VIEW plano_anual_auto IS
   'Plano Geral Anual: eventos automáticos (somente leitura) vindos das demais telas do SGI.';

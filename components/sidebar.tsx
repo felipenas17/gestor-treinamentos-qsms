@@ -102,7 +102,16 @@ const MODULES: Module[] = [
           { id: 'nc-dashboard', label: 'Dashboard', sublabel: 'RNC × ROI — Indicadores',        icon: BarChart3    },
         ],
       },
-      { id: 'auditoria-interna', label: 'Auditoria Interna',    sublabel: 'Diagnóstico Automático',  icon: ClipboardCheck },
+      {
+        id: 'grupo-auditoria-interna',
+        label: 'Auditoria Interna',
+        icon: ClipboardCheck,
+        items: [
+          { id: 'auditoria-plano',     label: 'Plano Anual',            sublabel: 'Programa de Auditorias',    icon: CalendarDays   },
+          { id: 'auditoria-relatorio', label: 'Relatório',              sublabel: 'Resultados e Constatações', icon: FileText       },
+          { id: 'auditoria-interna',   label: 'Diagnóstico Automático', sublabel: 'Checklist do SGI',          icon: ClipboardCheck },
+        ],
+      },
       { id: 'procedimentos',     label: 'Procedimentos & POPs', sublabel: 'Revisões e Vigência',     icon: FileText       },
       { id: 'doc-controle',      label: 'Controle Documental',  sublabel: 'Licenças e Autorizações', icon: Shield         },
       { id: 'obrigacoes-legais', label: 'Obrigações Legais',    sublabel: 'Cumprimento e Prazos',    icon: ClipboardCheck },
