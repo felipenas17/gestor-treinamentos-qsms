@@ -97,12 +97,16 @@ export function ProceduresScreen({
   }, [procedures]);
 
   // Contadores de status documental para o painel de resumo
-  const docStatusCounts = useMemo(() => ({
-    vencido:     procedures.filter(p => p.docRevisionStatus === 'Vencido').length,
-    paraRevisao: procedures.filter(p => p.docRevisionStatus === 'Para Revisão').length,
-    vigente:     procedures.filter(p => p.docRevisionStatus === 'Vigente').length,
-    indefinido:  procedures.filter(p => !p.docRevisionStatus || p.docRevisionStatus === 'Indefinido').length,
-  }), [procedures]);
+  // Documentos arquivados (obsoletos) não entram na contagem de revisão
+  const docStatusCounts = useMemo(() => {
+    const vivos = procedures.filter(p => p.status !== 'Arquivado');
+    return {
+      vencido:     vivos.filter(p => p.docRevisionStatus === 'Vencido').length,
+      paraRevisao: vivos.filter(p => p.docRevisionStatus === 'Para Revisão').length,
+      vigente:     vivos.filter(p => p.docRevisionStatus === 'Vigente').length,
+      indefinido:  vivos.filter(p => !p.docRevisionStatus || p.docRevisionStatus === 'Indefinido').length,
+    };
+  }, [procedures]);
 
   // Filtered procedures
   const filtered = useMemo(() => {
@@ -117,9 +121,10 @@ export function ProceduresScreen({
         const matchesRole = selectedRole === 'Todos' || p.associatedRole === selectedRole;
         const matchesStatus = selectedStatus === 'Todos' || p.status === selectedStatus;
         const matchesDocStatus = selectedDocStatus === 'Todos'
-          || (selectedDocStatus === 'Indefinido'
-              ? !p.docRevisionStatus || p.docRevisionStatus === 'Indefinido'
-              : p.docRevisionStatus === selectedDocStatus);
+          || (p.status !== 'Arquivado'
+              && (selectedDocStatus === 'Indefinido'
+                  ? !p.docRevisionStatus || p.docRevisionStatus === 'Indefinido'
+                  : p.docRevisionStatus === selectedDocStatus));
 
         return matchesSearch && matchesSector && matchesRole && matchesStatus && matchesDocStatus;
       })
@@ -128,7 +133,7 @@ export function ProceduresScreen({
         if (selectedOrder === 'Menor Conformidade') return a.complianceRate - b.complianceRate;
         return a.code.localeCompare(b.code);
       });
-  }, [procedures, searchTerm, selectedSector, selectedRole, selectedStatus, selectedOrder]);
+  }, [procedures, searchTerm, selectedSector, selectedRole, selectedStatus, selectedDocStatus, selectedOrder]);
 
   const getStatusBadge = (status: ProcedureStatus) => {
     switch (status) {
