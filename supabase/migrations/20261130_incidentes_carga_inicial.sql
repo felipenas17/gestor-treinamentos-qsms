@@ -65,7 +65,6 @@ ON CONFLICT (numero) DO NOTHING;
 INSERT INTO alertas_sms (numero, data_emissao, titulo, tipo, incidente_id, descricao, causas_imediatas, recomendacoes, recomendacoes_adicionais, impactos_riscos, observacoes)
 SELECT v.numero, v.data_emissao, v.titulo, v.tipo, i.id, v.descricao, v.causas, v.rec, v.rec2, v.imp, v.obs
 FROM (VALUES
-  ($q$001/2021$q$, DATE '2021-12-03', $q$INCIDENTE PESSOAL COM LESÃO NO PÉ$q$, $q$Incidente interno$q$, NULL, NULL, NULL, NULL, NULL, NULL, $q$Registrado na planilha de acidentes. O documento do alerta ainda não foi anexado.$q$),
   ($q$001/2023$q$, DATE '2023-02-22', $q$ACIDENTE DE TRAJETO$q$, $q$Incidente interno$q$, $q$001/2023$q$, NULL, NULL, NULL, NULL, NULL, $q$Registrado na planilha de acidentes. O documento do alerta ainda não foi anexado.$q$),
   ($q$002/2023$q$, DATE '2023-07-15', $q$QUEDA MESMO NIVEL$q$, $q$Incidente interno$q$, $q$002/2023$q$, NULL, NULL, NULL, NULL, NULL, $q$Registrado na planilha de acidentes. O documento do alerta ainda não foi anexado.$q$),
   ($q$001/2024$q$, DATE '2024-02-17', $q$ERGONOMIA$q$, $q$Incidente interno$q$, $q$001/2024$q$, $q$Após atividade de limpeza, processo habitual, de tanque da unidade P76, retirada de resíduo com pá, durante seu período de descanso, o colaborador queixou-se de dores nas costas, sendo diretamente direcionado à unidade de atendimento do cliente para avaliação. Colaborador desembarcado para maiores investigações médicas sobre os sintomas.$q$, $q$Fadiga
