@@ -353,10 +353,10 @@ WHERE NOT EXISTS (SELECT 1 FROM public.indicadores_analises);
 INSERT INTO public.indicadores_acoes (indicador_id, ano, trimestre, acao, prazo, responsavel, status)
 SELECT i.id, v.ano, v.trimestre, v.acao, v.prazo, v.responsavel, v.status
 FROM (VALUES
-  ('prazo-liberacao', 2026, 1, 'Mapeamento de Processos para verificar possíveis falhas', '2025-06-01'::date, 'QSMS/Comercial', 'Concluída'),
+  ('prazo-liberacao', 2026, 1, 'Mapeamento de Processos para verificar possíveis falhas', '2026-06-01'::date, 'QSMS/Comercial', 'Concluída'),
   ('prazo-liberacao', 2026, 3, 'Reorganização do time e processos operacionais para atendimento a meta determinada', '2026-12-01'::date, 'Rodrigo Cardoso', 'Em andamento'),
   ('conformidade-rdo', 2026, 2, 'acompanhamento das ações definidas nas NC com os clientes (prazo: Conforme RNC)', NULL::date, 'QSMS / OP', 'Em andamento'),
-  ('compras', 2026, 2, 'Continuar monitorando os processos e indicadores', '2025-12-01'::date, 'Elenilson', 'Em andamento'),
+  ('compras', 2026, 2, 'Continuar monitorando os processos e indicadores', '2026-12-01'::date, 'Elenilson', 'Em andamento'),
   ('vcp', 2026, 1, 'Acompanhar evolução', '2026-09-01'::date, 'Diogo Sermoud', 'Concluída'),
   ('acidentes-reportaveis', 2026, 1, 'Monitorar as alterações de setores para verificar se todos estão aptos para as atividades', '2026-12-01'::date, 'José Hugo', 'Concluída'),
   ('acidentes-reportaveis', 2026, 2, 'definição de novas ferramentas para desenvolvimento de colaboradores quanto a SST', '2026-09-01'::date, 'José Hugo', 'Concluída'),
