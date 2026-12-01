@@ -1,18 +1,19 @@
 /**
  * Edge Function: alertas-vencimento
- * Cron diário (08h BRT) — verifica treinamentos, documentos e obrigações.
- * Envia e-mails individuais (treinamentos) + digest QSMS (todos os módulos) via Resend.
+ * Cron diário (08h BRT) — verifica treinamentos, controle documental e condicionantes.
+ * Envia e-mails individuais (treinamentos) + resumo diário para o QSMS (todos os módulos) via Resend.
  *
- * Segredos necessários (supabase secrets set):
- *   RESEND_API_KEY   — chave da API Resend (https://resend.com)
- *   QSMS_EMAIL       — destinatário do digest (ex: qsms@tigerrentank.com.br)
- *   APP_URL          — URL do app (ex: https://app.tigerrentank.com.br)
+ * Segredos (Supabase → Edge Functions → Secrets):
+ *   RESEND_API_KEY   — chave da API Resend (https://resend.com). Sem ela a função roda em modo SIMULADO (não envia nada).
+ *   (a senha do agendamento fica na tabela app_segredos, chave cron_secret; a função só responde se ela vier no
+ *    cabeçalho x-cron-secret — quem agenda é o pg_cron, que lê a mesma senha da tabela)
+ *   QSMS_EMAIL       — destinatário do resumo diário (padrão: qsms@tigerrentank.com.br)
+ *   FROM_EMAIL       — remetente, de um domínio verificado no Resend (padrão: QSMS Tiger Rentank <qsms@tigerrentank.com.br>)
  *
- * Deploy:
- *   supabase functions deploy alertas-vencimento --project-ref zwmqiuemrsyjauvohgtl
+ * Teste sem enviar nada: chamar com ?dry=1 (devolve o que seria enviado).
  *
- * Cron (pg_cron via Supabase Dashboard → Edge Functions → Schedule):
- *   "0 11 * * *"  =>  08:00 BRT (UTC-3)
+ * Agendamento: pg_cron chama esta função todo dia às 11:00 UTC (08:00 BRT) — ver
+ * supabase/migrations/20261201_alertas_vencimento_cron.sql
  */
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -23,9 +24,10 @@ const supabase = createClient(
 );
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
-const FROM_EMAIL    = 'QSMS Tiger Rentank <qsms@tigerrentank.com.br>';
+const FROM_EMAIL    = Deno.env.get('FROM_EMAIL') || 'QSMS Tiger Rentank <qsms@tigerrentank.com.br>';
 const QSMS_EMAIL    = Deno.env.get('QSMS_EMAIL') || 'qsms@tigerrentank.com.br';
-const APP_URL       = Deno.env.get('APP_URL')    || 'https://app.tigerrentank.com.br';
+
+type Envio = 'enviado' | 'simulado' | 'falhou';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -48,10 +50,10 @@ function shouldAlert(d: number): boolean {
   return d === -1 || d % 7 === 0; // dia seguinte ao vencimento + semanalmente
 }
 
-async function sendEmail(to: string, subject: string, html: string): Promise<boolean> {
-  if (!RESEND_API_KEY) {
-    console.log(`[MOCK] → ${to} | ${subject}`);
-    return true;
+async function sendEmail(to: string, subject: string, html: string, dry = false): Promise<Envio> {
+  if (dry || !RESEND_API_KEY) {
+    console.log(`[SIMULADO] → ${to} | ${subject}`);
+    return 'simulado';
   }
   try {
     const res = await fetch('https://api.resend.com/emails', {
@@ -64,12 +66,12 @@ async function sendEmail(to: string, subject: string, html: string): Promise<boo
     });
     if (!res.ok) {
       console.error('Resend error:', res.status, await res.text());
-      return false;
+      return 'falhou';
     }
-    return true;
+    return 'enviado';
   } catch (e) {
     console.error('sendEmail exception:', e);
-    return false;
+    return 'falhou';
   }
 }
 
@@ -124,12 +126,9 @@ function buildTrainingEmail(
         : 'Seu certificado está próximo do vencimento. Realize a avaliação de reciclagem antes do prazo para manter sua certificação ativa.'
       }
     </p>
-    <div style="text-align:center;margin:24px 0">
-      <a href="${APP_URL}/provas"
-         style="background:#2563eb;color:#fff;padding:10px 24px;border-radius:8px;text-decoration:none;font-weight:600;font-size:13px">
-        Realizar Avaliação de Reciclagem
-      </a>
-    </div>
+    <p style="color:#334155;font-size:13px;line-height:1.6;margin:20px 0">
+      Para agendar a reciclagem, procure o setor de QSMS (qsms@tigerrentank.com.br).
+    </p>
     <p style="color:#94a3b8;font-size:11px;margin-top:24px;border-top:1px solid #e2e8f0;padding-top:12px">
       Tiger Rentank do Brasil — QSMS Offshore | Petrobras · PRIO · Clariant · MODEC<br>
       E-mail automático. Dúvidas: qsms@tigerrentank.com.br
@@ -144,7 +143,7 @@ function buildDigestEmail(
   date: string,
   trainings: DigestRow[],
   docs: DigestRow[],
-  obrigacoes: DigestRow[],
+  condicionantes: DigestRow[],
   enviados: number
 ): string {
   const kpi = (label: string, val: number, color: string) => `
@@ -167,7 +166,7 @@ function buildDigestEmail(
       ${tableRows(rows)}
     </table>`;
 
-  const total = trainings.length + docs.length + obrigacoes.length;
+  const total = trainings.length + docs.length + condicionantes.length;
 
   return `
 <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;padding:24px">
@@ -179,12 +178,12 @@ function buildDigestEmail(
     <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap">
       ${kpi('Treinamentos', trainings.length, '#ef4444')}
       ${kpi('Documentos', docs.length, '#f59e0b')}
-      ${kpi('Obrigações', obrigacoes.length, '#8b5cf6')}
+      ${kpi('Condicionantes', condicionantes.length, '#8b5cf6')}
       ${kpi('E-mails enviados', enviados, '#10b981')}
     </div>
     ${total === 0
       ? '<p style="color:#10b981;font-weight:600;font-size:14px">✅ Nenhum alerta crítico hoje. Sistema operando normalmente.</p>'
-      : section('Treinamentos', trainings, '👷') + section('Controle Documental', docs, '📄') + section('Obrigações Legais', obrigacoes, '⚖️')
+      : section('Treinamentos', trainings, '👷') + section('Controle Documental', docs, '📄') + section('Condicionantes', condicionantes, '⚖️')
     }
     <p style="color:#94a3b8;font-size:11px;margin-top:24px;border-top:1px solid #e2e8f0;padding-top:12px">
       Gerado automaticamente às 08:00 BRT · Tiger Rentank QSMS · Sistema SGI
@@ -195,22 +194,29 @@ function buildDigestEmail(
 
 // ─── Handler principal ────────────────────────────────────────────────────────
 
-Deno.serve(async (_req) => {
+Deno.serve(async (req) => {
+  // Só o agendamento pode disparar (a função envia e-mails). Sem senha configurada, recusa.
+  const { data: seg } = await supabase.from('app_segredos').select('valor').eq('chave', 'cron_secret').maybeSingle();
+  const esperado = (seg?.valor as string | undefined) ?? '';
+  if (!esperado || req.headers.get('x-cron-secret') !== esperado) {
+    return new Response(JSON.stringify({ error: 'não autorizado' }), { status: 401, headers: { 'Content-Type': 'application/json' } });
+  }
   try {
-    console.log('[alertas-vencimento] Iniciando...');
+    const dry = new URL(req.url).searchParams.get('dry') === '1';
+    console.log(`[alertas-vencimento] Iniciando...${dry ? ' (teste, sem envio)' : ''}`);
     const today = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
-    let enviados = 0;
+    const contagem: Record<Envio, number> = { enviado: 0, simulado: 0, falhou: 0 };
 
     const trainingDigest: DigestRow[] = [];
     const docDigest: DigestRow[]      = [];
-    const obrigDigest: DigestRow[]    = [];
+    const condDigest: DigestRow[]    = [];
 
     // ── 1. Treinamentos ──────────────────────────────────────────────────────
     const { data: trainings, error: tErr } = await supabase
       .from('trainings')
       .select(`
         id, validity_date, status,
-        employees (name, email),
+        employees (name, email, status),
         procedures (code, name)
       `)
       .in('status', ['Certificado', 'Reciclar', 'Vencido'])
@@ -224,6 +230,7 @@ Deno.serve(async (_req) => {
       const d = daysUntil(row.validity_date);
       if (d === null || !shouldAlert(d)) continue;
 
+      if (row.employees?.status && row.employees.status !== 'Ativo') continue; // desligados não entram
       const empName  = row.employees?.name  || 'Colaborador';
       const empEmail = row.employees?.email as string | undefined;
       const procCode = row.procedures?.code || '—';
@@ -235,11 +242,10 @@ Deno.serve(async (_req) => {
         const subject = d < 0
           ? `🔴 Certificado vencido: ${procCode} | Tiger Rentank QSMS`
           : `⚠️ Reciclagem em ${d}d: ${procCode} | Tiger Rentank QSMS`;
-        const ok = await sendEmail(
+        contagem[await sendEmail(
           empEmail, subject,
-          buildTrainingEmail(empName, procCode, procName, row.validity_date, d)
-        );
-        if (ok) enviados++;
+          buildTrainingEmail(empName, procCode, procName, row.validity_date, d), dry
+        )]++;
       }
     }
 
@@ -263,8 +269,8 @@ Deno.serve(async (_req) => {
       });
     }
 
-    // ── 3. Obrigações Legais ─────────────────────────────────────────────────
-    const { data: obrigacoes, error: oErr } = await supabase
+    // ── 3. Condicionantes (tabela legal_obligations) ─────────────────────────
+    const { data: condicionantes, error: oErr } = await supabase
       .from('legal_obligations')
       .select('id, title, next_due_date, responsible, base')
       .not('next_due_date', 'is', null);
@@ -273,10 +279,10 @@ Deno.serve(async (_req) => {
       console.error('[alertas-vencimento] legal_obligations query error:', oErr.message);
     }
 
-    for (const o of (obrigacoes || []) as any[]) {
+    for (const o of (condicionantes || []) as any[]) {
       const d = daysUntil(o.next_due_date);
       if (d === null || !shouldAlert(d)) continue;
-      obrigDigest.push({
+      condDigest.push({
         label: o.title,
         d,
         extra: o.responsible || undefined,
@@ -284,24 +290,28 @@ Deno.serve(async (_req) => {
     }
 
     // ── 4. Digest para QSMS ──────────────────────────────────────────────────
-    const total = trainingDigest.length + docDigest.length + obrigDigest.length;
+    const total = trainingDigest.length + docDigest.length + condDigest.length;
     const digestSubject = total > 0
       ? `📊 Resumo QSMS — ${total} alerta${total !== 1 ? 's' : ''} | ${today}`
       : `✅ Resumo QSMS — Tudo em dia | ${today}`;
 
-    const digestOk = await sendEmail(
+    const digestStatus = await sendEmail(
       QSMS_EMAIL,
       digestSubject,
-      buildDigestEmail(today, trainingDigest, docDigest, obrigDigest, enviados)
+      buildDigestEmail(today, trainingDigest, docDigest, condDigest, contagem.enviado), dry
     );
-    if (digestOk) enviados++;
+    contagem[digestStatus]++;
 
     const summary = {
       date: today,
+      modo: dry ? 'teste' : RESEND_API_KEY ? 'envio' : 'simulado (sem RESEND_API_KEY)',
       trainings: trainingDigest.length,
       docs: docDigest.length,
-      obrigacoes: obrigDigest.length,
-      enviados,
+      condicionantes: condDigest.length,
+      enviados: contagem.enviado,
+      simulados: contagem.simulado,
+      falhas: contagem.falhou,
+      ...(dry ? { digest: { trainings: trainingDigest, docs: docDigest, condicionantes: condDigest } } : {}),
     };
 
     console.log('[alertas-vencimento] ✅', JSON.stringify(summary));
