@@ -323,7 +323,7 @@ export function DashboardScreen({
                 return (
                   <div key={item.month} className="flex-1 flex flex-col items-center gap-1 group relative">
                     {/* Tooltip on hover */}
-                    <div className="absolute -top-10 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900 text-white text-[10px] rounded px-2 py-1 pointer-events-none whitespace-nowrap z-10 font-mono">
+                    <div className="max-md:hidden absolute -top-10 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900 text-white text-[10px] rounded px-2 py-1 pointer-events-none whitespace-nowrap z-10 font-mono">
                       {item.reciclagens} reciclagens | {item.vencimentos} vencimentos
                     </div>
 

@@ -51,6 +51,9 @@ export interface MatrizRegra {
   prazo_dias: number | null;
 }
 
+/** o que o Score Global precisa da Matriz */
+export interface MatrizDados { docs: MatrizDoc[]; registros: MatrizRegistro[]; regras: MatrizRegra[] }
+
 export interface MatrizRevisao {
   id: string;
   numero: number;
@@ -404,4 +407,85 @@ export function conferirProcedimentos(controle: MatrizDoc[], procs: ProcRef[]): 
 /** cabeçalho da matriz: revisão mais recente do controle de revisões */
 export function ultimaRevisaoMatriz(revs: MatrizRevisao[]): MatrizRevisao | null {
   return revs.length ? [...revs].sort((a, b) => b.numero - a.numero)[0] : null;
+}
+
+// ── Score Global de Conformidade e alertas ──────────────────────────────────
+// A Matriz entra no Score como mais um módulo. Regras (todas visíveis na tela "Score de Conformidade"):
+//  • conta o DOCUMENTO (código + título), não cada cópia: o documento vale a pior cópia — um mural velho = documento vencido;
+//  • conforme = não está vencido (Crítico e Atenção continuam conformes, mas geram alerta);
+//  • ficam de fora: obsoletos, itens sem prazo calculável (ex.: formulários) e registros externos que já estão no
+//    Controle Documental (mesmo código), para a mesma licença não pesar duas vezes.
+
+export type FaixaScore = 'vencido' | 'critico' | 'atencao' | 'vigente';
+
+export const AREA_REGISTROS = 'Registros Externos';
+
+export interface ItemScoreMatriz {
+  area: string;
+  rotulo: string;
+  faixa: FaixaScore;
+  /** dias até a próxima revisão/validade (negativo = vencido) */
+  dias: number;
+}
+
+export interface ScoreMatriz {
+  itens: ItemScoreMatriz[];
+  total: number;
+  conformes: number;
+  porFaixa: Record<FaixaScore, number>;
+  fora: { semPrazo: number; obsoletos: number; jaNoControleDocumental: number };
+}
+
+export function calcularScoreMatriz(
+  docs: MatrizDoc[], registros: MatrizRegistro[], regras: MatrizRegra[], hoje: string,
+  codigosJaControlados: string[] = [],
+): ScoreMatriz {
+  const controlados = new Set(codigosJaControlados.map(normCodigo).filter(Boolean));
+  const itens: ItemScoreMatriz[] = [];
+  const fora = { semPrazo: 0, obsoletos: 0, jaNoControleDocumental: 0 };
+
+  for (const g of agrupar(docs, regras, hoje)) {
+    if (g.faixa === 'obsoleto') { fora.obsoletos++; continue; }
+    if (g.faixa === 'sem_prazo' || g.dias == null) { fora.semPrazo++; continue; }
+    itens.push({ area: CATEGORIA_POR_ID[g.categoria].label, rotulo: `${g.codigo} — ${g.titulo}`, faixa: g.faixa, dias: g.dias });
+  }
+  for (const r of registros) {
+    if (r.codigo && controlados.has(normCodigo(r.codigo))) { fora.jaNoControleDocumental++; continue; }
+    const s = statusRegistro(r, hoje);
+    if (s.faixa === 'sem_prazo' || s.faixa === 'obsoleto' || s.dias == null) { fora.semPrazo++; continue; }
+    itens.push({ area: AREA_REGISTROS, rotulo: r.codigo ? `${r.codigo} — ${r.titulo}` : r.titulo, faixa: s.faixa, dias: s.dias });
+  }
+
+  const porFaixa: Record<FaixaScore, number> = { vencido: 0, critico: 0, atencao: 0, vigente: 0 };
+  for (const i of itens) porFaixa[i.faixa]++;
+  return { itens, total: itens.length, conformes: itens.length - porFaixa.vencido, porFaixa, fora };
+}
+
+export interface AlertaMatriz {
+  id: string;
+  tipo: 'vencido' | 'a_vencer';
+  area: string;
+  quantidade: number;
+  /** dias do item mais urgente do grupo (negativo = o mais atrasado) */
+  dias: number;
+  exemplo: string;
+}
+
+/** Um alerta por aba e tipo (vencidos / vencem em até `limiteDias`), para a Matriz não encher a lista dos outros módulos. */
+export function alertasMatriz(score: ScoreMatriz, limiteDias = 60): AlertaMatriz[] {
+  const ordemAreas = [...CATEGORIAS.map(c => c.label), AREA_REGISTROS];
+  const out: AlertaMatriz[] = [];
+  for (const area of ordemAreas) {
+    const daArea = score.itens.filter(i => i.area === area);
+    const grupos: [AlertaMatriz['tipo'], ItemScoreMatriz[]][] = [
+      ['vencido', daArea.filter(i => i.dias < 0)],
+      ['a_vencer', daArea.filter(i => i.dias >= 0 && i.dias <= limiteDias)],
+    ];
+    for (const [tipo, itens] of grupos) {
+      if (!itens.length) continue;
+      const urgente = [...itens].sort((a, b) => a.dias - b.dias)[0];
+      out.push({ id: `matriz-${area}-${tipo}`, tipo, area, quantidade: itens.length, dias: urgente.dias, exemplo: urgente.rotulo });
+    }
+  }
+  return out;
 }

@@ -312,14 +312,14 @@ export default function GrlRelatorios() {
           {relatorios.length > 0 && (
             <>
               {/* KPIs */}
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-3 gap-2 sm:gap-3">
                 {[
                   { label: 'Relatórios',     value: String(relatorios.length),      color: 'text-slate-200', icon: FileText     },
                   { label: 'Anos cobertos',  value: String(anos.length),            color: 'text-amber-300', icon: Layers       },
                   { label: 'Última revisão', value: fmtDate(ultimaRevisaoData),     color: 'text-slate-200', icon: CalendarDays },
                 ].map(k => (
-                  <div key={k.label} className="bg-slate-900/60 border border-slate-800/60 rounded-xl p-4 text-center">
-                    <p className={`text-2xl font-bold ${k.color}`}>{k.value}</p>
+                  <div key={k.label} className="bg-slate-900/60 border border-slate-800/60 rounded-xl p-3 sm:p-4 text-center">
+                    <p className={`text-lg sm:text-2xl font-bold ${k.color}`}>{k.value}</p>
                     <p className="text-xs text-slate-500 mt-1">{k.label}</p>
                   </div>
                 ))}

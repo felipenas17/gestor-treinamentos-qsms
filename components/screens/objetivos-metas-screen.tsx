@@ -322,7 +322,7 @@ export default function ObjetivosMetas() {
     <div className="min-h-screen bg-slate-950 text-slate-100">
       {/* Header */}
       <div className="border-b border-slate-800/60 bg-slate-900/50 px-6 py-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-teal-500/10 border border-teal-500/20">
               <Target size={20} className="text-teal-400" />
@@ -332,7 +332,7 @@ export default function ObjetivosMetas() {
               <p className="text-xs text-slate-500">SGI — Planejamento e Monitoramento</p>
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <select
               value={anoFiltro}
               onChange={e => { const a = Number(e.target.value); setAnoFiltro(a); void loadAll(a); }}

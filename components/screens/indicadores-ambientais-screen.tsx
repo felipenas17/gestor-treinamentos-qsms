@@ -461,7 +461,7 @@ export function IndicadoresAmbientaisScreen({ onToast }: Props) {
             </div>
 
             {/* Action buttons */}
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <div className="flex bg-slate-800 border border-slate-700 rounded-lg p-0.5">
                 <button onClick={() => setView('dashboard')}
                   className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${view === 'dashboard' ? 'bg-emerald-600 text-white shadow-md' : 'text-slate-400 hover:text-white'}`}>

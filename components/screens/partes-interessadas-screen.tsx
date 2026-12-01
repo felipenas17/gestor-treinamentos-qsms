@@ -328,7 +328,7 @@ export default function PartesInteressadas() {
     <div className="min-h-screen bg-slate-950 text-slate-100">
       {/* Header */}
       <div className="border-b border-slate-800/60 bg-slate-900/50 px-6 py-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-indigo-500/10 border border-indigo-500/20">
               <Handshake size={20} className="text-indigo-400" />
@@ -338,7 +338,7 @@ export default function PartesInteressadas() {
               <p className="text-xs text-slate-500">SGI — FOR TR-SMS-005-01-R03</p>
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {activeTab === 'partes' && (
               <>
                 <div className="relative">

@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import type { MatrizDados, MatrizDoc, MatrizRegistro, MatrizRegra } from '@/lib/matriz-documentos';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -537,6 +538,23 @@ export async function fetchComplianceDelta(atual: number): Promise<ComplianceDel
     delta: Math.round((atual - Number(ref.general_compliance)) * 10) / 10,
     since: ref.snapshot_date as string,
     days: diasEntre(hoje, ref.snapshot_date as string),
+  };
+}
+
+/** Matriz de Documentos (FOR-TR-SMS-005-01): dados para o Score Global e os alertas. null = não conseguiu carregar. */
+export async function fetchMatrizDados(): Promise<MatrizDados | null> {
+  if (!supabase) return null;
+  const [d, r, m] = await Promise.all([
+    supabase.from('matriz_documentos').select('*').order('categoria').order('ordem').range(0, 4999),
+    supabase.from('matriz_registros_externos').select('*').order('ordem').range(0, 1999),
+    supabase.from('matriz_metodologia').select('*').order('ordem'),
+  ]);
+  const err = d.error ?? r.error ?? m.error;
+  if (err) { console.error('fetchMatrizDados:', err.message); return null; }
+  return {
+    docs: (d.data ?? []) as MatrizDoc[],
+    registros: (r.data ?? []) as MatrizRegistro[],
+    regras: (m.data ?? []) as MatrizRegra[],
   };
 }
 

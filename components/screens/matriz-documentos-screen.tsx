@@ -10,7 +10,7 @@ import {
   CATEGORIAS, CATEGORIA_POR_ID, FAIXAS, agrupar, calcularKpis, chaveGrupo, conferirProcedimentos, contagemVazia,
   fmtData, fmtRev, hojeSP, statusDoc, statusRegistro, ultimaRevisaoMatriz,
   type Categoria, type CategoriaInfo, type Conferencia, type ContagemFaixas, type Faixa, type Grupo,
-  type MatrizDoc, type MatrizRegistro, type MatrizRegra, type MatrizRevisao, type ProcRef,
+  type MatrizDados, type MatrizDoc, type MatrizRegistro, type MatrizRegra, type MatrizRevisao, type ProcRef,
 } from '@/lib/matriz-documentos';
 import { msgErro } from '@/lib/auditoria-interna';
 import {
@@ -24,6 +24,8 @@ const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 interface Props {
   onToast?: (msg: string, type?: 'success' | 'error') => void;
   onNavigate?: (tab: string) => void;
+  /** avisa o app (Score Global/alertas) sempre que a matriz é recarregada, para ele não ficar com número velho */
+  onDadosAtualizados?: (d: MatrizDados) => void;
 }
 
 type Aba = 'painel' | Categoria | 'registros' | 'metodologia';
@@ -855,7 +857,7 @@ function Painel({ docs, registros, regras, hoje, gruposPorCat, onAbrir }: {
             {urgentes.map(g => (
               <li key={g.chave}>
                 <button type="button" onClick={() => onAbrir(g.categoria, { busca: g.categoria === 'CONTROLE' ? g.codigo : g.titulo })}
-                  className="w-full flex items-center gap-3 py-2 text-left text-xs hover:bg-slate-50 px-1 rounded">
+                  className="w-full flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1 py-2 text-left text-xs hover:bg-slate-50 px-1 rounded">
                   <span className="w-24 shrink-0 text-[10px] font-semibold uppercase tracking-wide text-slate-400">{CATEGORIA_POR_ID[g.categoria].curto}</span>
                   <span className="font-mono font-semibold text-slate-800 shrink-0 max-w-[150px] truncate">{g.codigo}</span>
                   <span className="flex-1 min-w-0 truncate text-slate-600">{g.titulo}</span>
@@ -885,7 +887,7 @@ const ABAS: { id: Aba; label: string }[] = [
   { id: 'metodologia', label: 'Metodologia' },
 ];
 
-export function MatrizDocumentosScreen({ onToast, onNavigate }: Props) {
+export function MatrizDocumentosScreen({ onToast, onNavigate, onDadosAtualizados }: Props) {
   const [sb] = useState<SupabaseClient>(() => createClient(SB_URL, SB_KEY));
   const [docs, setDocs] = useState<MatrizDoc[]>([]);
   const [registros, setRegistros] = useState<MatrizRegistro[]>([]);
@@ -916,12 +918,17 @@ export function MatrizDocumentosScreen({ onToast, onNavigate }: Props) {
       setRevisoes((v.data ?? []) as MatrizRevisao[]);
       setHoje(hojeSP());
       setErroCarga(null);
+      onDadosAtualizados?.({
+        docs: (d.data ?? []) as MatrizDoc[],
+        registros: (r.data ?? []) as MatrizRegistro[],
+        regras: (m.data ?? []) as MatrizRegra[],
+      });
     } catch (e) {
       setErroCarga(msgErro(e));
     } finally {
       setCarregando(false);
     }
-  }, [sb]);
+  }, [sb, onDadosAtualizados]);
 
   // carga inicial (mesmo padrão das outras telas: roda uma vez ao abrir)
   useState(() => { void carregar(); return null; });

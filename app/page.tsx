@@ -87,6 +87,7 @@ import {
   updateProcedure,
   saveRevisionHistory,
   fetchNonConformities,
+  fetchMatrizDados,
   saveNonConformity,
   updateNonConformity,
   deleteNonConformity,
@@ -97,6 +98,7 @@ import {
 
 import { Employee, Procedure, TrainingRecord, Assessment, RespondentStatus, ChartProjectionMetric, DocControl, LegalObligation, ExecutionStatus, ObligationRealization, DocControlRenewal, RenewalStatus, NonConformity, GlobalComplianceScore, ModuleScore, AlertItem, NCStatusHistoryEntry } from '@/types';
 import { CertificateRecord } from '@/components/screens/certificates-screen';
+import { alertasMatriz, calcularScoreMatriz, hojeSP, type MatrizDados } from '@/lib/matriz-documentos';
 import { CheckCircle2, XCircle, Loader2 } from 'lucide-react';
 
 export default function GestorTreinamentosApp() {
@@ -115,6 +117,10 @@ export default function GestorTreinamentosApp() {
   const [documents, setDocuments] = useState<DocControl[]>([]);
   const [obligations, setObligations] = useState<LegalObligation[]>([]);
   const [nonConformities, setNonConformities] = useState<NonConformity[]>([]);
+  // Matriz de Documentos (FOR-TR-SMS-005-01): alimenta o módulo "Matriz de Documentos" do Score Global e os alertas
+  const [matrizDados, setMatrizDados] = useState<MatrizDados | null>(null);
+  // Celular: menu lateral em gaveta
+  const [menuMobileAberto, setMenuMobileAberto] = useState(false);
 
   // Normative certifications (Supabase-persisted; localStorage as offline fallback)
   const [normativeCerts, setNormativeCerts] = useState<CertificateRecord[]>(() => {
@@ -330,6 +336,26 @@ export default function GestorTreinamentosApp() {
       }
     });
 
+    // ── Matriz de Documentos ───────────────────────────────────────────────────
+    // Regras em lib/matriz-documentos.ts (calcularScoreMatriz): conta documentos, não cópias; conforme = não vencido;
+    // a licença que já está no Controle Documental (mesmo código) não conta de novo.
+    const matriz = matrizDados
+      ? calcularScoreMatriz(matrizDados.docs, matrizDados.registros, matrizDados.regras, hojeSP(), documents.map((d) => d.code))
+      : null;
+    if (matriz) {
+      for (const a of alertasMatriz(matriz)) {
+        const plural = a.quantidade > 1;
+        const label = a.tipo === 'vencido'
+          ? (plural ? `${a.area}: ${a.quantidade} vencidos (mais atrasado: ${a.exemplo})` : `${a.area}: ${a.exemplo}`)
+          : (plural ? `${a.area}: ${a.quantidade} vencem em até 60 dias (próximo: ${a.exemplo})` : `${a.area}: ${a.exemplo}`);
+        alerts.push({
+          id: a.id, module: 'Matriz de Documentos', label,
+          daysUntilExpiry: a.dias,
+          severity: a.dias < 0 ? 'expired' : a.dias <= 30 ? 'critical' : 'warning',
+        });
+      }
+    }
+
     alerts.sort((a, b) => a.daysUntilExpiry - b.daysUntilExpiry);
 
     // ── Modules ────────────────────────────────────────────────────────────────
@@ -343,6 +369,16 @@ export default function GestorTreinamentosApp() {
           ...(docIndefinido > 0 ? [{ label: 'Indefinido', count: docIndefinido, variant: 'gray' as const }] : []),
         ],
       },
+      ...(matriz ? [{
+        module: 'Matriz de Documentos', compliant: matriz.conformes, total: matriz.total,
+        score: matriz.total ? (matriz.conformes / matriz.total) * 100 : 0,
+        breakdown: [
+          { label: 'Vigente >180d', count: matriz.porFaixa.vigente, variant: 'green' as const },
+          { label: 'Atenção 91–180d', count: matriz.porFaixa.atencao, variant: 'yellow' as const },
+          { label: 'Crítico ≤90d', count: matriz.porFaixa.critico, variant: 'yellow' as const },
+          { label: 'Vencido', count: matriz.porFaixa.vencido, variant: 'red' as const },
+        ],
+      }] : []),
       {
         module: 'Condicionantes', compliant: oblVigente, total: obligations.length, score: oblScore,
         breakdown: [
@@ -382,7 +418,7 @@ export default function GestorTreinamentosApp() {
       generatedAt: new Date().toISOString(),
       alerts: alerts.slice(0, 15),
     };
-  }, [documents, obligations, records, nonConformities]);
+  }, [documents, obligations, records, nonConformities, matrizDados]);
 
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const showToast = useCallback((msg: string, type: 'success' | 'error' = 'success') => {
@@ -654,7 +690,10 @@ export default function GestorTreinamentosApp() {
         // Load non-conformities / CAPA
         const dbNC = await fetchNonConformities();
         // Score Global só é gravado no histórico se TODOS os módulos que o compõem carregaram (senão o número sairia errado)
-        scoreCompleto.current = !!dbRecords && !!dbDocuments && !!dbObligations && !!dbNC;
+        // Matriz de Documentos entra no Score: se não carregou, o número do dia não é gravado
+        const dbMatriz = await fetchMatrizDados();
+        if (dbMatriz) setMatrizDados(dbMatriz);
+        scoreCompleto.current = !!dbRecords && !!dbDocuments && !!dbObligations && !!dbNC && !!dbMatriz;
         if (dbNC && dbNC.length > 0) {
           setNonConformities(dbNC.map((nc: NonConformityRow) => ({
             id: nc.id,
@@ -1467,13 +1506,16 @@ export default function GestorTreinamentosApp() {
     <div className="h-screen bg-[#f8fafc] text-slate-800 flex font-sans antialiased overflow-hidden">
       <Sidebar
         currentTab={currentTab}
-        onSelectTab={setCurrentTab}
+        onSelectTab={(tab) => { setCurrentTab(tab); setMenuMobileAberto(false); }}
+        mobileOpen={menuMobileAberto}
+        onCloseMobile={() => setMenuMobileAberto(false)}
       />
 
       <div className="flex-1 flex flex-col min-w-0 overflow-y-auto overflow-x-hidden">
         <Header
           currentTab={currentTab}
           isSupabaseConnected={isSupabaseConfigured}
+          onOpenMenu={() => setMenuMobileAberto(true)}
         />
 
         {isLoading && (
@@ -1562,7 +1604,7 @@ export default function GestorTreinamentosApp() {
             />
           )}
           {currentTab === 'matriz-documentos' && (
-            <MatrizDocumentosScreen onToast={showToast} onNavigate={setCurrentTab} />
+            <MatrizDocumentosScreen onToast={showToast} onNavigate={setCurrentTab} onDadosAtualizados={setMatrizDados} />
           )}
           {currentTab === 'doc-controle' && (
             <DocControlScreen
@@ -1609,12 +1651,14 @@ export default function GestorTreinamentosApp() {
             <ComplianceScoreScreen
               score={complianceScore}
               onRefresh={async () => {
-                const [dbDocs, dbObs, dbRecs, dbNC] = await Promise.all([
+                const [dbDocs, dbObs, dbRecs, dbNC, dbMatriz] = await Promise.all([
                   fetchDocuments(),
                   fetchLegalObligations(),
                   fetchTrainingRecords(),
                   fetchNonConformities(),
+                  fetchMatrizDados(),
                 ]);
+                if (dbMatriz) setMatrizDados(dbMatriz);
                 if (dbDocs) setDocuments(mapDocuments(dbDocs));
                 if (dbObs) setObligations(mapObligations(dbObs));
                 if (dbRecs && dbRecs.length > 0) {

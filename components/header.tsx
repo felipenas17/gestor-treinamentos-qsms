@@ -1,17 +1,21 @@
 'use client';
 
 import React from 'react';
+import { Menu } from 'lucide-react';
 
 interface HeaderProps {
   currentTab: string;
   onOpenSchemaModal?: () => void;
   onOpenImagesModal?: () => void;
   isSupabaseConnected?: boolean;
+  /** celular (< md): botão que abre o menu lateral */
+  onOpenMenu?: () => void;
 }
 
 export function Header({
   currentTab,
   isSupabaseConnected = false,
+  onOpenMenu,
 }: HeaderProps) {
   const getTabTitle = () => {
     switch (currentTab) {
@@ -98,9 +102,19 @@ export function Header({
   };
 
   return (
-    <header className="h-16 px-6 bg-white border-b border-slate-200 flex items-center justify-between sticky top-0 z-20">
+    <header className="h-16 px-4 md:px-6 bg-white border-b border-slate-200 flex items-center justify-between sticky top-0 z-20">
+      {onOpenMenu && (
+        <button
+          type="button"
+          onClick={onOpenMenu}
+          className="md:hidden shrink-0 mr-2 p-2 -ml-2 rounded-lg text-slate-600 hover:bg-slate-100"
+          aria-label="Abrir menu"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+      )}
       {/* Zone 1: Breadcrumb and Title */}
-      <div className="flex flex-col min-w-0 pr-4">
+      <div className="flex flex-col min-w-0 flex-1 pr-4">
         <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wider truncate">
           {getBreadcrumb()}
         </span>

@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import {
+  X,
   LayoutDashboard,
   FileText,
   CheckSquare,
@@ -78,6 +79,9 @@ interface Module {
 interface SidebarProps {
   currentTab: string;
   onSelectTab: (tab: string) => void;
+  /** celular (< md): o menu vira uma gaveta que abre por cima da tela */
+  mobileOpen?: boolean;
+  onCloseMobile?: () => void;
 }
 
 const MODULES: Module[] = [
@@ -202,7 +206,7 @@ const MODULES: Module[] = [
   },
 ];
 
-export function Sidebar({ currentTab, onSelectTab }: SidebarProps) {
+export function Sidebar({ currentTab, onSelectTab, mobileOpen = false, onCloseMobile }: SidebarProps) {
   const activeModuleId = useMemo(() => {
     for (const mod of MODULES) {
       if (getAllItemIds(mod).includes(currentTab)) return mod.id;
@@ -321,7 +325,17 @@ export function Sidebar({ currentTab, onSelectTab }: SidebarProps) {
   };
 
   return (
-    <aside className="w-72 bg-[#0c1222] border-r border-slate-800 text-slate-300 flex flex-col shrink-0 h-full overflow-y-auto select-none">
+    <>
+    {/* Celular: fundo escuro atrás da gaveta; toque fora fecha o menu */}
+    {mobileOpen && (
+      <div className="md:hidden fixed inset-0 z-40 bg-black/50" onClick={onCloseMobile} aria-hidden="true" />
+    )}
+    <aside
+      className={`w-72 max-w-[85vw] bg-[#0c1222] border-r border-slate-800 text-slate-300 flex flex-col shrink-0 h-full overflow-y-auto select-none
+        fixed inset-y-0 left-0 z-50 transition-[transform,visibility] duration-200 md:static md:z-auto md:translate-x-0 md:visible
+        ${mobileOpen ? 'translate-x-0' : '-translate-x-full invisible'}`}
+      aria-label="Menu principal"
+    >
 
       {/* Brand Header */}
       <div className="p-5 border-b border-slate-800/80 bg-[#090e1a]">
@@ -342,6 +356,14 @@ export function Sidebar({ currentTab, onSelectTab }: SidebarProps) {
               Tiger Rentank — Offshore
             </p>
           </div>
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            className="md:hidden shrink-0 p-2 -mr-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60"
+            aria-label="Fechar menu"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
       </div>
 
@@ -398,5 +420,6 @@ export function Sidebar({ currentTab, onSelectTab }: SidebarProps) {
       </div>
 
     </aside>
+    </>
   );
 }

@@ -21,6 +21,13 @@ import { TrendChart, TrendPoint } from '@/components/ui/trend-chart';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
+/** nome curto do módulo para gráficos e resumos (antes cortava na 1ª palavra: "Não Conformidades" virava "Não") */
+function nomeCurto(modulo: string) {
+  if (modulo === 'Não Conformidades') return 'NCs';
+  if (modulo === 'Matriz de Documentos') return 'Matriz';
+  return modulo.split(' ')[0];
+}
+
 function pct(num: number, den: number) {
   if (!den) return 0;
   return Math.round((num / den) * 100);
@@ -165,7 +172,7 @@ export function ManagementReportScreen({
 
   const moduleChartData = useMemo(() =>
     complianceScore.modules.map((m) => ({
-      name: m.module.split(' ')[0],
+      name: nomeCurto(m.module),
       fullName: m.module,
       score: Math.round(m.score),
       conformes: m.compliant,
@@ -250,6 +257,9 @@ export function ManagementReportScreen({
     if (docStats.vencidos > 0) critItems.push(`${docStats.vencidos} documento(s) vencido(s)`);
     if (oblStats.vencidas > 0) critItems.push(`${oblStats.vencidas} condicionante(s) vencida(s)`);
     if (trainStats.vencidos > 0) critItems.push(`${trainStats.vencidos} certificação(ões) expirada(s)`);
+    const matrizVencidos = complianceScore.modules.find((m) => m.module === 'Matriz de Documentos')
+      ?.breakdown?.find((b) => b.label === 'Vencido')?.count ?? 0;
+    if (matrizVencidos > 0) critItems.push(`${matrizVencidos} documento(s)/registro(s) vencido(s) na Matriz de Documentos`);
 
     let critSentence = '';
     if (critItems.length > 0) {
@@ -267,7 +277,7 @@ export function ManagementReportScreen({
     // Closing recommendation
     const needsAttention = complianceScore.modules
       .filter((m) => m.score < 80)
-      .map((m) => m.module.split(' ')[0]);
+      .map((m) => nomeCurto(m.module));
     const closeSentence =
       needsAttention.length > 0
         ? ` Prioridade de melhoria: ${needsAttention.join(', ')}.`
@@ -493,7 +503,7 @@ export function ManagementReportScreen({
                   <div className="grid grid-cols-3 gap-2 w-full">
                     {complianceScore.modules.map((m) => (
                       <div key={m.module} className="bg-white/70 dark:bg-slate-800/60 rounded-xl px-2 py-2 text-center">
-                        <p className="text-[10px] text-slate-500 truncate">{m.module.split(' ')[0]}</p>
+                        <p className="text-[10px] text-slate-500 truncate">{nomeCurto(m.module)}</p>
                         <p className={`text-sm font-bold ${scoreColor(Math.round(m.score))}`}>{Math.round(m.score)}%</p>
                       </div>
                     ))}

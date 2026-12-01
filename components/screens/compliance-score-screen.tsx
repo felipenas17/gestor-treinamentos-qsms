@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState, useEffect } from 'react';
 import {
-  ShieldCheck, FileText, Scale, GraduationCap, ClipboardList,
+  ShieldCheck, FileText, Scale, GraduationCap, ClipboardList, Table2,
   TrendingUp, TrendingDown, Minus, Info, RefreshCw,
   AlertTriangle, Clock, ChevronDown, ChevronUp, XCircle,
 } from 'lucide-react';
@@ -105,6 +105,7 @@ function ScoreBadge({ score }: { score: number }) {
 
 function ModuleIcon({ name, size = 'sm' }: { name: string; size?: 'sm' | 'md' }) {
   const cls = size === 'md' ? 'w-5 h-5' : 'w-4 h-4';
+  if (name.includes('Matriz'))    return <Table2 className={`${cls} text-indigo-500`} />;
   if (name.includes('Documento')) return <FileText className={`${cls} text-blue-500`} />;
   if (name.includes('Legal'))     return <Scale className={`${cls} text-purple-500`} />;
   if (name.includes('Treinamento')) return <GraduationCap className={`${cls} text-emerald-500`} />;
@@ -260,7 +261,7 @@ export function ComplianceScoreScreen({ score, onRefresh }: ComplianceScoreScree
             Score de Conformidade Global
           </h1>
           <p className="text-sm text-slate-500 mt-0.5">
-            Índice consolidado — Documentos · Condicionantes · Treinamentos · NCs
+            Índice consolidado — Documentos · Matriz de Documentos · Condicionantes · Treinamentos · NCs
           </p>
         </div>
         <button
@@ -395,9 +396,10 @@ export function ComplianceScoreScreen({ score, onRefresh }: ComplianceScoreScree
             O Score Global é a <strong>média simples</strong> dos scores de cada módulo ativo.
             Módulos sem registros são excluídos da média.
           </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mt-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mt-3">
             {[
               { icon: <FileText className="w-3.5 h-3.5 text-blue-500" />, label: 'Documentos', rule: 'Status = "Vigente" → conforme' },
+              { icon: <Table2 className="w-3.5 h-3.5 text-indigo-500" />, label: 'Matriz de Documentos', rule: 'Conta cada documento (não cada cópia) e cada registro externo com prazo; não vencido → conforme. Ficam de fora obsoletos, itens sem prazo (ex.: formulários) e o que já está no Controle Documental' },
               { icon: <Scale className="w-3.5 h-3.5 text-purple-500" />, label: 'Condicionantes', rule: 'Status = "Vigente" → conforme' },
               { icon: <GraduationCap className="w-3.5 h-3.5 text-emerald-500" />, label: 'Treinamentos', rule: 'Status = "Certificado" → conforme' },
               { icon: <ClipboardList className="w-3.5 h-3.5 text-orange-500" />, label: 'Não Conformidades', rule: 'Status = "Encerrada" → conforme' },
