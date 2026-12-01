@@ -72,8 +72,9 @@ import {
   syncMatrixForAllActiveProcedures,
   fetchNormativeCerts,
   saveNormativeCert,
-  fetchComplianceHistory,
+  fetchComplianceDelta,
   saveComplianceSnapshot,
+  saveOverallScore,
   fetchDocuments,
   saveDocument,
   fetchLegalObligations,
@@ -90,6 +91,7 @@ import {
   deleteNonConformity,
   type NormativeCertRow,
   type NonConformityRow,
+  type ComplianceDelta,
 } from '@/lib/supabase';
 
 import { Employee, Procedure, TrainingRecord, Assessment, RespondentStatus, ChartProjectionMetric, DocControl, LegalObligation, ExecutionStatus, ObligationRealization, DocControlRenewal, RenewalStatus, NonConformity, GlobalComplianceScore, ModuleScore, AlertItem, NCStatusHistoryEntry } from '@/types';
@@ -155,7 +157,7 @@ export default function GestorTreinamentosApp() {
   const [selectedExamProcedure, setSelectedExamProcedure] = useState<Procedure | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [toastType, setToastType] = useState<'success' | 'error'>('success');
-  const [complianceDelta, setComplianceDelta] = useState<number | null>(null);
+  const [complianceDelta, setComplianceDelta] = useState<ComplianceDelta | null>(null);
   const [historyRecord, setHistoryRecord] = useState<TrainingRecord | null>(null);
   const [employeeHistoryTarget, setEmployeeHistoryTarget] = useState<{
     id: string; name: string; role?: string; sector?: string;
@@ -540,6 +542,10 @@ export default function GestorTreinamentosApp() {
     if (dbProcedures) setProcedures(mapProcedures(dbProcedures));
   }, [mapProcedures]);
 
+  // Score Global de Conformidade → histórico (um registro por dia; o banco guarda no snapshot do dia)
+  const scoreCompleto = useRef(false);
+  const scoreRegistrado = useRef(false);
+
   useEffect(() => {
     if (!isSupabaseConfigured) return;
 
@@ -557,20 +563,10 @@ export default function GestorTreinamentosApp() {
 
         if (dbMetrics) {
           setMetrics(dbMetrics);
-          // Persiste snapshot diário para cálculo real do delta
-          saveComplianceSnapshot({
-            general_compliance: dbMetrics.generalCompliance,
-            active_certifications: dbMetrics.activeCertifications,
-            expiring_in_60_days: dbMetrics.expiringIn60Days,
-            expired_documents: dbMetrics.expiredDocuments,
-            pending_count: 0,
-          }).catch(() => { /* não-crítico */ });
-          // Calcula delta vs. 30 dias atrás
-          fetchComplianceHistory().then(({ today: todayVal, thirtyDaysAgo }) => {
-            if (todayVal !== null && thirtyDaysAgo !== null) {
-              setComplianceDelta(parseFloat((todayVal - thirtyDaysAgo).toFixed(1)));
-            }
-          }).catch(() => { /* não-crítico */ });
+          // O banco calcula e grava o snapshot de hoje (um por dia, fuso de Brasília; o cron das 23:55 também grava)
+          saveComplianceSnapshot().catch(() => { /* não-crítico */ });
+          // Variação real contra o snapshot de ~30 dias atrás (ou o mais antigo disponível); sem histórico → sem número
+          fetchComplianceDelta(dbMetrics.generalCompliance).then(setComplianceDelta).catch(() => { /* não-crítico */ });
         }
         if (dbSector && dbSector.length > 0) setSectorData(dbSector);
 
@@ -656,6 +652,8 @@ export default function GestorTreinamentosApp() {
 
         // Load non-conformities / CAPA
         const dbNC = await fetchNonConformities();
+        // Score Global só é gravado no histórico se TODOS os módulos que o compõem carregaram (senão o número sairia errado)
+        scoreCompleto.current = !!dbRecords && !!dbDocuments && !!dbObligations && !!dbNC;
         if (dbNC && dbNC.length > 0) {
           setNonConformities(dbNC.map((nc: NonConformityRow) => ({
             id: nc.id,
@@ -745,6 +743,13 @@ export default function GestorTreinamentosApp() {
 
     loadAll();
   }, [showToast, mapProcedures, mapNormativeRow, mapDocuments, mapObligations]);
+
+  useEffect(() => {
+    if (isLoading || scoreRegistrado.current || !scoreCompleto.current) return;
+    if (!complianceScore.modules.some((m) => m.total > 0)) return;
+    scoreRegistrado.current = true;
+    saveOverallScore(complianceScore.overall).catch(() => { /* não-crítico */ });
+  }, [isLoading, complianceScore]);
 
   // ─── Realtime: atualiza trainings/metrics quando qualquer linha mudar ────
   const reloadLiveData = useCallback(async () => {

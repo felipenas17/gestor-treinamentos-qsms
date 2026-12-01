@@ -228,11 +228,14 @@ export function ManagementReportScreen({
     let trendSentence = '';
     if (trend.length >= 2) {
       const delta = trend[trend.length - 1].score - trend[0].score;
+      // Período real do histórico (não 90 dias fixos): do primeiro ao último registro do Score Global
+      const dias = Math.round((Date.parse(trend[trend.length - 1].date) - Date.parse(trend[0].date)) / 86400000);
+      const periodo = `em ${dias} dia${dias !== 1 ? 's' : ''} de histórico`;
       if (Math.abs(delta) >= 1) {
         const dir = delta > 0 ? 'alta' : 'queda';
-        trendSentence = ` O índice apresenta tendência de ${dir} de ${Math.abs(delta).toFixed(1)}pp nos últimos 90 dias.`;
+        trendSentence = ` O índice apresenta tendência de ${dir} de ${Math.abs(delta).toFixed(1)}pp ${periodo}.`;
       } else {
-        trendSentence = ' O índice permanece estável nos últimos 90 dias.';
+        trendSentence = ` O índice permanece estável ${periodo}.`;
       }
     }
 
@@ -441,7 +444,9 @@ export function ManagementReportScreen({
                   <span className="text-xs font-semibold">
                     {delta > 0 ? '+' : ''}{delta.toFixed(1)}pp
                   </span>
-                  <span className="text-[10px] opacity-70">90d</span>
+                  <span className="text-[10px] opacity-70">
+                    {Math.round((Date.parse(trend[trend.length - 1].date) - Date.parse(trend[0].date)) / 86400000)}d
+                  </span>
                 </div>
               );
             })()}
@@ -451,7 +456,7 @@ export function ManagementReportScreen({
           {trend.length >= 2 && (
             <div className="border-t border-slate-100 pt-3">
               <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-2">
-                Tendência de Conformidade — 90 dias
+                Histórico do Score Global — desde {trend[0].date.slice(8, 10)}/{trend[0].date.slice(5, 7)}
               </p>
               <TrendChart data={trend} heightClass="h-14" />
             </div>

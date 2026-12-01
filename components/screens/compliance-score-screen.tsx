@@ -322,10 +322,12 @@ export function ComplianceScoreScreen({ score, onRefresh }: ComplianceScoreScree
                 Calculado em {generatedDate}
               </p>
             </div>
-            {/* Histórico 90 dias */}
+            {/* Histórico do Score Global (um registro por dia em que o sistema foi aberto) */}
             {trend.length > 0 && (
               <div className="w-full border-t border-slate-100 pt-3">
-                <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-2">Tendência — 90 dias</p>
+                <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-2">
+                  Histórico do Score Global — {trend.length} dia{trend.length !== 1 ? 's' : ''} registrado{trend.length !== 1 ? 's' : ''}
+                </p>
                 <TrendChart data={trend} />
               </div>
             )}

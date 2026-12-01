@@ -478,60 +478,79 @@ export async function fetchNormativeCerts(): Promise<NormativeCertRow[]> {
   return (data ?? []) as NormativeCertRow[];
 }
 
-// ─── Compliance Snapshots (histórico para dashboard delta) ────────────────────
+// ─── Compliance Snapshots (histórico real de conformidade) ────────────────────
+// Um snapshot por dia, gravado pelo banco (função registrar_snapshot_conformidade + pg_cron às 23:55 de Brasília).
+// O app só pede para registrar o do dia ao carregar e envia o Score Global (calculado no app) para a coluna overall_score.
 
-export async function fetchComplianceHistory(): Promise<{
-  today: number | null;
-  thirtyDaysAgo: number | null;
-}> {
-  if (!supabase) return { today: null, thirtyDaysAgo: null };
+/** Data de hoje no fuso de Brasília (AAAA-MM-DD): o dia do snapshot vira à meia-noite daqui, não à do UTC. */
+export function hojeSP(): string {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+}
 
-  const today = new Date().toISOString().split('T')[0];
-  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+const diasEntre = (a: string, b: string) =>
+  Math.round((Date.parse(`${a}T00:00:00Z`) - Date.parse(`${b}T00:00:00Z`)) / 86400000);
 
-  const { data } = await supabase
+/** Variação do índice de conformidade de treinamentos em relação a um snapshot anterior real. */
+export interface ComplianceDelta {
+  delta: number;   // pontos percentuais (hoje − referência)
+  since: string;   // AAAA-MM-DD do snapshot usado como referência
+  days: number;    // dias entre a referência e hoje
+}
+
+/** Registra (ou atualiza) o snapshot de hoje — o banco calcula os números a partir de `trainings`. */
+export async function saveComplianceSnapshot(): Promise<void> {
+  if (!supabase) return;
+  const { error } = await supabase.rpc('registrar_snapshot_conformidade');
+  if (error) console.error('saveComplianceSnapshot:', error.message);
+}
+
+/** Grava o Score Global de hoje (média dos módulos) no snapshot do dia. */
+export async function saveOverallScore(score: number): Promise<void> {
+  if (!supabase) return;
+  const { error } = await supabase.rpc('registrar_score_global', { p_score: score });
+  if (error) console.error('saveOverallScore:', error.message);
+}
+
+/**
+ * Compara o índice de hoje com o snapshot de ~30 dias atrás; se o histórico ainda é mais curto,
+ * usa o snapshot válido mais antigo. Sem snapshot anterior válido → null (nunca inventa número).
+ * Snapshot sem nenhum treinamento na base (0 certificados/reciclar/vencidos) não conta: o índice nem existia.
+ */
+export async function fetchComplianceDelta(atual: number): Promise<ComplianceDelta | null> {
+  if (!supabase) return null;
+  const hoje = hojeSP();
+  const { data, error } = await supabase
     .from('compliance_snapshots')
-    .select('snapshot_date, general_compliance')
-    .in('snapshot_date', [today, thirtyDaysAgo])
-    .order('snapshot_date', { ascending: false });
+    .select('snapshot_date, general_compliance, active_certifications, expiring_in_60_days, expired_documents')
+    .lt('snapshot_date', hoje)
+    .order('snapshot_date', { ascending: true });
+  if (error || !data) return null;
 
-  if (!data || data.length === 0) return { today: null, thirtyDaysAgo: null };
+  const validos = data.filter(
+    (r: any) => (r.active_certifications ?? 0) + (r.expiring_in_60_days ?? 0) + (r.expired_documents ?? 0) > 0
+  );
+  if (validos.length === 0) return null;
 
-  const todayRow = data.find((r: any) => r.snapshot_date === today);
-  const oldRow = data.find((r: any) => r.snapshot_date <= thirtyDaysAgo);
-
+  const alvo = new Date(Date.parse(`${hoje}T00:00:00Z`) - 30 * 86400000).toISOString().slice(0, 10);
+  const ref = [...validos].reverse().find((r: any) => r.snapshot_date <= alvo) ?? validos[0];
   return {
-    today: todayRow?.general_compliance ?? null,
-    thirtyDaysAgo: oldRow?.general_compliance ?? null,
+    delta: Math.round((atual - Number(ref.general_compliance)) * 10) / 10,
+    since: ref.snapshot_date as string,
+    days: diasEntre(hoje, ref.snapshot_date as string),
   };
 }
 
-export async function saveComplianceSnapshot(metrics: {
-  general_compliance: number;
-  active_certifications: number;
-  expiring_in_60_days: number;
-  expired_documents: number;
-  pending_count: number;
-}): Promise<void> {
-  if (!supabase) return;
-  const today = new Date().toISOString().split('T')[0];
-
-  // Upsert: um snapshot por dia
-  await supabase.from('compliance_snapshots').upsert({
-    snapshot_date: today,
-    ...metrics,
-  }, { onConflict: 'snapshot_date' });
-}
-
+/** Histórico do Score Global (um ponto por dia em que o app gravou o score). */
 export async function fetchComplianceTrend(days = 90): Promise<{ date: string; score: number }[]> {
   if (!supabase) return [];
-  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+  const since = new Date(Date.parse(`${hojeSP()}T00:00:00Z`) - days * 86400000).toISOString().slice(0, 10);
   const { data } = await supabase
     .from('compliance_snapshots')
-    .select('snapshot_date, general_compliance')
+    .select('snapshot_date, overall_score')
     .gte('snapshot_date', since)
+    .not('overall_score', 'is', null)
     .order('snapshot_date', { ascending: true });
-  return (data ?? []).map((r: any) => ({ date: r.snapshot_date as string, score: r.general_compliance as number }));
+  return (data ?? []).map((r: any) => ({ date: r.snapshot_date as string, score: Number(r.overall_score) }));
 }
 
 // ─── Assessment History (tentativas por colaborador) ──────────────────────────

@@ -13,6 +13,8 @@ import {
   Sparkles, 
   ArrowUpRight, 
   TrendingUp,
+  TrendingDown,
+  Minus,
   ChevronRight,
   Bot,
   Loader2,
@@ -25,6 +27,7 @@ import {
   TrainingRecord, 
   ComplianceStatus 
 } from '@/types';
+import type { ComplianceDelta } from '@/lib/supabase';
 
 interface DashboardScreenProps {
   metrics: DashboardMetrics;
@@ -33,8 +36,8 @@ interface DashboardScreenProps {
   criticalTrainings: TrainingRecord[];
   onOpenNewPlanModal: () => void;
   onImportCert: (record: TrainingRecord) => void;
-  /** Delta de conformidade vs. 30 dias atrás (em p.p.). Null = sem histórico ainda. */
-  complianceDelta?: number | null;
+  /** Variação real contra um snapshot anterior; null enquanto não há histórico (nunca mostra número inventado). */
+  complianceDelta?: ComplianceDelta | null;
 }
 
 export function DashboardScreen({
@@ -143,14 +146,28 @@ export function DashboardScreen({
                 {metrics.generalCompliance}%
               </span>
             </div>
-            <p className="text-[11px] text-emerald-700 font-medium mt-1 flex items-center gap-1">
-              <TrendingUp className="w-3.5 h-3.5 inline" />
-              <span>
-                {complianceDelta != null
-                  ? `${complianceDelta >= 0 ? '+' : ''}${complianceDelta}% vs. ciclo anterior`
-                  : '+1.8% vs. ciclo anterior'}
-              </span>
-            </p>
+            {(() => {
+              if (!complianceDelta) {
+                return (
+                  <p data-testid="conformidade-delta" className="text-[11px] text-slate-500 font-medium mt-1 flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5 inline" />
+                    <span>Histórico em formação — a comparação aparece a partir do 2º dia de registro</span>
+                  </p>
+                );
+              }
+              const { delta, since, days } = complianceDelta;
+              const Icon = delta > 0 ? TrendingUp : delta < 0 ? TrendingDown : Minus;
+              const cor = delta > 0 ? 'text-emerald-700' : delta < 0 ? 'text-red-600' : 'text-slate-500';
+              const desde = `${since.slice(8, 10)}/${since.slice(5, 7)}`;
+              return (
+                <p data-testid="conformidade-delta" className={`text-[11px] ${cor} font-medium mt-1 flex items-center gap-1`}>
+                  <Icon className="w-3.5 h-3.5 inline" />
+                  <span>
+                    {delta > 0 ? '+' : ''}{delta.toFixed(1)} p.p. em {days} dia{days !== 1 ? 's' : ''} (desde {desde})
+                  </span>
+                </p>
+              );
+            })()}
           </div>
           <div className="w-10 h-10 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
             <ShieldCheck className="w-5 h-5" />
