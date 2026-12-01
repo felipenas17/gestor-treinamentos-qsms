@@ -9,7 +9,7 @@ import {
 } from 'recharts';
 import {
   ENVIO_INFO, MESES, MESES_CURTOS, STATUS_META_INFO, TENDENCIA_INFO,
-  acaoAtrasada, calcularTendencia, fmtCompacto, fmtData, fmtMedia, fmtMeta, fmtNum, fmtValor, pontosDoIndicador,
+  acaoAtrasada, calcularTendencia, fmtCompacto, fmtData, fmtMedia, fmtMeta, fmtNum, fmtValor, mesesDoTrimestre, pontosDoIndicador,
   prazoEnvio, resumir, rotuloTri, rotuloTriCurto, statusEnvio, statusMeta, temTexto, textoTendencia, trimestresDoAno, variacaoBoa,
   JANELA_TENDENCIA_ANUAL, JANELA_TENDENCIA_MENSAL,
   type Acao, type Analise, type Direcao, type Indicador, type Resultado, type StatusEnvio, type StatusMeta,
@@ -229,6 +229,18 @@ export function DetalheIndicador({ ind, resultados, analises, acoes, ano, hoje, 
   const triFoco = anual ? 4 : [...tris].reverse().find(t => t.valor !== null)?.tri ?? triPadrao ?? 1;
   const metaTxt = ind.meta_texto ?? fmtMeta(ind);
 
+  // situação de cada mês contra a meta dele (meta fixa ou orçado do mês); NC compara por trimestre, então não entra
+  const temMetaMes = !anual && ind.meta_reducao_pct === null && (ind.meta !== null || ind.meta_variavel);
+  const situacaoMes = (r?: Resultado): StatusMeta | null => {
+    if (!r || r.valor === null) return null;
+    const meta = ind.meta_variavel ? r.meta_periodo : ind.meta;
+    return meta === null ? null : statusMeta(ind, r.valor, meta);
+  };
+  const mesesNaMeta = (t: number) => {
+    const sts = mesesDoTrimestre(t).map(m => situacaoMes(resultados.find(x => x.ano === ano && x.mes === m))).filter((x): x is StatusMeta => x !== null);
+    return sts.length === 0 ? null : { ok: sts.filter(x => x === 'ok').length, de: sts.length };
+  };
+
   const acaoPorTri = (t: number) => acoes.filter(a => a.ano === ano && a.trimestre === t);
   const analisePorTri = (t: number) => analises.find(a => a.ano === ano && a.trimestre === t);
 
@@ -340,6 +352,19 @@ export function DetalheIndicador({ ind, resultados, analises, acoes, ano, hoje, 
                     </td>
                   ))}
                 </tr>
+                {temMetaMes && (
+                  <tr>
+                    <td className="py-2 pr-3 text-slate-500">Meses dentro da meta</td>
+                    {[1, 2, 3, 4].map(t => {
+                      const m = mesesNaMeta(t);
+                      return (
+                        <td key={t} className="py-2 px-2 tabular-nums text-slate-600" data-testid={`meses-na-meta-${t}`}>
+                          {m === null ? <span className="text-slate-300">—</span> : <span className={m.ok === m.de ? 'text-emerald-700 font-semibold' : m.ok === 0 ? 'text-red-600 font-semibold' : 'text-amber-700 font-semibold'}>{m.ok} de {m.de}</span>}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                )}
                 <tr>
                   <td className="py-2 pr-3 text-slate-500">Meses com número</td>
                   {tris.map(t => <td key={t.tri} className="py-2 px-2 text-slate-600 tabular-nums">{t.n} de 3</td>)}
@@ -372,6 +397,7 @@ export function DetalheIndicador({ ind, resultados, analises, acoes, ano, hoje, 
                 <th className="py-1.5 pr-3 font-semibold">{anual ? 'Ano' : 'Mês'}</th>
                 <th className="py-1.5 px-2 font-semibold">{ind.valor_rotulo ?? 'Resultado'}</th>
                 {ind.meta_variavel && <th className="py-1.5 px-2 font-semibold">Meta do mês</th>}
+                {temMetaMes && <th className="py-1.5 px-2 font-semibold">Situação</th>}
                 {ind.campos.map(c => <th key={c.chave} className="py-1.5 px-2 font-semibold">{c.rotulo}</th>)}
                 <th className="py-1.5 px-2 font-semibold">Obs.</th>
               </tr>
@@ -382,6 +408,11 @@ export function DetalheIndicador({ ind, resultados, analises, acoes, ano, hoje, 
                   <td className="py-1.5 pr-3 text-slate-600">{nome}</td>
                   <td className="py-1.5 px-2 font-semibold text-slate-800 tabular-nums">{r && r.valor !== null ? fmtValor(ind, r.valor) : '—'}</td>
                   {ind.meta_variavel && <td className="py-1.5 px-2 tabular-nums text-slate-600">{r && r.meta_periodo !== null ? fmtValor(ind, r.meta_periodo) : '—'}</td>}
+                  {temMetaMes && (
+                    <td className="py-1.5 px-2" data-testid="situacao-mes">
+                      {(() => { const st = situacaoMes(r); return st ? <PilulaStatus status={st} /> : <span className="text-slate-300">—</span>; })()}
+                    </td>
+                  )}
                   {ind.campos.map(c => (
                     <td key={c.chave} className="py-1.5 px-2 tabular-nums text-slate-600">
                       {r && r.detalhe?.[c.chave] !== null && r.detalhe?.[c.chave] !== undefined ? fmtNum(r.detalhe[c.chave], Number.isInteger(r.detalhe[c.chave]) ? 0 : 2) : '—'}
@@ -395,6 +426,7 @@ export function DetalheIndicador({ ind, resultados, analises, acoes, ano, hoje, 
                   <td className="py-1.5 pr-3 text-slate-600 font-semibold">Acumulado {ano}</td>
                   <td className="py-1.5 px-2 font-semibold text-slate-800 tabular-nums">{acum.valor !== null ? fmtValor(ind, acum.valor) : '—'}</td>
                   {ind.meta_variavel && <td />}
+                  {temMetaMes && <td />}
                   {ind.campos.map(c => <td key={c.chave} className="py-1.5 px-2 tabular-nums text-slate-600">{acum.detalhe?.[c.chave] != null ? fmtNum(acum.detalhe[c.chave], 0) : '—'}</td>)}
                   <td className="py-1.5 px-2 text-slate-500 max-w-[220px] truncate" title={acum.observacao ?? ''}>{acum.observacao ?? ''}</td>
                 </tr>
