@@ -34,6 +34,7 @@ import {
   Scale,
   CalendarDays,
   Table2,
+  Gauge,
 } from 'lucide-react';
 
 interface NavItem {
@@ -142,6 +143,7 @@ const MODULES: Module[] = [
       { id: 'gestao-mudancas',      label: 'Gestão de Mudanças',      sublabel: 'PG-TR-SMS-013 · FAM/GIM',         icon: RefreshCw  },
       { id: 'riscos-oportunidades',   label: 'Riscos e Oportunidades',     sublabel: 'Matriz SWOT & Análise de Riscos',    icon: ShieldAlert  },
       { id: 'objetivos-metas',         label: 'Objetivos e Metas',          sublabel: 'Planejamento e Monitoramento do SGI', icon: Target       },
+      { id: 'indicadores-qsms',        label: 'Indicadores do QSMS',        sublabel: 'FOR-TR-SMS-005-02 · Resultado por trimestre', icon: Gauge  },
       { id: 'partes-interessadas',     label: 'Partes Interessadas',        sublabel: 'Necessidades, Requisitos e Riscos',   icon: Handshake    },
     ],
   },

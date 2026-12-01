@@ -42,6 +42,7 @@ import GestaoMudancasScreen from '@/components/screens/gestao-mudancas-screen';
 import MapeamentoProcessosScreen from '@/components/screens/mapeamento-processos-screen';
 import RiscosOportunidadesScreen from '@/components/screens/riscos-oportunidades-screen';
 import ObjetivosMetas from '@/components/screens/objetivos-metas-screen';
+import { IndicadoresScreen } from '@/components/screens/indicadores-screen';
 import PartesInteressadas from '@/components/screens/partes-interessadas-screen';
 import GrlRelatorios from '@/components/screens/grl-relatorios-screen';
 import PlanoAnual from '@/components/screens/plano-anual-screen';
@@ -1820,6 +1821,9 @@ export default function GestorTreinamentosApp() {
           )}
           {currentTab === 'objetivos-metas' && (
             <ObjetivosMetas />
+          )}
+          {currentTab === 'indicadores-qsms' && (
+            <IndicadoresScreen onToast={showToast} onNavigate={setCurrentTab} />
           )}
           {currentTab === 'partes-interessadas' && (
             <PartesInteressadas />
