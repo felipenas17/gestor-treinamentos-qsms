@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import type { AccidentRem, AccidentSite } from '@/types';
+import { sugestaoRem, type Incidente } from '@/lib/incidentes';
 
 // ──────────────────────────────────────────────
 // Constants
@@ -120,6 +121,8 @@ function KpiCard({
 export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: AccidentIndicatorsScreenProps) {
   const currentYear = new Date().getFullYear();
   const [rows, setRows] = useState<AccidentRem[]>([]);
+  // incidentes registrados (tela Incidentes): base da sugestão de números do REM
+  const [incRem, setIncRem] = useState<Pick<Incidente, 'site' | 'data_ocorrencia' | 'tipo' | 'origem' | 'dias_afastamento'>[]>([]);
   const [loading, setLoading] = useState(true);
 
   // ── Meta configurável (1) ────────────────────
@@ -151,6 +154,11 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
       .order('site', { ascending: true });
     if (error) { onToast?.('Erro ao carregar dados REM', 'error'); }
     else { setRows((data ?? []).map(enrich)); }
+    // Incidentes registrados: só alimentam a sugestão do formulário; se falhar, o REM segue funcionando
+    const { data: incs, error: incErr } = await supabase
+      .from('incidentes')
+      .select('site, data_ocorrencia, tipo, origem, dias_afastamento');
+    setIncRem(incErr ? [] : (incs ?? []) as typeof incRem);
     setLoading(false);
   }, [onToast]);
 
@@ -1167,6 +1175,39 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
               {/* Ocorrências */}
               <div>
                 <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3">Ocorrências</p>
+                {(() => {
+                  const sug = sugestaoRem(incRem, editingRow.site ?? 'Macaé', editingRow.year ?? currentYear, editingRow.month ?? 1);
+                  if (sug.total === 0) return null;
+                  const campos = [
+                    ['acidentes_tr', sug.acidentes_tr], ['acidentes_terceiros', sug.acidentes_terceiros],
+                    ['sem_afastamento', sug.sem_afastamento], ['impacto_ambiental', sug.impacto_ambiental],
+                    ['perda_material', sug.perda_material], ['dias_perdidos', sug.dias_perdidos],
+                  ] as const;
+                  const igual = campos.every(([k, v]) => (editingRow[k] ?? 0) === v);
+                  return (
+                    <div data-testid="rem-sugestao" className="mb-4 rounded-lg bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 px-4 py-3">
+                      <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">
+                        {sug.total} incidente(s) registrado(s) neste mês e base (tela Incidentes)
+                      </p>
+                      <p className="text-xs text-amber-800/80 dark:text-amber-200/80 mt-1">
+                        {sug.acidentes_tr} c/ afastamento (próprios) · {sug.acidentes_terceiros} c/ afastamento (terceiros) · {sug.sem_afastamento} s/ afastamento ·
+                        {' '}{sug.impacto_ambiental} impacto ambiental · {sug.perda_material} perda material · {sug.dias_perdidos} dias perdidos
+                        {sug.trajeto > 0 ? ` · ${sug.trajeto} de trajeto (não entram no REM)` : ''}
+                      </p>
+                      {igual ? (
+                        <p className="text-xs text-emerald-700 dark:text-emerald-300 mt-2">Os números abaixo já conferem com os incidentes registrados.</p>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setEditingRow(p => ({ ...p, ...Object.fromEntries(campos) }))}
+                          className="mt-2 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-medium transition-colors"
+                        >
+                          Usar estes números
+                        </button>
+                      )}
+                    </div>
+                  );
+                })()}
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                   {numField('acidentes_tr', 'Acidentes c/ Afastamento (TR)')}
                   {numField('acidentes_terceiros', 'Acidentes c/ Afastamento (Terc.)')}

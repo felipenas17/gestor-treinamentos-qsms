@@ -37,6 +37,8 @@ export function Header({
       case 'matriz':             return 'Matriz de Treinamentos & Colaboradores';
       // SMS / Programas SST
       case 'programas-sst':      return 'Programas SST — Documentos e Laudos';
+      case 'incidentes-registro': return 'Gestão de Incidentes — Registro e Investigação';
+      case 'alertas-sms':        return 'Alertas de SMS — Alertas Emitidos';
       case 'acidentes-indicadores': return 'TFCA / TFSA — Indicadores de Acidentes';
       case 'acidentes-rem':      return 'REM — Resumo Estatístico Mensal';
       case 'pt-pet':             return 'PT / PET — Permissões de Trabalho';
@@ -75,6 +77,8 @@ export function Header({
       case 'matriz':             return 'SMS / Treinamentos / Matriz & Colaboradores';
       // SMS / Programas SST
       case 'programas-sst':      return 'SMS / Programas SST';
+      case 'incidentes-registro': return 'SMS / Incidentes / Desvios / Incidentes';
+      case 'alertas-sms':        return 'SMS / Incidentes / Desvios / Alertas de SMS';
       case 'acidentes-indicadores': return 'SMS / Incidentes / Desvios / TFCA·TFSA';
       case 'acidentes-rem':      return 'SMS / Incidentes / Desvios / REM';
       case 'pt-pet':             return 'SMS / Programas SST / PT·PET';

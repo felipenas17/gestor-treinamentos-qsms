@@ -25,6 +25,8 @@ import {
   RefreshCw,
   GitBranch,
   ShieldAlert,
+  Siren,
+  Megaphone,
   Target,
   Handshake,
   Scale,
@@ -168,6 +170,8 @@ const MODULES: Module[] = [
         label: 'Incidentes / Desvios',
         icon: Activity,
         items: [
+          { id: 'incidentes-registro',   label: 'Incidentes',  sublabel: 'Registro, CAT e Investigação', icon: Siren },
+          { id: 'alertas-sms',           label: 'Alertas de SMS', sublabel: 'Alertas emitidos',          icon: Megaphone },
           { id: 'acidentes-indicadores', label: 'TFCA / TFSA', sublabel: 'Indicadores de Acidentes', icon: Activity },
           { id: 'acidentes-rem',         label: 'REM',         sublabel: 'Resumo Estatístico Mensal', icon: BarChart3 },
         ],

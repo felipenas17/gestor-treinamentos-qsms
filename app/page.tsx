@@ -46,6 +46,8 @@ import GrlRelatorios from '@/components/screens/grl-relatorios-screen';
 import PlanoAnual from '@/components/screens/plano-anual-screen';
 import AuditoriaPlano from '@/components/screens/auditoria-plano-screen';
 import AuditoriaRelatorio from '@/components/screens/auditoria-relatorio-screen';
+import IncidentesScreen from '@/components/screens/incidentes-screen';
+import AlertasSmsScreen from '@/components/screens/alertas-sms-screen';
 // import { ImportDocumentModal } from '@/components/modals/import-document-modal'; // modal não ativo
 
 import {
@@ -1710,6 +1712,12 @@ export default function GestorTreinamentosApp() {
           )}
           {currentTab === 'programas-sst' && (
             <SstProgramsScreen onToast={showToast} />
+          )}
+          {currentTab === 'incidentes-registro' && (
+            <IncidentesScreen onNavigate={setCurrentTab} onToast={showToast} />
+          )}
+          {currentTab === 'alertas-sms' && (
+            <AlertasSmsScreen onNavigate={setCurrentTab} onToast={showToast} />
           )}
           {currentTab === 'acidentes-indicadores' && (
             <AccidentIndicatorsScreen onToast={showToast} />
