@@ -46,6 +46,7 @@ export function Header({
       // SMS / Gestão de Riscos
       case 'laaipr':             return 'LAAIPR — Aspectos, Impactos e Riscos';
       case 'cipa':               return 'CIPA — Comissão Interna de Prevenção';
+      case 'sesmt':              return 'SESMT — Dimensionamento (NR-4)';
       // SMS / Gestão Ambiental
       case 'indicadores-ambientais': return 'Indicadores Ambientais — ISO 14001';
       case 'residuos-ete':       return 'Resíduos / ETE — NBR 10004 · CONAMA';
@@ -86,6 +87,7 @@ export function Header({
       // SMS / Gestão de Riscos
       case 'laaipr':             return 'SMS / Gestão de Riscos / LAAIPR';
       case 'cipa':               return 'SMS / CIPA';
+      case 'sesmt':              return 'SMS / SESMT';
       // SMS / Gestão Ambiental
       case 'indicadores-ambientais': return 'SMS / Gestão Ambiental / Indicadores';
       case 'residuos-ete':       return 'SMS / Gestão Ambiental / Resíduos · ETE';

@@ -35,6 +35,7 @@ import { PtPetScreen } from '@/components/screens/pt-pet-screen';
 import { EpiScreen } from '@/components/screens/epi-screen';
 import { LaaiprScreen } from '@/components/screens/laaipr-screen';
 import { CipaScreen } from '@/components/screens/cipa-screen';
+import SesmtScreen from '@/components/screens/sesmt-screen';
 import { IndicadoresAmbientaisScreen } from '@/components/screens/indicadores-ambientais-screen';
 import { ResiduosEteScreen } from '@/components/screens/residuos-ete-screen';
 import GestaoMudancasScreen from '@/components/screens/gestao-mudancas-screen';
@@ -1736,6 +1737,9 @@ export default function GestorTreinamentosApp() {
           )}
           {currentTab === 'cipa' && (
             <CipaScreen onToast={showToast} />
+          )}
+          {currentTab === 'sesmt' && (
+            <SesmtScreen onToast={showToast} />
           )}
           {currentTab === 'indicadores-ambientais' && (
             <IndicadoresAmbientaisScreen onToast={showToast} />

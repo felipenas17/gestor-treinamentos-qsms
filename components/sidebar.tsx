@@ -20,6 +20,7 @@ import {
   FileCheck2,
   Layers,
   HardHat,
+  Stethoscope,
   Leaf,
   Trash2,
   RefreshCw,
@@ -185,6 +186,7 @@ const MODULES: Module[] = [
         ],
       },
       { id: 'cipa', label: 'CIPA', sublabel: 'Comissão Interna de Prevenção', icon: HardHat },
+      { id: 'sesmt', label: 'SESMT', sublabel: 'Dimensionamento · NR-4', icon: Stethoscope },
       {
         id: 'gestao-ambiental',
         label: 'Gestão Ambiental',
