@@ -32,6 +32,7 @@ import {
   Handshake,
   Scale,
   CalendarDays,
+  Table2,
 } from 'lucide-react';
 
 interface NavItem {
@@ -129,6 +130,7 @@ const MODULES: Module[] = [
         label: 'Gestão de Documentos',
         icon: FileCheck2,
         items: [
+          { id: 'matriz-documentos', label: 'Matriz de Documentos', sublabel: 'FOR-TR-SMS-005-01',      icon: Table2         },
           { id: 'obrigacoes-legais', label: 'Condicionantes',      sublabel: 'Cumprimento e Prazos',    icon: ClipboardCheck },
           { id: 'doc-controle',      label: 'Controle Documental', sublabel: 'Licenças e Autorizações', icon: Shield         },
         ],

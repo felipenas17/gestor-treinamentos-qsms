@@ -28,6 +28,7 @@ export function Header({
       case 'auditoria-interna':  return 'Auditoria Interna — Diagnóstico Automático do SGI';
       case 'mapeamento-processos': return 'Mapeamento de Processos — Fluxos Operacionais';
       case 'procedimentos':      return 'Procedimentos & POPs — Biblioteca Documental';
+      case 'matriz-documentos': return 'Matriz de Documentos — Distribuição, Registros e Metodologia';
       case 'doc-controle':       return 'Controle Documental — Licenças e Autorizações';
       case 'obrigacoes-legais':  return 'Condicionantes — Cumprimento e Prazos';
       // SMS / Treinamentos
@@ -69,6 +70,7 @@ export function Header({
       case 'auditoria-interna':  return 'SGI / Auditoria Interna / Diagnóstico Automático';
       case 'mapeamento-processos': return 'SGI / Gestão de Processos / Mapeamento';
       case 'procedimentos':      return 'SGI / Gestão de Processos / Procedimentos & POPs';
+      case 'matriz-documentos': return 'SGI / Gestão de Documentos / Matriz de Documentos';
       case 'obrigacoes-legais':  return 'SGI / Gestão de Documentos / Condicionantes';
       case 'doc-controle':       return 'SGI / Gestão de Documentos / Controle Documental';
       // SMS / Treinamentos
