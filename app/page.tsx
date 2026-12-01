@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Sidebar } from '@/components/sidebar';
 import { Header } from '@/components/header';
 import { DashboardScreen } from '@/components/screens/dashboard-screen';
@@ -381,10 +381,13 @@ export default function GestorTreinamentosApp() {
     };
   }, [documents, obligations, records, nonConformities]);
 
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const showToast = useCallback((msg: string, type: 'success' | 'error' = 'success') => {
     setToastMessage(msg);
     setToastType(type);
-    setTimeout(() => setToastMessage(null), 4000);
+    // Um único timer: o aviso novo não some cedo por causa do timer do aviso anterior
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToastMessage(null), 4000);
   }, []);
 
   const handleSaveNormativeCert = useCallback(async (cert: CertificateRecord, file?: File) => {
@@ -852,10 +855,11 @@ export default function GestorTreinamentosApp() {
   const handleAssessmentCompleted = useCallback((score: number, passed: boolean) => {
     if (passed) {
       showToast(`Aprovado com ${score}%! Certificado emitido.`);
-      reloadLiveData();
     } else {
       showToast(`Nota ${score}% — abaixo do mínimo de ${selectedAssessmentForTaker?.minScorePercent ?? 80}%. Reteste disponível.`, 'error');
     }
+    // Aprovado ou reprovado, a prova muda o treinamento (certificado ou reciclagem): recarrega a matriz e o painel
+    reloadLiveData();
   }, [showToast, reloadLiveData, selectedAssessmentForTaker]);
 
   const handleApproveAssessment = async (id: string) => {
@@ -875,10 +879,19 @@ export default function GestorTreinamentosApp() {
       return;
     }
 
-    const proc = procedures.find((p) => p.code === assessment.procedureCode);
+    let proc = procedures.find((p) => p.code === assessment.procedureCode);
+    if (!proc) {
+      // A lista local pode estar desatualizada: busca no banco antes de desistir (sem pedir para recarregar a página)
+      const dbProcs = await fetchProcedures();
+      if (dbProcs) {
+        const atualizados = mapProcedures(dbProcs);
+        setProcedures(atualizados);
+        proc = atualizados.find((p) => p.code === assessment.procedureCode);
+      }
+    }
     if (!proc) {
       console.warn('handleApproveAssessment: procedimento não encontrado para código', assessment.procedureCode);
-      showToast('Avaliação ativa! (Procedimento não localizado — recarregue a página para vincular colaboradores.)', 'error');
+      showToast('Avaliação ativa! Procedimento não localizado — vincule os colaboradores pela Matriz.', 'error');
       return;
     }
 
@@ -952,7 +965,7 @@ export default function GestorTreinamentosApp() {
       });
       const data = await res.json();
       if (!res.ok || !data.tokenUuid) {
-        showToast('Erro ao gerar link para o colaborador.', 'error');
+        showToast(data?.error || 'Erro ao gerar link para o colaborador.', 'error');
         return null;
       }
       return data.tokenUuid as string;
@@ -962,7 +975,7 @@ export default function GestorTreinamentosApp() {
     }
   };
 
-  const handleGenerateAssessmentForProcedure = async (proc: Procedure) => {
+  const handleGenerateAssessmentForProcedure = async (proc: Procedure): Promise<boolean> => {
     try {
       const res = await fetch('/api/gemini/generate-questions', {
         method: 'POST',
@@ -987,7 +1000,7 @@ export default function GestorTreinamentosApp() {
       if (!qData.questions?.length) {
         const errMsg = qData.error || 'IA não retornou questões. Tente novamente.';
         showToast(errMsg, 'error');
-        return;
+        return false;
       }
       // Avisa se usou questões padrão (Gemini indisponível ou sem chave configurada)
       if (qData.source === 'mock') {
@@ -1006,7 +1019,7 @@ export default function GestorTreinamentosApp() {
           explanation: q.explanation || '',
         })),
       });
-      if (!newId) { showToast('Erro ao salvar avaliação.', 'error'); return; }
+      if (!newId) { showToast('Erro ao salvar avaliação.', 'error'); return false; }
       const qs = qData.questions.map((q: any, i: number) => ({
         id: `q-${newId}-${i}`,
         question: q.question,
@@ -1033,9 +1046,11 @@ export default function GestorTreinamentosApp() {
       };
       setAssessments((prev) => [newAssessment, ...prev]);
       showToast(`Avaliação de "${proc.code}" gerada! Revise e aprove.`);
+      return true;
     } catch (err) {
       console.error('handleGenerateAssessmentForProcedure:', err);
       showToast('Erro ao gerar avaliação via IA.', 'error');
+      return false;
     }
   };
 

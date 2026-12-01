@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 
+// Link genérico (sem colaborador) é compartilhado por todos; por isso o limite de usos é só uma folga técnica.
+const LINK_GENERICO_MAX_USOS = 999;
+
+const normalizarNome = (s: string) =>
+  s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
 export async function POST(req: NextRequest) {
   let body: {
     token: string;
@@ -90,33 +96,46 @@ export async function POST(req: NextRequest) {
   const score = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
   const passed = score >= minScore;
 
-  // ── Incrementa uses_count atomicamente com check-and-increment (evita race condition) ──
-  // O RPC faz FOR UPDATE + verifica limite antes de incrementar numa única transação
+  // ── Soma o uso do link com trava no banco (FOR UPDATE + confere o limite antes de somar) ──
+  // Sem plano B: se o banco não conseguir travar e contar, a prova NÃO é aceita (evita passar do limite).
+  let usoContabilizado = false;
+  let tentativa: number | null = null;
   if (linkId) {
     const { data: usesData, error: usesErr } = await supabase.rpc('increment_assessment_uses', {
       p_link_id: linkId,
     });
     if (usesErr) {
-      // Fallback não-atômico se a função não existir no banco
-      console.warn('[submit] rpc increment_assessment_uses falhou, usando fallback:', usesErr.message);
-      const { data: currentLink } = await supabase
-        .from('assessment_links')
-        .select('uses_count, max_uses')
-        .eq('id', linkId)
-        .single();
-      if (currentLink && currentLink.uses_count >= currentLink.max_uses) {
-        return NextResponse.json({ error: 'Limite de usos atingido' }, { status: 403 });
-      }
-      await supabase
-        .from('assessment_links')
-        .update({ uses_count: (currentLink?.uses_count ?? 0) + 1 })
-        .eq('id', linkId);
-    } else {
-      // RPC retorna limit_reached=true se o limite já foi atingido (antes do increment)
-      const result = Array.isArray(usesData) ? usesData[0] : usesData;
-      if (result?.limit_reached) {
-        return NextResponse.json({ error: 'Limite de usos atingido' }, { status: 403 });
-      }
+      console.error('[submit] rpc increment_assessment_uses falhou:', usesErr.message);
+      return NextResponse.json(
+        { error: 'Não foi possível validar o limite de tentativas. Tente novamente em instantes.' },
+        { status: 503 }
+      );
+    }
+    const result = Array.isArray(usesData) ? usesData[0] : usesData;
+    if (!result || result.limit_reached) {
+      const desativado = result?.is_active_val === false;
+      return NextResponse.json(
+        { error: desativado ? 'Link desativado' : 'Limite de usos atingido' },
+        { status: 403 }
+      );
+    }
+    usoContabilizado = true;
+    tentativa = typeof result.new_count === 'number' ? result.new_count : null;
+  }
+
+  // ── Identifica o colaborador ──────────────────────────────────────────────
+  // Link individual: o colaborador já vem no link. Link genérico (ou prova aberta pelo código):
+  // procura pelo nome informado e só aceita se houver UM colaborador com esse nome (sem chute).
+  let employeeId: string | null = link?.employee_id ?? null;
+  if (!employeeId) {
+    try {
+      const alvo = normalizarNome(employeeName);
+      const { data: emps } = await supabase.from('employees').select('id, name');
+      const iguais = (emps ?? []).filter((e: { id: string; name: string }) => normalizarNome(e.name) === alvo);
+      if (iguais.length === 1) employeeId = iguais[0].id;
+      else console.warn('[submit] colaborador não identificado pelo nome', { encontrados: iguais.length });
+    } catch (matchErr) {
+      console.error('[submit] erro ao identificar colaborador:', matchErr);
     }
   }
 
@@ -127,6 +146,7 @@ export async function POST(req: NextRequest) {
       .select('id')
       .eq('assessment_id', data.id)
       .eq('is_active', true)
+      .is('employee_id', null) // nunca anexa a resposta ao link individual de outro colaborador
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle();
@@ -139,7 +159,7 @@ export async function POST(req: NextRequest) {
         .insert({
           assessment_id: data.id,
           expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-          max_uses: 999,
+          max_uses: LINK_GENERICO_MAX_USOS,
         })
         .select('id')
         .single();
@@ -147,27 +167,48 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // ── Insere resposta ───────────────────────────────────────────────────────
-  if (linkId) {
-    const { error: respErr } = await supabase
-      .from('responses')
-      .insert({
-        link_id: linkId,
-        score_percent: score,
-        status: passed ? 'Entregue' : 'Reprovado',
-        answers,
-        completed_at: new Date().toISOString(),
-        employee_cpf: employeeCpf || null,
-        employee_signature: signature || null,
-      });
-    if (respErr) {
-      console.error('[submit] responses insert ERROR:', JSON.stringify(respErr));
-      // Não bloqueia o retorno — apenas loga o erro de RLS/constraint
+  // ── Insere a resposta — se não gravar, devolve o uso e NÃO atualiza o treinamento ──
+  const db = supabase;
+  const desfazerUso = async () => {
+    if (usoContabilizado && link?.id) {
+      const { error: relErr } = await db.rpc('release_assessment_use', { p_link_id: link.id });
+      if (relErr) console.error('[submit] não foi possível devolver o uso do link:', relErr.message);
     }
+  };
+
+  if (!linkId) {
+    await desfazerUso();
+    return NextResponse.json(
+      { error: 'Não foi possível registrar a prova. Tente novamente.' },
+      { status: 500 }
+    );
+  }
+
+  const { error: respErr } = await supabase
+    .from('responses')
+    .insert({
+      link_id: linkId,
+      employee_id: employeeId,
+      attempt_number: tentativa ?? 1,
+      score_percent: score,
+      status: passed ? 'Entregue' : 'Reprovado',
+      answers,
+      completed_at: new Date().toISOString(),
+      employee_cpf: employeeCpf || null,
+      employee_signature: signature || null,
+    });
+  if (respErr) {
+    console.error('[submit] responses insert ERROR:', JSON.stringify(respErr));
+    await desfazerUso();
+    return NextResponse.json(
+      { error: 'Não foi possível registrar a prova. Tente novamente.' },
+      { status: 500 }
+    );
   }
 
   // ── Atualiza trainings (aprovado → Certificado, reprovado → compliance_rate) ──
-  if (data.procedure_code) {
+  let trainingAtualizado = false;
+  if (data.procedure_code && employeeId) {
     try {
       const { data: proc } = await supabase
         .from('procedures')
@@ -175,15 +216,16 @@ export async function POST(req: NextRequest) {
         .eq('code', data.procedure_code)
         .maybeSingle();
 
-      if (proc && link?.employee_id) {
-        // CRITICAL: always filter by employee_id to prevent overwriting other employees' records
+      if (proc) {
+        // CRITICAL: sempre filtra por employee_id para não sobrescrever o treinamento de outra pessoa
         const today = new Date();
         const completionDate = today.toISOString().split('T')[0];
 
+        let updErr: { message: string } | null = null;
         if (passed) {
           const validityDate = new Date(today);
           validityDate.setMonth(validityDate.getMonth() + (proc.validity_months || 12));
-          await supabase
+          const r = await supabase
             .from('trainings')
             .update({
               status: 'Certificado',
@@ -192,14 +234,17 @@ export async function POST(req: NextRequest) {
               compliance_rate: score,
             })
             .eq('procedure_id', proc.id)
-            .eq('employee_id', link.employee_id);
+            .eq('employee_id', employeeId)
+            .select('id');
+          updErr = r.error;
+          trainingAtualizado = !r.error && (r.data?.length ?? 0) > 0;
         } else {
           // Reprovado: registra tentativa, score e define validity_date = completion_date
           // O trigger calcula status a partir de validity_date:
           //   validity_date <= CURRENT_DATE + 60 dias → 'Reciclar'
           // Ao definir validity_date == completion_date (hoje), o trigger produz 'Reciclar'
           // sem recalcular validity_date (que só é recalculada quando é NULL).
-          await supabase
+          const r = await supabase
             .from('trainings')
             .update({
               compliance_rate: score,
@@ -207,8 +252,13 @@ export async function POST(req: NextRequest) {
               validity_date: completionDate, // mesmo dia → trigger → 'Reciclar'
             })
             .eq('procedure_id', proc.id)
-            .eq('employee_id', link.employee_id);
+            .eq('employee_id', employeeId)
+            .select('id');
+          updErr = r.error;
+          trainingAtualizado = !r.error && (r.data?.length ?? 0) > 0;
         }
+        if (updErr) console.error('[submit] trainings update ERROR:', updErr.message);
+        else if (!trainingAtualizado) console.warn('[submit] colaborador sem registro de treinamento para este procedimento', { employeeId, code: data.procedure_code });
       }
     } catch (updateErr) {
       console.error('[submit] trainings update:', updateErr);
@@ -221,5 +271,7 @@ export async function POST(req: NextRequest) {
     minScore,
     correctCount,
     totalQuestions,
+    attempt: tentativa,
+    trainingUpdated: trainingAtualizado,
   });
 }

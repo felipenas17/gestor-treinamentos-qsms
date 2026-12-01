@@ -21,7 +21,20 @@ import {
   Search,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
+import { createClient } from '@supabase/supabase-js';
 import { Assessment, Employee, Procedure, TrainingRecord } from '@/types';
+
+const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+
+/** Link individual mais recente de um colaborador para a avaliação aberta. */
+interface EmpLink {
+  token: string;
+  usesCount: number;
+  maxUses: number;
+  expirado: boolean;
+  ativo: boolean;
+}
 
 interface AssessmentsScreenProps {
   procedures: Procedure[];
@@ -32,7 +45,8 @@ interface AssessmentsScreenProps {
   onArchiveAssessment: (id: string) => void;
   onDeleteAssessment: (id: string) => void;
   onOpenAssessmentTaker: (assessment: Assessment) => void;
-  onGenerateAssessment: (proc: Procedure) => Promise<void>;
+  /** Devolve true se a avaliação foi criada (só então o card abre sozinho). */
+  onGenerateAssessment: (proc: Procedure) => Promise<boolean>;
   onGenerateEmployeeLink: (assessmentId: string, employeeId: string) => Promise<string | null>;
   onSyncMatrix: () => Promise<void>;
 }
@@ -61,7 +75,10 @@ export function AssessmentsScreen({
   const [employeeSearch, setEmployeeSearch] = useState('');
   const [generatingEmpLink, setGeneratingEmpLink] = useState<string | null>(null); // employee id
   const [empLinksCopied, setEmpLinksCopied] = useState<Record<string, string>>({}); // employeeId → token
-  const [empLinkTokens, setEmpLinkTokens] = useState<Record<string, string>>({}); // employeeId → token
+  const [supabase] = useState(() => createClient(SB_URL, SB_KEY));
+  const [empLinks, setEmpLinks] = useState<Record<string, EmpLink>>({}); // employeeId → link mais recente
+  const [loadingLinks, setLoadingLinks] = useState(false);
+  const [linksErro, setLinksErro] = useState<string | null>(null);
 
   // Auto-expand card after assessment generation
   const [justGeneratedFor, setJustGeneratedFor] = useState<string | null>(null);
@@ -95,6 +112,8 @@ export function AssessmentsScreen({
   const expirationGroups = useMemo(() => {
     const map = new Map<string, TrainingRecord[]>();
     records.forEach(r => {
+      // Pendente (ainda sem data de validade) não entra no calendário: virava um grupo "—" com 0 dia restante no topo
+      if (!r.validityDate || r.validityDate === '—') return;
       const existing = map.get(r.validityDate) || [];
       existing.push(r);
       map.set(r.validityDate, existing);
@@ -150,9 +169,9 @@ export function AssessmentsScreen({
   const handleGenerate = async (proc: Procedure) => {
     setGeneratingFor(proc.code);
     try {
-      await onGenerateAssessment(proc);
-      // Sinaliza para auto-expandir o card após estado de assessments atualizar
-      setJustGeneratedFor(proc.code);
+      const criada = await onGenerateAssessment(proc);
+      // Sinaliza para auto-expandir o card após estado de assessments atualizar (só se a avaliação foi criada)
+      if (criada) setJustGeneratedFor(proc.code);
     } finally {
       setGeneratingFor(null);
     }
@@ -163,16 +182,47 @@ export function AssessmentsScreen({
     return `${base}/avaliar/${token}`;
   };
 
+  // Carrega os links individuais já gerados (com quantos usos já foram gastos) — sobrevive a recarregar a tela
+  const loadLinks = async (assessmentId: string) => {
+    setLoadingLinks(true);
+    setLinksErro(null);
+    const { data, error } = await supabase
+      .from('assessment_links')
+      .select('employee_id, token_uuid, uses_count, max_uses, expires_at, is_active, created_at')
+      .eq('assessment_id', assessmentId)
+      .not('employee_id', 'is', null)
+      .order('created_at', { ascending: false });
+    setLoadingLinks(false);
+    if (error) { setLinksErro('Não foi possível carregar os links já gerados.'); return; }
+    const agora = new Date().getTime();
+    const mapa: Record<string, EmpLink> = {};
+    for (const l of data ?? []) {
+      const empId = l.employee_id as string;
+      if (mapa[empId]) continue; // o primeiro é o mais recente
+      mapa[empId] = {
+        token: l.token_uuid as string,
+        usesCount: (l.uses_count as number | null) ?? 0,
+        maxUses: (l.max_uses as number | null) ?? 2,
+        expirado: new Date(l.expires_at as string).getTime() < agora,
+        ativo: l.is_active !== false,
+      };
+    }
+    setEmpLinks(mapa);
+  };
+
   const handleGenerateEmployeeLink = async (assessmentId: string, employeeId: string) => {
     setGeneratingEmpLink(employeeId);
     try {
       const token = await onGenerateEmployeeLink(assessmentId, employeeId);
       if (token) {
-        setEmpLinkTokens((prev) => ({ ...prev, [employeeId]: token }));
-        const url = getEmployeeLink(token);
-        await navigator.clipboard.writeText(url);
-        setEmpLinksCopied((prev) => ({ ...prev, [employeeId]: token }));
-        setTimeout(() => setEmpLinksCopied((prev) => { const n = { ...prev }; delete n[employeeId]; return n; }), 3000);
+        await loadLinks(assessmentId);
+        try {
+          await navigator.clipboard.writeText(getEmployeeLink(token));
+          setEmpLinksCopied((prev) => ({ ...prev, [employeeId]: token }));
+          setTimeout(() => setEmpLinksCopied((prev) => { const n = { ...prev }; delete n[employeeId]; return n; }), 3000);
+        } catch {
+          // sem permissão de área de transferência: o link aparece na linha para copiar à mão
+        }
       }
     } finally {
       setGeneratingEmpLink(null);
@@ -180,11 +230,15 @@ export function AssessmentsScreen({
   };
 
   const handleCopyEmpLink = async (employeeId: string) => {
-    const token = empLinkTokens[employeeId];
+    const token = empLinks[employeeId]?.token;
     if (!token) return;
-    await navigator.clipboard.writeText(getEmployeeLink(token));
-    setEmpLinksCopied((prev) => ({ ...prev, [employeeId]: token }));
-    setTimeout(() => setEmpLinksCopied((prev) => { const n = { ...prev }; delete n[employeeId]; return n; }), 2000);
+    try {
+      await navigator.clipboard.writeText(getEmployeeLink(token));
+      setEmpLinksCopied((prev) => ({ ...prev, [employeeId]: token }));
+      setTimeout(() => setEmpLinksCopied((prev) => { const n = { ...prev }; delete n[employeeId]; return n; }), 2000);
+    } catch {
+      // sem permissão de área de transferência: o link aparece na linha para copiar à mão
+    }
   };
 
   const filteredEmployees = (search: string) =>
@@ -287,7 +341,7 @@ export function AssessmentsScreen({
                     {/* Employee count */}
                     <span className="flex items-center gap-1 text-[11px] text-slate-500 font-medium">
                       <Users className="w-3 h-3" />
-                      {recs.length} certificação{recs.length !== 1 ? 'ões' : ''}
+                      {recs.length} {recs.length !== 1 ? 'certificações' : 'certificação'}
                     </span>
 
                     {/* Procedure codes preview */}
@@ -450,7 +504,7 @@ export function AssessmentsScreen({
                       {/* Action bar */}
                       <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 bg-white">
                         <span className="text-xs text-slate-600 font-medium">
-                          {assessment.questions.length} questão{assessment.questions.length !== 1 ? 'ões' : ''}
+                          {assessment.questions.length} {assessment.questions.length !== 1 ? 'questões' : 'questão'}
                           {assessment.status === 'Rascunho' ? ' — revise e aprove' : assessment.status === 'Ativa' ? ' — ativa, link liberado' : ' — encerrada'}
                         </span>
                         <div className="flex items-center gap-2">
@@ -536,8 +590,10 @@ export function AssessmentsScreen({
                           <div className="border-b border-slate-200 bg-white">
                             <button
                               onClick={() => {
-                                setShowEmployeeLinks(showEmployeeLinks === assessment.id ? null : assessment.id);
+                                const abrir = showEmployeeLinks !== assessment.id;
+                                setShowEmployeeLinks(abrir ? assessment.id : null);
                                 setEmployeeSearch('');
+                                if (abrir) { setEmpLinks({}); void loadLinks(assessment.id); }
                               }}
                               className="w-full flex items-center justify-between px-4 py-3 hover:bg-slate-50 transition-colors text-left"
                             >
@@ -570,6 +626,17 @@ export function AssessmentsScreen({
                                   />
                                 </div>
 
+                                {linksErro && (
+                                  <p data-testid="links-erro" className="mb-2 text-[11px] text-red-600 bg-red-50 border border-red-200 rounded px-2 py-1.5">
+                                    {linksErro}
+                                  </p>
+                                )}
+                                {loadingLinks && (
+                                  <p className="mb-2 text-[11px] text-slate-400 flex items-center gap-1.5">
+                                    <Loader2 className="w-3 h-3 animate-spin" /> Carregando links já gerados...
+                                  </p>
+                                )}
+
                                 {employees.length === 0 ? (
                                   <p className="text-xs text-slate-400 text-center py-4">
                                     Nenhum colaborador cadastrado.
@@ -577,7 +644,12 @@ export function AssessmentsScreen({
                                 ) : (
                                   <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
                                     {filteredEmployees(employeeSearch).map((emp) => {
-                                      const hasToken = !!empLinkTokens[emp.id];
+                                      const info = empLinks[emp.id];
+                                      const linkValido = !!info && info.ativo && !info.expirado && info.usesCount < info.maxUses;
+                                      const motivo = !info ? null
+                                        : !info.ativo ? 'desativado'
+                                        : info.usesCount >= info.maxUses ? 'esgotado'
+                                        : info.expirado ? 'expirado' : null;
                                       const isCopied = !!empLinksCopied[emp.id];
                                       const isGenerating = generatingEmpLink === emp.id;
                                       return (
@@ -594,10 +666,23 @@ export function AssessmentsScreen({
                                             <p className="text-xs font-semibold text-slate-800 truncate">{emp.name}</p>
                                             <p className="text-[10px] text-slate-500 truncate">{emp.role} · {emp.sector}</p>
                                           </div>
-                                          {hasToken ? (
+                                          {info && (
+                                            <span
+                                              data-testid="link-usos"
+                                              className={`shrink-0 text-[10px] font-semibold rounded-full px-1.5 py-0.5 border ${
+                                                motivo ? 'bg-red-50 text-red-700 border-red-200'
+                                                : info.usesCount > 0 ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                                : 'bg-slate-50 text-slate-500 border-slate-200'
+                                              }`}
+                                              title={motivo ? `Link ${motivo}` : 'Tentativas já usadas neste link'}
+                                            >
+                                              {info.usesCount}/{info.maxUses} uso{info.maxUses !== 1 ? 's' : ''}{motivo ? ` · ${motivo}` : ''}
+                                            </span>
+                                          )}
+                                          {linkValido ? (
                                             <div className="flex items-center gap-1.5 shrink-0">
                                               <code className="hidden sm:block text-[10px] text-slate-500 font-mono bg-white border border-slate-200 rounded px-1.5 py-0.5 max-w-[140px] truncate">
-                                                {getEmployeeLink(empLinkTokens[emp.id])}
+                                                {getEmployeeLink(info.token)}
                                               </code>
                                               <button
                                                 onClick={() => handleCopyEmpLink(emp.id)}
@@ -620,7 +705,7 @@ export function AssessmentsScreen({
                                               {isGenerating
                                                 ? <Loader2 className="w-3 h-3 animate-spin" />
                                                 : <Link2 className="w-3 h-3" />}
-                                              {isGenerating ? 'Gerando...' : 'Gerar link'}
+                                              {isGenerating ? 'Gerando...' : info ? 'Gerar novo link' : 'Gerar link'}
                                             </button>
                                           )}
                                         </div>
