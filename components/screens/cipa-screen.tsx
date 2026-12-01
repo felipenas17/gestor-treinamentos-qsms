@@ -72,8 +72,16 @@ interface CipaEleicao {
   status: 'planejada' | 'em_andamento' | 'concluida';
   edital_url: string | null;
   ata_url: string | null;
+  processo_url: string | null;
+  processo_nome: string | null;
+  finalizada_em: string | null;
   observacoes: string | null;
   created_at: string;
+}
+
+/** Eleição finalizada = votação encerrada + arquivo do processo anexado. */
+function eleicaoFinalizada(e: Pick<CipaEleicao, 'status' | 'processo_url'>) {
+  return e.status === 'concluida' && !!e.processo_url;
 }
 
 interface CipaSipat {
@@ -210,6 +218,7 @@ function StatusBadge({ status }: { status: string }) {
     planejada:    { label: 'Planejada',    cls: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' },
     em_andamento: { label: 'Em andamento', cls: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400' },
     concluida:    { label: 'Concluída',    cls: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' },
+    finalizada:   { label: 'Finalizada',   cls: 'bg-emerald-600 text-white dark:bg-emerald-500/90 dark:text-emerald-950' },
     vigente:      { label: 'Vigente',      cls: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' },
     em_revisao:   { label: 'Em revisão',   cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400' },
     obsoleto:     { label: 'Obsoleto',     cls: 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400' },
@@ -1092,6 +1101,37 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
     loadDetail(eleicao.id);
   }
 
+  // ── Finalizar eleição (com o arquivo do processo) ──────────────────────────
+  const [showFinalizar, setShowFinalizar] = useState(false);
+  const [procFile, setProcFile]           = useState<File | null>(null);
+  const [finalizando, setFinalizando]     = useState(false);
+
+  const PROC_TIPOS = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+  const PROC_MAX = 50 * 1024 * 1024; // limite do bucket cipa-docs
+
+  async function finalizarEleicao() {
+    if (!supabase || !selectedEleicao) return;
+    if (!procFile) { toast('Anexe o arquivo do processo para finalizar', 'error'); return; }
+    if (!PROC_TIPOS.includes(procFile.type)) { toast('Use PDF, JPG, PNG ou WEBP', 'error'); return; }
+    if (procFile.size > PROC_MAX) { toast('Arquivo maior que 50 MB', 'error'); return; }
+    setFinalizando(true);
+    const safe = procFile.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9._-]/g, '_');
+    const path = `eleicoes/${selectedEleicao.ano}-${selectedEleicao.id.slice(0, 8)}/processo-${crypto.randomUUID().slice(0, 8)}-${safe}`;
+    const { error: upErr } = await supabase.storage.from('cipa-docs').upload(path, procFile, { upsert: false, contentType: procFile.type });
+    if (upErr) { setFinalizando(false); toast(`Erro ao enviar o arquivo: ${upErr.message}`, 'error'); return; }
+    const { data: urlData } = supabase.storage.from('cipa-docs').getPublicUrl(path);
+    const { error: dbErr } = await supabase.from('cipa_eleicoes').update({
+      processo_url: urlData.publicUrl,
+      processo_nome: procFile.name,
+      finalizada_em: selectedEleicao.finalizada_em ?? new Date().toISOString(),
+    }).eq('id', selectedEleicao.id);
+    setFinalizando(false);
+    if (dbErr) { toast(`Não foi possível salvar: ${dbErr.message}`, 'error'); return; }
+    setShowFinalizar(false); setProcFile(null);
+    toast(selectedEleicao.processo_url ? '✓ Arquivo do processo atualizado' : '✓ Eleição finalizada', 'success');
+    await onRefresh();
+  }
+
   // ── Election CRUD ──────────────────────────────────────────────────────────
   function openNew() { setEditing(null); setForm({ ...EMPTY_ELEICAO, mandato_id: '' }); setShowForm(true); }
   function openEdit(e: CipaEleicao) {
@@ -1124,7 +1164,12 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
       if (row?.id) selectEleicao(row.id);
     }
   }
-  async function del(id: string) { if (!supabase) return; await supabase.from('cipa_eleicoes').delete().eq('id', id); toast('Removido'); await onRefresh(); }
+  async function del(id: string) {
+    if (!supabase) return;
+    const el = eleicoes.find(x => x.id === id);
+    if (el && eleicaoFinalizada(el) && !window.confirm(`A eleição ${el.ano} está finalizada, com o arquivo do processo anexado. Remover mesmo assim?`)) return;
+    await supabase.from('cipa_eleicoes').delete().eq('id', id); toast('Removido'); await onRefresh();
+  }
 
   // ── Chapa CRUD ─────────────────────────────────────────────────────────────
   async function saveChapa() {
@@ -1226,7 +1271,20 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
                   <tr key={e.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30">
                     <td className="px-4 py-3 font-semibold text-gray-800 dark:text-gray-100">{e.ano}</td>
                     <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{fmtDate(e.data_eleicao)}</td>
-                    <td className="px-4 py-3"><StatusBadge status={e.status} /></td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-col items-start gap-1">
+                        <StatusBadge status={eleicaoFinalizada(e) ? 'finalizada' : e.status} />
+                        {e.processo_url && (
+                          <a href={e.processo_url} target="_blank" rel="noopener noreferrer" title={e.processo_nome ?? 'Arquivo do processo'}
+                             className="inline-flex items-center gap-1 text-[11px] text-orange-600 dark:text-orange-400 hover:underline">
+                            <FileText className="w-3 h-3" /> Processo
+                          </a>
+                        )}
+                        {e.status === 'concluida' && !e.processo_url && (
+                          <span className="text-[11px] text-amber-600 dark:text-amber-400">Falta o arquivo do processo</span>
+                        )}
+                      </div>
+                    </td>
                     <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{e.total_votantes ?? '—'}</td>
                     <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{e.total_votos ?? '—'}</td>
                     <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">{mandato?.titulo ?? '—'}</td>
@@ -1262,7 +1320,7 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
             <div className="col-span-2"><FLabel>Mandato vinculado</FLabel><FSelect value={form.mandato_id} onChange={e => setForm(p => ({ ...p, mandato_id: e.target.value }))}><option value="">Nenhum (definir depois)</option>{mandatos.map(m => <option key={m.id} value={m.id}>{m.titulo}</option>)}</FSelect></div>
             {editing && (
               <>
-                <div><FLabel>Status</FLabel><FSelect value={form.status} onChange={e => setForm(p => ({ ...p, status: e.target.value as EleicaoForm['status'] }))}><option value="planejada">Planejada</option><option value="em_andamento">Em andamento</option><option value="concluida">Concluída</option></FSelect></div>
+                <div><FLabel>Status</FLabel><FSelect disabled={!!editing && eleicaoFinalizada(editing)} value={form.status} onChange={e => setForm(p => ({ ...p, status: e.target.value as EleicaoForm['status'] }))}><option value="planejada">Planejada</option><option value="em_andamento">Em andamento</option><option value="concluida">Concluída</option></FSelect>{editing && eleicaoFinalizada(editing) && <p className="text-[11px] text-gray-500 mt-1">Eleição finalizada: o status fica travado.</p>}</div>
                 <div></div>
                 <div><FLabel>URL do edital</FLabel><FInput value={form.edital_url} onChange={e => setForm(p => ({ ...p, edital_url: e.target.value }))} placeholder="https://..." /></div>
                 <div><FLabel>URL da ata</FLabel><FInput value={form.ata_url} onChange={e => setForm(p => ({ ...p, ata_url: e.target.value }))} placeholder="https://..." /></div>
@@ -1290,10 +1348,18 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
           </button>
           <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
             Eleição CIPA {selectedEleicao?.ano}
-            {selectedEleicao && <StatusBadge status={selectedEleicao.status} />}
+            {selectedEleicao && <StatusBadge status={eleicaoFinalizada(selectedEleicao) ? 'finalizada' : selectedEleicao.status} />}
           </h2>
           {selectedEleicao?.data_eleicao && (
             <p className="text-xs text-gray-500 mt-0.5">{fmtDate(selectedEleicao.data_eleicao)}</p>
+          )}
+          {selectedEleicao?.processo_url && (
+            <p className="text-xs mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <a href={selectedEleicao.processo_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-orange-600 dark:text-orange-400 hover:underline">
+                <FileText className="w-3.5 h-3.5" /> Arquivo do processo{selectedEleicao.processo_nome ? `: ${selectedEleicao.processo_nome}` : ''}
+              </a>
+              {selectedEleicao.finalizada_em && <span className="text-gray-500">finalizada em {fmtDate(selectedEleicao.finalizada_em.slice(0, 10))}</span>}
+            </p>
           )}
         </div>
 
@@ -1313,6 +1379,14 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
               className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition-colors"
             >
               <X className="w-3.5 h-3.5" /> Encerrar Votação
+            </button>
+          )}
+          {selectedEleicao?.status === 'concluida' && (
+            <button
+              onClick={() => { setProcFile(null); setShowFinalizar(true); }}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors"
+            >
+              <Check className="w-3.5 h-3.5" /> {selectedEleicao.processo_url ? 'Trocar arquivo do processo' : 'Finalizar Eleição'}
             </button>
           )}
           {selectedEleicao && (
@@ -1561,13 +1635,39 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
           <div className="grid grid-cols-2 gap-4">
             <div><FLabel required>Ano</FLabel><FInput type="number" value={form.ano} onChange={e => setForm(p => ({ ...p, ano: e.target.value }))} autoFocus /></div>
             <div><FLabel>Data da eleição</FLabel><FInput type="date" value={form.data_eleicao} onChange={e => setForm(p => ({ ...p, data_eleicao: e.target.value }))} /></div>
-            <div><FLabel>Status</FLabel><FSelect value={form.status} onChange={e => setForm(p => ({ ...p, status: e.target.value as EleicaoForm['status'] }))}><option value="planejada">Planejada</option><option value="em_andamento">Em andamento</option><option value="concluida">Concluída</option></FSelect></div>
+            <div><FLabel>Status</FLabel><FSelect disabled={eleicaoFinalizada(editing)} value={form.status} onChange={e => setForm(p => ({ ...p, status: e.target.value as EleicaoForm['status'] }))}><option value="planejada">Planejada</option><option value="em_andamento">Em andamento</option><option value="concluida">Concluída</option></FSelect>{eleicaoFinalizada(editing) && <p className="text-[11px] text-gray-500 mt-1">Eleição finalizada: o status fica travado.</p>}</div>
             <div><FLabel>Mandato</FLabel><FSelect value={form.mandato_id} onChange={e => setForm(p => ({ ...p, mandato_id: e.target.value }))}><option value="">Nenhum</option>{mandatos.map(m => <option key={m.id} value={m.id}>{m.titulo}</option>)}</FSelect></div>
             <div><FLabel>URL do edital</FLabel><FInput value={form.edital_url} onChange={e => setForm(p => ({ ...p, edital_url: e.target.value }))} placeholder="https://..." /></div>
             <div><FLabel>URL da ata</FLabel><FInput value={form.ata_url} onChange={e => setForm(p => ({ ...p, ata_url: e.target.value }))} placeholder="https://..." /></div>
             <div className="col-span-2"><FLabel>Observações</FLabel><FTextarea rows={2} value={form.observacoes} onChange={e => setForm(p => ({ ...p, observacoes: e.target.value }))} /></div>
           </div>
           <ModalButtons onCancel={() => setShowForm(false)} onSave={save} saving={saving} />
+        </Modal>
+      )}
+
+      {showFinalizar && selectedEleicao && (
+        <Modal title={selectedEleicao.processo_url ? 'Trocar arquivo do processo' : `Finalizar Eleição CIPA ${selectedEleicao.ano}`} onClose={() => { if (!finalizando) setShowFinalizar(false); }}>
+          <div className="space-y-3">
+            <div className="grid grid-cols-3 gap-2 text-center text-xs" data-testid="finalizar-resumo">
+              <div className="rounded-lg bg-gray-50 dark:bg-gray-700/40 py-2"><p className="text-lg font-black text-orange-600">{chapas.length}</p>Chapas</div>
+              <div className="rounded-lg bg-gray-50 dark:bg-gray-700/40 py-2"><p className="text-lg font-black text-blue-600">{eleitores.length}</p>Eleitores</div>
+              <div className="rounded-lg bg-gray-50 dark:bg-gray-700/40 py-2"><p className="text-lg font-black text-green-600">{totalVotos}</p>Votos</div>
+            </div>
+            <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
+              {selectedEleicao.processo_url
+                ? 'Envie o novo arquivo para substituir o do processo. A data de finalização é mantida.'
+                : 'Anexe o arquivo do processo eleitoral (edital, ata, lista de votantes e apuração) para finalizar. A votação já está encerrada; depois de finalizada, o status fica travado.'}
+            </p>
+            <div>
+              <FLabel required>Arquivo do processo (PDF ou imagem)</FLabel>
+              <label className="mt-1 flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 cursor-pointer hover:border-orange-400 dark:hover:border-orange-500 transition-colors">
+                <Upload className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                <span className="text-sm text-gray-500 dark:text-gray-400 truncate">{procFile ? procFile.name : 'Escolher PDF, JPG, PNG ou WEBP (até 50 MB)…'}</span>
+                <input type="file" data-testid="processo-arquivo" accept=".pdf,image/jpeg,image/png,image/webp" className="hidden" onChange={e => setProcFile(e.target.files?.[0] ?? null)} />
+              </label>
+            </div>
+          </div>
+          <ModalButtons onCancel={() => setShowFinalizar(false)} onSave={finalizarEleicao} saving={finalizando} saveLabel={selectedEleicao.processo_url ? 'Trocar arquivo' : 'Finalizar Eleição'} />
         </Modal>
       )}
 
