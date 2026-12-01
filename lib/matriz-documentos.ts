@@ -410,7 +410,7 @@ export function ultimaRevisaoMatriz(revs: MatrizRevisao[]): MatrizRevisao | null
 }
 
 // ── Score Global de Conformidade e alertas ──────────────────────────────────
-// A Matriz entra no Score como mais um módulo. Regras (todas visíveis na tela "Score de Conformidade"):
+// A Matriz entra no Score como mais um módulo. Regras (todas visíveis no Painel Geral, em "Detalhamento do Score por Módulo"):
 //  • conta o DOCUMENTO (código + título), não cada cópia: o documento vale a pior cópia — um mural velho = documento vencido;
 //  • conforme = não está vencido (Crítico e Atenção continuam conformes, mas geram alerta);
 //  • ficam de fora: obsoletos, itens sem prazo calculável (ex.: formulários) e registros externos que já estão no

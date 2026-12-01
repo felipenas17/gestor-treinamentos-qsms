@@ -99,7 +99,6 @@ const MODULES: Module[] = [
     label: 'SGI',
     icon: ShieldCheck,
     children: [
-      { id: 'conformidade',      label: 'Score de Conformidade', sublabel: 'Índice Global do SGI',     icon: ShieldCheck    },
       {
         id: 'nao-conformidade',
         label: 'Não Conformidade',
@@ -111,8 +110,8 @@ const MODULES: Module[] = [
         ],
       },
       {
-        id: 'grupo-auditoria-interna',
-        label: 'Auditoria Interna',
+        id: 'grupo-auditoria',
+        label: 'Auditoria',
         icon: ClipboardCheck,
         items: [
           { id: 'auditoria-plano',     label: 'Plano Anual',            sublabel: 'Programa de Auditorias',    icon: CalendarDays   },

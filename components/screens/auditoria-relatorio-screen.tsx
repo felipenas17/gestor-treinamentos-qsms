@@ -345,7 +345,7 @@ export default function AuditoriaRelatorioScreen({ onNavigate }: Props) {
               <FileText size={20} className="text-rose-400" />
             </div>
             <div>
-              <h1 className="text-lg font-semibold text-slate-100">Relatório da Auditoria Interna</h1>
+              <h1 className="text-lg font-semibold text-slate-100">Relatório da Auditoria</h1>
               <p className="text-xs text-slate-500">SGI — Resultados, constatações e relatórios emitidos</p>
             </div>
           </div>

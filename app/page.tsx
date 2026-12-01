@@ -26,7 +26,6 @@ import { LegalObligationsScreen } from '@/components/screens/legal-obligations-s
 import { NCCAPAScreen, type NCFormData } from '@/components/screens/nc-capa-screen';
 import { NCROIScreen } from '@/components/screens/nc-roi-screen';
 import { NCDashboardScreen } from '@/components/screens/nc-dashboard-screen';
-import { ComplianceScoreScreen } from '@/components/screens/compliance-score-screen';
 import { ManagementReportScreen } from '@/components/screens/management-report-screen';
 import { AuditScreen } from '@/components/screens/audit-screen';
 import { SstProgramsScreen } from '@/components/screens/sst-programs-screen';
@@ -1647,9 +1646,23 @@ export default function GestorTreinamentosApp() {
               onViewEmployeeHistory={handleViewEmployeeHistory}
             />
           )}
-          {currentTab === 'conformidade' && (
-            <ComplianceScoreScreen
-              score={complianceScore}
+          {(currentTab === 'nc-capa' || currentTab === 'nc-rnc') && (
+            <NCCAPAScreen
+              items={nonConformities}
+              onSave={handleSaveNC}
+              onDelete={handleDeleteNC}
+            />
+          )}
+          {currentTab === 'nc-roi' && <NCROIScreen />}
+          {currentTab === 'nc-dashboard' && <NCDashboardScreen />}
+          {currentTab === 'auditoria-interna' && <AuditScreen />}
+          {currentTab === 'relatorio' && (
+            <ManagementReportScreen
+              documents={documents}
+              obligations={obligations}
+              records={records}
+              nonConformities={nonConformities}
+              complianceScore={complianceScore}
               onRefresh={async () => {
                 const [dbDocs, dbObs, dbRecs, dbNC, dbMatriz] = await Promise.all([
                   fetchDocuments(),
@@ -1758,25 +1771,6 @@ export default function GestorTreinamentosApp() {
                 }
                 showToast('Score atualizado ✓');
               }}
-            />
-          )}
-          {(currentTab === 'nc-capa' || currentTab === 'nc-rnc') && (
-            <NCCAPAScreen
-              items={nonConformities}
-              onSave={handleSaveNC}
-              onDelete={handleDeleteNC}
-            />
-          )}
-          {currentTab === 'nc-roi' && <NCROIScreen />}
-          {currentTab === 'nc-dashboard' && <NCDashboardScreen />}
-          {currentTab === 'auditoria-interna' && <AuditScreen />}
-          {currentTab === 'relatorio' && (
-            <ManagementReportScreen
-              documents={documents}
-              obligations={obligations}
-              records={records}
-              nonConformities={nonConformities}
-              complianceScore={complianceScore}
             />
           )}
           {currentTab === 'programas-sst' && (

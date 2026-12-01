@@ -233,7 +233,7 @@ export default function AuditoriaPlanoScreen({ onNavigate }: Props) {
               <ClipboardCheck size={20} className="text-rose-400" />
             </div>
             <div>
-              <h1 className="text-lg font-semibold text-slate-100">Plano Anual da Auditoria Interna</h1>
+              <h1 className="text-lg font-semibold text-slate-100">Plano Anual da Auditoria</h1>
               <p className="text-xs text-slate-500">SGI — Programa de auditorias internas · ISO 9001 · 14001 · 45001</p>
             </div>
           </div>

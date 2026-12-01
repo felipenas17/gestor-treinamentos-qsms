@@ -4,7 +4,7 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   BarChart3, Download, FileText, GraduationCap, Scale,
   ShieldCheck, AlertTriangle, CheckCircle2, XCircle, Clock,
-  Calendar, Building2, Loader2, TrendingUp, TrendingDown, Minus,
+  Calendar, Building2, Loader2, TrendingUp, TrendingDown, Minus, RefreshCw,
 } from 'lucide-react';
 
 import jsPDF from 'jspdf';
@@ -18,6 +18,7 @@ import {
 } from '@/types';
 import { fetchComplianceTrend } from '@/lib/supabase';
 import { TrendChart, TrendPoint } from '@/components/ui/trend-chart';
+import { ScoreDetalhamento } from '@/components/screens/score-detalhamento';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -98,6 +99,8 @@ interface ManagementReportScreenProps {
   records: TrainingRecord[];
   nonConformities: NonConformity[];
   complianceScore: GlobalComplianceScore;
+  /** recarrega do banco os dados que alimentam o Score */
+  onRefresh?: () => void | Promise<void>;
 }
 
 // ─── Main Screen ──────────────────────────────────────────────────────────────
@@ -108,8 +111,10 @@ export function ManagementReportScreen({
   records,
   nonConformities,
   complianceScore,
+  onRefresh,
 }: ManagementReportScreenProps) {
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const reportRef = useRef<HTMLDivElement>(null);
   const [trend, setTrend] = useState<TrendPoint[]>([]);
 
@@ -361,7 +366,7 @@ export function ManagementReportScreen({
   return (
     <div className="p-6 space-y-6">
       {/* Page header */}
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-slate-800 flex items-center gap-2">
             <BarChart3 className="w-5 h-5 text-blue-500" />
@@ -371,17 +376,32 @@ export function ManagementReportScreen({
             Visão consolidada de todos os módulos — {today}
           </p>
         </div>
-        <button
-          onClick={handleExport}
-          disabled={isGenerating}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white text-sm font-medium rounded-lg transition-colors shadow-sm"
-        >
-          {isGenerating ? (
-            <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Gerando...</>
-          ) : (
-            <><Download className="w-3.5 h-3.5" /> Exportar PDF</>
+        <div className="flex flex-wrap items-center gap-2">
+          {onRefresh && (
+            <button
+              onClick={async () => {
+                setIsRefreshing(true);
+                try { await onRefresh(); } finally { setIsRefreshing(false); }
+              }}
+              disabled={isRefreshing}
+              className="flex items-center gap-1.5 px-3 py-2 text-sm text-slate-600 hover:text-slate-800 border border-slate-200 hover:border-slate-300 disabled:opacity-60 rounded-lg bg-white transition-colors"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+              Atualizar
+            </button>
           )}
-        </button>
+          <button
+            onClick={handleExport}
+            disabled={isGenerating}
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white text-sm font-medium rounded-lg transition-colors shadow-sm"
+          >
+            {isGenerating ? (
+              <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Gerando...</>
+            ) : (
+              <><Download className="w-3.5 h-3.5" /> Exportar PDF</>
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Printable report body */}
@@ -868,6 +888,9 @@ export function ManagementReportScreen({
             </div>
           </div>
         )}
+
+        {/* ── Detalhamento do Score (antiga tela Score de Conformidade) ── */}
+        <ScoreDetalhamento modules={complianceScore.modules} />
 
         {/* Footer */}
         <div className="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-100">

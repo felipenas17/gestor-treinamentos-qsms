@@ -23,13 +23,12 @@ export function Header({
       case 'relatorio':          return 'Painel Geral de Conformidade Operacional';
       case 'plano-anual':        return 'Plano Geral Anual — Agenda do QSMS';
       // SGI
-      case 'conformidade':       return 'Score de Conformidade — Índice Global SGI';
       case 'nc-capa':            return 'RNC — Registro de Não Conformidade';
       case 'nc-roi':             return 'ROI — Registro de Ocorrência Interna';
       case 'nc-dashboard':       return 'Dashboard de Não Conformidades';
-      case 'auditoria-plano':    return 'Plano Anual da Auditoria Interna';
-      case 'auditoria-relatorio': return 'Relatório da Auditoria Interna';
-      case 'auditoria-interna':  return 'Auditoria Interna — Diagnóstico Automático do SGI';
+      case 'auditoria-plano':    return 'Plano Anual da Auditoria';
+      case 'auditoria-relatorio': return 'Relatório da Auditoria';
+      case 'auditoria-interna':  return 'Auditoria — Diagnóstico Automático do SGI';
       case 'mapeamento-processos': return 'Mapeamento de Processos — Fluxos Operacionais';
       case 'procedimentos':      return 'Procedimentos & POPs — Biblioteca Documental';
       case 'matriz-documentos': return 'Matriz de Documentos — Distribuição, Registros e Metodologia';
@@ -65,13 +64,12 @@ export function Header({
       case 'relatorio':          return 'SGI / Visão Geral';
       case 'plano-anual':        return 'SGI / Visão Geral / Plano Geral Anual';
       // SGI
-      case 'conformidade':       return 'SGI / Score de Conformidade';
       case 'nc-capa':            return 'SGI / Não Conformidade / RNC';
       case 'nc-roi':             return 'SGI / Não Conformidade / ROI';
       case 'nc-dashboard':       return 'SGI / Não Conformidade / Dashboard';
-      case 'auditoria-plano':    return 'SGI / Auditoria Interna / Plano Anual';
-      case 'auditoria-relatorio': return 'SGI / Auditoria Interna / Relatório';
-      case 'auditoria-interna':  return 'SGI / Auditoria Interna / Diagnóstico Automático';
+      case 'auditoria-plano':    return 'SGI / Auditoria / Plano Anual';
+      case 'auditoria-relatorio': return 'SGI / Auditoria / Relatório';
+      case 'auditoria-interna':  return 'SGI / Auditoria / Diagnóstico Automático';
       case 'mapeamento-processos': return 'SGI / Gestão de Processos / Mapeamento';
       case 'procedimentos':      return 'SGI / Gestão de Processos / Procedimentos & POPs';
       case 'matriz-documentos': return 'SGI / Gestão de Documentos / Matriz de Documentos';
