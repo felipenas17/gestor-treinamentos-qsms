@@ -117,6 +117,8 @@ function ModuleIcon({ name, size = 'sm' }: { name: string; size?: 'sm' | 'md' })
 
 function ModuleCard({ mod }: { mod: ModuleScore }) {
   const { score, compliant, total, module, breakdown } = mod;
+  // Módulo sem registros: não é "0% crítico", é "sem dados" (fica fora da média)
+  const semDados = total === 0;
   const barColor =
     score >= 80 ? 'bg-emerald-500' :
     score >= 60 ? 'bg-amber-500' :
@@ -125,7 +127,7 @@ function ModuleCard({ mod }: { mod: ModuleScore }) {
     score >= 80 ? 'text-emerald-600' :
     score >= 60 ? 'text-amber-600' :
     'text-red-600';
-  const borderColor =
+  const borderColor = semDados ? 'border-slate-200' :
     score >= 80 ? 'border-emerald-100' :
     score >= 60 ? 'border-amber-100' :
     'border-red-100';
@@ -139,14 +141,20 @@ function ModuleCard({ mod }: { mod: ModuleScore }) {
           <span className="text-sm font-semibold text-slate-700">{module}</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className={`text-lg font-bold ${textColor}`}>{Math.round(score)}%</span>
-          <ScoreBadge score={score} />
+          {semDados ? (
+            <span className="px-2 py-0.5 bg-slate-100 text-slate-500 text-xs font-medium rounded-full">Sem dados</span>
+          ) : (
+            <>
+              <span className={`text-lg font-bold ${textColor}`}>{Math.round(score)}%</span>
+              <ScoreBadge score={score} />
+            </>
+          )}
         </div>
       </div>
 
       {/* Bar */}
       {total === 0 ? (
-        <p className="text-xs text-slate-400 italic">Nenhum registro</p>
+        <p className="text-xs text-slate-400 italic">Nenhum registro — fora da média do Score Global</p>
       ) : (
         <>
           <div className="flex items-center gap-2 mb-2">

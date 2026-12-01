@@ -170,8 +170,9 @@ export function ManagementReportScreen({
 
   // ─── Chart data ──────────────────────────────────────────────────────────────
 
+  // Módulos sem registros ficam fora do gráfico, da prioridade e do "pior módulo"
   const moduleChartData = useMemo(() =>
-    complianceScore.modules.map((m) => ({
+    complianceScore.modules.filter((m) => m.total > 0).map((m) => ({
       name: nomeCurto(m.module),
       fullName: m.module,
       score: Math.round(m.score),
@@ -247,10 +248,10 @@ export function ManagementReportScreen({
     }
 
     // Worst module
-    const worstModule = complianceScore.modules.reduce(
-      (prev, curr) => curr.score < prev.score ? curr : prev,
-      complianceScore.modules[0]
-    );
+    const modulosAtivos = complianceScore.modules.filter((m) => m.total > 0);
+    const worstModule = modulosAtivos.length
+      ? modulosAtivos.reduce((prev, curr) => curr.score < prev.score ? curr : prev, modulosAtivos[0])
+      : undefined;
 
     // Critical items sentence
     const critItems: string[] = [];
@@ -275,7 +276,7 @@ export function ManagementReportScreen({
     }
 
     // Closing recommendation
-    const needsAttention = complianceScore.modules
+    const needsAttention = modulosAtivos
       .filter((m) => m.score < 80)
       .map((m) => nomeCurto(m.module));
     const closeSentence =
@@ -504,7 +505,9 @@ export function ManagementReportScreen({
                     {complianceScore.modules.map((m) => (
                       <div key={m.module} className="bg-white/70 dark:bg-slate-800/60 rounded-xl px-2 py-2 text-center">
                         <p className="text-[10px] text-slate-500 truncate">{nomeCurto(m.module)}</p>
-                        <p className={`text-sm font-bold ${scoreColor(Math.round(m.score))}`}>{Math.round(m.score)}%</p>
+                        {m.total === 0
+                          ? <p className="text-xs font-medium text-slate-400">sem dados</p>
+                          : <p className={`text-sm font-bold ${scoreColor(Math.round(m.score))}`}>{Math.round(m.score)}%</p>}
                       </div>
                     ))}
                   </div>
