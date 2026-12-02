@@ -149,10 +149,10 @@ const PET_SUBTIPOS: Record<WorkPermitSubtipo, { label: string; icon: React.Eleme
 };
 
 const STATUS_CFG: Record<WorkPermitStatus, { label: string; badgeCls: string }> = {
-  emitida:     { label: 'Emitida',     badgeCls: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300' },
-  em_execucao: { label: 'Em Execução', badgeCls: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300' },
-  encerrada:   { label: 'Encerrada',   badgeCls: 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300' },
-  cancelada:   { label: 'Cancelada',   badgeCls: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300' },
+  emitida:     { label: 'Emitida',     badgeCls: 'bg-blue-100 text-blue-800' },
+  em_execucao: { label: 'Em Execução', badgeCls: 'bg-yellow-100 text-yellow-800' },
+  encerrada:   { label: 'Encerrada',   badgeCls: 'bg-green-100 text-green-800' },
+  cancelada:   { label: 'Cancelada',   badgeCls: 'bg-red-100 text-red-800' },
 };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────

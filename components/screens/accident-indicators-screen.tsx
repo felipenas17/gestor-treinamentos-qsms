@@ -56,11 +56,11 @@ function calcTgAcum(rows: AccidentRem[]): number {
 }
 
 function tfcaBand(tfca: number): { label: string; color: string; bgColor: string } {
-  if (tfca === 0) return { label: 'Sem ocorrências', color: '#22c55e', bgColor: 'bg-emerald-50 dark:bg-emerald-900/20' };
-  if (tfca <= 20) return { label: 'Excelente', color: '#22c55e', bgColor: 'bg-emerald-50 dark:bg-emerald-900/20' };
-  if (tfca <= 40) return { label: 'Bom', color: '#84cc16', bgColor: 'bg-lime-50 dark:bg-lime-900/20' };
-  if (tfca <= 60) return { label: 'Regular', color: '#f59e0b', bgColor: 'bg-amber-50 dark:bg-amber-900/20' };
-  return { label: 'Crítico', color: '#ef4444', bgColor: 'bg-red-50 dark:bg-red-900/20' };
+  if (tfca === 0) return { label: 'Sem ocorrências', color: '#22c55e', bgColor: 'bg-emerald-50' };
+  if (tfca <= 20) return { label: 'Excelente', color: '#22c55e', bgColor: 'bg-emerald-50' };
+  if (tfca <= 40) return { label: 'Bom', color: '#84cc16', bgColor: 'bg-lime-50' };
+  if (tfca <= 60) return { label: 'Regular', color: '#f59e0b', bgColor: 'bg-amber-50' };
+  return { label: 'Crítico', color: '#ef4444', bgColor: 'bg-red-50' };
 }
 
 // ──────────────────────────────────────────────
@@ -95,22 +95,22 @@ function KpiCard({
   icon: React.ElementType; color: string; trend?: 'up' | 'down' | 'neutral';
 }) {
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-4 flex flex-col gap-2">
+    <div className="bg-white rounded-xl border border-slate-200 p-4 flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider leading-tight">{label}</span>
+        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider leading-tight">{label}</span>
         <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: `${color}20` }}>
           <Icon className="w-4 h-4" style={{ color }} />
         </div>
       </div>
       <div className="flex items-end gap-2">
-        <span className="text-2xl font-bold text-slate-900 dark:text-slate-50">{value}</span>
+        <span className="text-2xl font-bold text-slate-900">{value}</span>
         {trend && (
           <span className={`mb-0.5 ${trend === 'up' ? 'text-red-500' : trend === 'down' ? 'text-emerald-500' : 'text-slate-400'}`}>
             {trend === 'up' ? <ArrowUpRight className="w-4 h-4" /> : trend === 'down' ? <ArrowDownRight className="w-4 h-4" /> : <Minus className="w-4 h-4" />}
           </span>
         )}
       </div>
-      {sub && <p className="text-xs text-slate-500 dark:text-slate-400">{sub}</p>}
+      {sub && <p className="text-xs text-slate-500">{sub}</p>}
     </div>
   );
 }
@@ -370,14 +370,14 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
     const val = editingRow[key] as number ?? 0;
     return (
       <div key={key} className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</label>
+        <label className="text-xs font-medium text-slate-500">{label}</label>
         <input
           type="number"
           min={0}
           step={isDecimal ? 0.1 : 1}
           value={val}
           onChange={e => setEditingRow(prev => ({ ...prev, [key]: isDecimal ? parseFloat(e.target.value) || 0 : parseInt(e.target.value) || 0 }))}
-          className="border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 w-full"
+          className="border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 w-full"
         />
       </div>
     );
@@ -396,19 +396,19 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
   }
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-slate-50 dark:bg-slate-950">
+    <div className="flex-1 flex flex-col min-h-0 bg-slate-50">
 
       {/* ── Header ── */}
-      <div className="shrink-0 px-6 pt-6 pb-4 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+      <div className="shrink-0 px-6 pt-6 pb-4 bg-white border-b border-slate-200">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2.5 mb-0.5">
-              <div className="w-8 h-8 rounded-lg bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center">
                 <Activity className="w-4 h-4 text-orange-500" />
               </div>
-              <h1 className="text-xl font-bold text-slate-900 dark:text-slate-50">{modo === 'rem' ? 'REM' : 'TFCA / TFSA'}</h1>
+              <h1 className="text-xl font-bold text-slate-900">{modo === 'rem' ? 'REM' : 'TFCA / TFSA'}</h1>
             </div>
-            <p className="text-sm text-slate-500 dark:text-slate-400 ml-10.5">
+            <p className="text-sm text-slate-500 ml-10.5">
               {modo === 'rem' ? 'Resumo Estatístico Mensal' : 'Indicadores de Frequência de Acidentes'} · {filterSite === 'Todos' ? 'Todos os sites' : filterSite} · {filterYear}
             </p>
           </div>
@@ -416,21 +416,21 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
           {/* Filters */}
           <div className="flex items-center gap-3 flex-wrap">
             <div className="flex items-center gap-1.5">
-              <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Ano</label>
+              <label className="text-xs font-medium text-slate-500">Ano</label>
               <select
                 value={filterYear}
                 onChange={e => setFilterYear(Number(e.target.value))}
-                className="text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-2.5 py-1.5 pr-7 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-colors"
+                className="text-xs rounded-lg border border-slate-200 bg-white text-slate-700 px-2.5 py-1.5 pr-7 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-colors"
               >
                 {availableYears.map(y => <option key={y} value={y}>{y}</option>)}
               </select>
             </div>
             <div className="flex items-center gap-1.5">
-              <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Site</label>
+              <label className="text-xs font-medium text-slate-500">Site</label>
               <select
                 value={filterSite}
                 onChange={e => setFilterSite(e.target.value as AccidentSite | 'Todos')}
-                className="text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-2.5 py-1.5 pr-7 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-colors"
+                className="text-xs rounded-lg border border-slate-200 bg-white text-slate-700 px-2.5 py-1.5 pr-7 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-colors"
               >
                 {['Todos', ...SITES].map(s => <option key={s} value={s}>{s}</option>)}
               </select>
@@ -441,8 +441,8 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
               onClick={() => setShowMetaConfig(v => !v)}
               className={`flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg border transition-colors ${
                 showMetaConfig
-                  ? 'border-blue-400 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400'
-                  : 'border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-600'
+                  ? 'border-blue-400 bg-blue-50 text-blue-600'
+                  : 'border-slate-200 text-slate-500 hover:border-slate-300'
               }`}
             >
               <Settings className="w-3.5 h-3.5" />
@@ -454,18 +454,18 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
 
         {/* Meta config inline (7) */}
         {modo === 'indicadores' && showMetaConfig && (
-          <div className="mt-3 flex items-center gap-3 px-3 py-2.5 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+          <div className="mt-3 flex items-center gap-3 px-3 py-2.5 bg-blue-50 rounded-lg border border-blue-200">
             <Settings className="w-4 h-4 text-blue-500 shrink-0" />
-            <span className="text-xs font-medium text-blue-700 dark:text-blue-300">Meta TFCA:</span>
+            <span className="text-xs font-medium text-blue-700">Meta TFCA:</span>
             <input
               type="number"
               min={1}
               max={200}
               value={metaTfca}
               onChange={e => setMetaTfca(parseInt(e.target.value) || 30)}
-              className="w-20 text-xs border border-blue-300 dark:border-blue-700 rounded px-2 py-1 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+              className="w-20 text-xs border border-blue-300 rounded px-2 py-1 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
             />
-            <span className="text-xs text-blue-500 dark:text-blue-400">
+            <span className="text-xs text-blue-500">
               Meta corporativa atual: ≤ {metaTfca} · máx. 2 acidentes/ano
             </span>
           </div>
@@ -473,15 +473,15 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
 
         {/* Tabs — o REM tem tela própria no menu; aqui ficam só os indicadores */}
         {modo === 'indicadores' && (
-        <div className="flex gap-1 mt-4 border-b border-slate-200 dark:border-slate-700 -mb-4">
+        <div className="flex gap-1 mt-4 border-b border-slate-200 -mb-4">
           {(['dashboard', 'consolidado'] as const).map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`px-4 py-2 text-sm font-medium rounded-t-lg transition-colors ${
                 activeTab === tab
-                  ? 'text-blue-600 dark:text-blue-400 bg-slate-50 dark:bg-slate-950 border-b-2 border-blue-600 dark:border-blue-400'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                  ? 'text-blue-600 bg-slate-50 border-b-2 border-blue-600'
+                  : 'text-slate-500 hover:text-slate-700'
               }`}
             >
               {tab === 'dashboard' ? 'Dashboard' : 'Consolidado'}
@@ -559,19 +559,19 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
             {prevRows.length > 0 && (
               <div className={`rounded-xl border px-5 py-3 flex flex-wrap items-center gap-4 text-sm ${
                 kpis.tfcaAcum <= prevTfca
-                  ? 'bg-emerald-50 dark:bg-emerald-900/15 border-emerald-200 dark:border-emerald-800'
-                  : 'bg-red-50 dark:bg-red-900/15 border-red-200 dark:border-red-800'
+                  ? 'bg-emerald-50 border-emerald-200'
+                  : 'bg-red-50 border-red-200'
               }`}>
                 <div className="flex items-center gap-2">
                   {kpis.tfcaAcum <= prevTfca
-                    ? <TrendingDown className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                    : <TrendingUp className="w-4 h-4 text-red-600 dark:text-red-400" />}
-                  <span className="font-semibold text-slate-800 dark:text-slate-200">vs {prevYear}:</span>
+                    ? <TrendingDown className="w-4 h-4 text-emerald-600" />
+                    : <TrendingUp className="w-4 h-4 text-red-600" />}
+                  <span className="font-semibold text-slate-800">vs {prevYear}:</span>
                 </div>
-                <span className="text-slate-600 dark:text-slate-300">
+                <span className="text-slate-600">
                   TFCA {prevYear} = <strong>{prevTfca.toFixed(1)}</strong> &nbsp;→&nbsp; {filterYear} = <strong>{kpis.tfcaAcum.toFixed(1)}</strong>
                   &nbsp;
-                  <span className={kpis.tfcaAcum <= prevTfca ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}>
+                  <span className={kpis.tfcaAcum <= prevTfca ? 'text-emerald-700' : 'text-red-700'}>
                     ({kpis.tfcaAcum <= prevTfca ? '▼' : '▲'} {Math.abs(kpis.tfcaAcum - prevTfca).toFixed(1)})
                   </span>
                 </span>
@@ -579,20 +579,20 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
             )}
 
             {/* TFCA Mensal Chart com overlay ano anterior (4) */}
-            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
+            <div className="bg-white rounded-xl border border-slate-200 p-5">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">TFCA Mensal — {filterYear}</h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <h2 className="text-sm font-semibold text-slate-800">TFCA Mensal — {filterYear}</h2>
+                  <p className="text-xs text-slate-500">
                     Taxa de Frequência de Acidentes com Afastamento × Meta ({metaTfca}){prevRows.length > 0 ? ` × ${prevYear} (tracejado cinza)` : ''}
                   </p>
                 </div>
               </div>
               <ResponsiveContainer width="100%" height={260}>
                 <LineChart data={chartData} margin={{ top: 8, right: 16, left: -8, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-slate-100 dark:stroke-slate-800" />
-                  <XAxis dataKey="month" tick={{ fontSize: 11 }} className="text-slate-500 dark:text-slate-400" />
-                  <YAxis tick={{ fontSize: 11 }} className="text-slate-500 dark:text-slate-400" />
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-slate-100" />
+                  <XAxis dataKey="month" tick={{ fontSize: 11 }} className="text-slate-500" />
+                  <YAxis tick={{ fontSize: 11 }} className="text-slate-500" />
                   <Tooltip
                     contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid #e2e8f0' }}
                     formatter={(v: any, name: any) => [
@@ -652,14 +652,14 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
 
             {/* TG Mensal Chart (2) */}
             {kpis.totalDias > 0 && (
-              <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
+              <div className="bg-white rounded-xl border border-slate-200 p-5">
                 <div className="mb-4">
-                  <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Taxa de Gravidade (TG) Mensal — {filterYear}</h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">TG = ((Dias Perdidos + Dias Debitados) × 1.000.000) / HHER</p>
+                  <h2 className="text-sm font-semibold text-slate-800">Taxa de Gravidade (TG) Mensal — {filterYear}</h2>
+                  <p className="text-xs text-slate-500">TG = ((Dias Perdidos + Dias Debitados) × 1.000.000) / HHER</p>
                 </div>
                 <ResponsiveContainer width="100%" height={200}>
                   <LineChart data={chartData} margin={{ top: 8, right: 16, left: -8, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" className="stroke-slate-100 dark:stroke-slate-800" />
+                    <CartesianGrid strokeDasharray="3 3" className="stroke-slate-100" />
                     <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                     <YAxis tick={{ fontSize: 11 }} />
                     <Tooltip
@@ -700,10 +700,10 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
             )}
 
             {/* Pirâmide de Bird (3) */}
-            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
+            <div className="bg-white rounded-xl border border-slate-200 p-5">
               <div className="mb-4">
-                <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Pirâmide de Bird — {filterYear}</h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Proporção entre tipos de ocorrência (Triângulo de Controle de Perda)</p>
+                <h2 className="text-sm font-semibold text-slate-800">Pirâmide de Bird — {filterYear}</h2>
+                <p className="text-xs text-slate-500">Proporção entre tipos de ocorrência (Triângulo de Controle de Perda)</p>
               </div>
               {birdData.every(b => b.value === 0) ? (
                 <p className="text-xs text-center text-slate-400 py-6">Nenhuma ocorrência registrada em {filterYear}</p>
@@ -716,9 +716,9 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
                       return (
                         <div key={item.name} className="flex items-center gap-3">
                           <div className="w-44 text-right shrink-0">
-                            <span className="text-xs text-slate-600 dark:text-slate-300 font-medium">{item.name}</span>
+                            <span className="text-xs text-slate-600 font-medium">{item.name}</span>
                           </div>
-                          <div className="flex-1 h-8 bg-slate-100 dark:bg-slate-800 rounded-lg overflow-hidden">
+                          <div className="flex-1 h-8 bg-slate-100 rounded-lg overflow-hidden">
                             {item.value > 0 && (
                               <div
                                 className="h-full rounded-lg flex items-center px-3 transition-all duration-500"
@@ -743,9 +743,9 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
 
             {/* Acidentes por Site — Bar Chart */}
             {filterSite === 'Todos' && activeSites.length > 1 && (
-              <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
-                <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-1">Acidentes por Site — {filterYear}</h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">Com afastamento (TR) · Sem afastamento · Terceiros</p>
+              <div className="bg-white rounded-xl border border-slate-200 p-5">
+                <h2 className="text-sm font-semibold text-slate-800 mb-1">Acidentes por Site — {filterYear}</h2>
+                <p className="text-xs text-slate-500 mb-4">Com afastamento (TR) · Sem afastamento · Terceiros</p>
                 <ResponsiveContainer width="100%" height={200}>
                   <BarChart
                     data={activeSites.map(site => {
@@ -759,7 +759,7 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
                     })}
                     margin={{ top: 8, right: 16, left: -8, bottom: 0 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" className="stroke-slate-100 dark:stroke-slate-800" />
+                    <CartesianGrid strokeDasharray="3 3" className="stroke-slate-100" />
                     <XAxis dataKey="site" tick={{ fontSize: 11 }} />
                     <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                     <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8 }} />
@@ -773,8 +773,8 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
             )}
 
             {/* Legenda das bandas */}
-            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
-              <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-3">Referência de Classificação — TFCA</h2>
+            <div className="bg-white rounded-xl border border-slate-200 p-5">
+              <h2 className="text-sm font-semibold text-slate-800 mb-3">Referência de Classificação — TFCA</h2>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[
                   { range: '0 – 20', label: 'Excelente', color: '#22c55e' },
@@ -782,16 +782,16 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
                   { range: '40 – 60', label: 'Regular', color: '#f59e0b' },
                   { range: '> 60', label: 'Crítico', color: '#ef4444' },
                 ].map(b => (
-                  <div key={b.label} className="flex items-center gap-2.5 rounded-lg border border-slate-100 dark:border-slate-800 px-3 py-2">
+                  <div key={b.label} className="flex items-center gap-2.5 rounded-lg border border-slate-100 px-3 py-2">
                     <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: b.color }} />
                     <div>
-                      <div className="text-xs font-semibold text-slate-700 dark:text-slate-200">{b.label}</div>
+                      <div className="text-xs font-semibold text-slate-700">{b.label}</div>
                       <div className="text-[10px] text-slate-400">TFCA {b.range}</div>
                     </div>
                   </div>
                 ))}
               </div>
-              <p className="text-xs text-slate-400 dark:text-slate-500 mt-3">
+              <p className="text-xs text-slate-400 mt-3">
                 Meta corporativa: ≤ {metaTfca} · Máximo 2 acidentes com afastamento/ano
               </p>
             </div>
@@ -802,14 +802,14 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
         {activeTab === 'rem' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <p className="text-sm text-slate-500 dark:text-slate-400">
+              <p className="text-sm text-slate-500">
                 Registros mensais do REM · {filterYear} · {filterSite === 'Todos' ? 'Todos os sites' : filterSite}
               </p>
               <div className="flex items-center gap-2">
                 {/* Exportar CSV (6) */}
                 <button
                   onClick={exportCSV}
-                  className="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium px-3.5 py-2 rounded-lg transition-colors"
+                  className="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium px-3.5 py-2 rounded-lg transition-colors"
                 >
                   <Download className="w-4 h-4" />
                   Exportar CSV
@@ -829,7 +829,7 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
             </div>
 
             {/* Table */}
-            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
               {remTableData.length === 0 ? (
                 <div className="flex flex-col items-center gap-3 py-14 text-slate-400">
                   <Activity className="w-8 h-8" />
@@ -844,23 +844,23 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
-                    <thead className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
+                    <thead className="bg-slate-50 border-b border-slate-200">
                       <tr>
-                        <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap">Site</th>
-                        <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Mês</th>
-                        <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap">Func TR</th>
-                        <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">HHER</th>
-                        <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap">Acid. c/ Afas.</th>
-                        <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap">Acid. Terc.</th>
-                        <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap">Sem Afas.</th>
-                        <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap">Dias Perd.</th>
-                        <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">TFCA</th>
-                        <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">TFSA</th>
-                        <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">TG</th>
+                        <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider whitespace-nowrap">Site</th>
+                        <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Mês</th>
+                        <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider whitespace-nowrap">Func TR</th>
+                        <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">HHER</th>
+                        <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider whitespace-nowrap">Acid. c/ Afas.</th>
+                        <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider whitespace-nowrap">Acid. Terc.</th>
+                        <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider whitespace-nowrap">Sem Afas.</th>
+                        <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider whitespace-nowrap">Dias Perd.</th>
+                        <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">TFCA</th>
+                        <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">TFSA</th>
+                        <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">TG</th>
                         <th className="px-4 py-3" />
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    <tbody className="divide-y divide-slate-100">
                       {remTableData.map(({ site, month, abbr, row }) => {
                         if (!row) return null;
                         const tfca = calcTfca(row);
@@ -871,33 +871,33 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
                         return (
                           <tr
                             key={`${site}-${month}`}
-                            className={`hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors ${hasAccident ? 'bg-red-50/30 dark:bg-red-900/5' : ''}`}
+                            className={`hover:bg-slate-50 transition-colors ${hasAccident ? 'bg-red-50/30' : ''}`}
                           >
                             <td className="px-4 py-3">
-                              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700">
                                 {site}
                               </span>
                             </td>
-                            <td className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">{abbr}/{filterYear}</td>
-                            <td className="px-4 py-3 text-right text-slate-600 dark:text-slate-300">{row.num_func_tr}</td>
-                            <td className="px-4 py-3 text-right text-slate-600 dark:text-slate-300">{Number(row.hher_tr).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}</td>
+                            <td className="px-4 py-3 font-medium text-slate-700">{abbr}/{filterYear}</td>
+                            <td className="px-4 py-3 text-right text-slate-600">{row.num_func_tr}</td>
+                            <td className="px-4 py-3 text-right text-slate-600">{Number(row.hher_tr).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}</td>
                             <td className="px-4 py-3 text-right">
-                              <span className={`font-semibold ${row.acidentes_tr > 0 ? 'text-red-600 dark:text-red-400' : 'text-slate-400'}`}>
+                              <span className={`font-semibold ${row.acidentes_tr > 0 ? 'text-red-600' : 'text-slate-400'}`}>
                                 {row.acidentes_tr}
                               </span>
                             </td>
                             <td className="px-4 py-3 text-right">
-                              <span className={`${row.acidentes_terceiros > 0 ? 'text-purple-600 dark:text-purple-400 font-semibold' : 'text-slate-400'}`}>
+                              <span className={`${row.acidentes_terceiros > 0 ? 'text-purple-600 font-semibold' : 'text-slate-400'}`}>
                                 {row.acidentes_terceiros}
                               </span>
                             </td>
                             <td className="px-4 py-3 text-right">
-                              <span className={`${row.sem_afastamento > 0 ? 'text-amber-600 dark:text-amber-400 font-semibold' : 'text-slate-400'}`}>
+                              <span className={`${row.sem_afastamento > 0 ? 'text-amber-600 font-semibold' : 'text-slate-400'}`}>
                                 {row.sem_afastamento}
                               </span>
                             </td>
                             <td className="px-4 py-3 text-right">
-                              <span className={`${row.dias_perdidos > 0 ? 'text-orange-600 dark:text-orange-400 font-semibold' : 'text-slate-400'}`}>
+                              <span className={`${row.dias_perdidos > 0 ? 'text-orange-600 font-semibold' : 'text-slate-400'}`}>
                                 {row.dias_perdidos}
                               </span>
                             </td>
@@ -908,18 +908,18 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
                             </td>
                             <td className="px-4 py-3 text-right">
                               {row.hher_tr > 0 && row.sem_afastamento > 0
-                                ? <span className="font-semibold text-amber-600 dark:text-amber-400">{tfsa.toFixed(1)}</span>
+                                ? <span className="font-semibold text-amber-600">{tfsa.toFixed(1)}</span>
                                 : <span className="text-slate-300">—</span>}
                             </td>
                             <td className="px-4 py-3 text-right">
                               {row.hher_tr > 0 && (row.dias_perdidos > 0 || row.dias_debitados > 0)
-                                ? <span className="font-semibold text-orange-600 dark:text-orange-400">{tg.toFixed(1)}</span>
+                                ? <span className="font-semibold text-orange-600">{tg.toFixed(1)}</span>
                                 : <span className="text-slate-300">—</span>}
                             </td>
                             <td className="px-4 py-3">
                               <button
                                 onClick={() => { setEditingRow({ ...row }); setDeleteConfirm(false); }}
-                                className="p-1.5 text-slate-400 hover:text-blue-500 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
+                                className="p-1.5 text-slate-400 hover:text-blue-500 rounded-lg hover:bg-blue-50 transition-colors"
                               >
                                 <Edit2 className="w-3.5 h-3.5" />
                               </button>
@@ -940,14 +940,14 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
           <div className="space-y-6">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">TFCA por Site × Mês — {filterYear}</h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <h2 className="text-sm font-semibold text-slate-800">TFCA por Site × Mês — {filterYear}</h2>
+                <p className="text-xs text-slate-500 mt-0.5">
                   Visão consolidada de todas as unidades · Meta ≤ {metaTfca} (negrito + contorno)
                 </p>
               </div>
               <button
                 onClick={exportCSV}
-                className="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium px-3.5 py-2 rounded-lg transition-colors"
+                className="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium px-3.5 py-2 rounded-lg transition-colors"
               >
                 <Download className="w-4 h-4" />
                 Exportar CSV
@@ -955,12 +955,12 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
             </div>
 
             {/* Matriz TFCA site × mês */}
-            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
+                  <thead className="bg-slate-50 border-b border-slate-200">
                     <tr>
-                      <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Mês</th>
+                      <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Mês</th>
                       {SITES.map(site => (
                         <th key={site} className="text-center px-4 py-3 text-xs font-semibold uppercase tracking-wider" style={{ color: SITE_COLORS[site] }}>
                           {site}
@@ -968,7 +968,7 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-slate-100">
                     {MONTHS_ABBR.map((abbr, i) => {
                       const month = i + 1;
                       const cells = SITES.map(site => {
@@ -977,10 +977,10 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
                       });
                       if (cells.every(c => c.tfca === null)) return null;
                       return (
-                        <tr key={month} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-                          <td className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">{abbr}/{filterYear}</td>
+                        <tr key={month} className="hover:bg-slate-50 transition-colors">
+                          <td className="px-4 py-3 font-medium text-slate-700">{abbr}/{filterYear}</td>
                           {cells.map(({ site, tfca }) => {
-                            if (tfca === null) return <td key={site} className="px-4 py-3 text-center text-slate-300 dark:text-slate-600">—</td>;
+                            if (tfca === null) return <td key={site} className="px-4 py-3 text-center text-slate-300">—</td>;
                             const band = tfcaBand(tfca);
                             const aboveMeta = tfca > metaTfca;
                             return (
@@ -1002,11 +1002,11 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
                       );
                     })}
                     {/* Linha TFCA acumulada */}
-                    <tr className="bg-slate-50 dark:bg-slate-800/50 font-semibold border-t-2 border-slate-200 dark:border-slate-700">
-                      <td className="px-4 py-3 text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">TFCA Acum.</td>
+                    <tr className="bg-slate-50 font-semibold border-t-2 border-slate-200">
+                      <td className="px-4 py-3 text-xs font-bold text-slate-600 uppercase tracking-wider">TFCA Acum.</td>
                       {SITES.map(site => {
                         const tfca = consolidadoTotals[site];
-                        if (tfca === null) return <td key={site} className="px-4 py-3 text-center text-slate-300 dark:text-slate-600">—</td>;
+                        if (tfca === null) return <td key={site} className="px-4 py-3 text-center text-slate-300">—</td>;
                         const band = tfcaBand(tfca);
                         const aboveMeta = tfca > metaTfca;
                         return (
@@ -1032,9 +1032,9 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
 
             {/* TFCA acumulada por site — barra */}
             {Object.values(consolidadoTotals).some(v => v !== null && v > 0) && (
-              <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
-                <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-1">TFCA Acumulada por Site — {filterYear}</h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">Comparação entre unidades · Meta: {metaTfca}</p>
+              <div className="bg-white rounded-xl border border-slate-200 p-5">
+                <h2 className="text-sm font-semibold text-slate-800 mb-1">TFCA Acumulada por Site — {filterYear}</h2>
+                <p className="text-xs text-slate-500 mb-4">Comparação entre unidades · Meta: {metaTfca}</p>
                 <ResponsiveContainer width="100%" height={180}>
                   <BarChart
                     data={SITES.filter(site => consolidadoTotals[site] !== null && (consolidadoTotals[site] ?? 0) > 0).map(site => ({
@@ -1043,7 +1043,7 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
                     }))}
                     margin={{ top: 8, right: 16, left: -8, bottom: 0 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" className="stroke-slate-100 dark:stroke-slate-800" />
+                    <CartesianGrid strokeDasharray="3 3" className="stroke-slate-100" />
                     <XAxis dataKey="site" tick={{ fontSize: 11 }} />
                     <YAxis tick={{ fontSize: 11 }} />
                     <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8 }} formatter={(v: unknown) => [typeof v === 'number' ? v.toFixed(1) : String(v), 'TFCA']} />
@@ -1073,18 +1073,18 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
       {/* ── Edit Modal ── */}
       {editingRow && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-700">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
               <div>
-                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
+                <h2 className="text-base font-semibold text-slate-900">
                   {editingRow.id ? 'Editar' : 'Novo'} Registro REM
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Resumo Estatístico Mensal</p>
+                <p className="text-xs text-slate-500 mt-0.5">Resumo Estatístico Mensal</p>
               </div>
               <button
                 onClick={() => { setEditingRow(null); setDeleteConfirm(false); }}
-                className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="p-2 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1092,14 +1092,14 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
 
             {/* Delete confirm banner (5) */}
             {deleteConfirm && (
-              <div className="mx-6 mt-4 rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-4 flex items-center justify-between gap-4">
-                <p className="text-sm text-red-700 dark:text-red-300 font-medium">
+              <div className="mx-6 mt-4 rounded-xl border border-red-200 bg-red-50 p-4 flex items-center justify-between gap-4">
+                <p className="text-sm text-red-700 font-medium">
                   Confirma a exclusão deste registro? Esta ação não pode ser desfeita.
                 </p>
                 <div className="flex gap-2 shrink-0">
                   <button
                     onClick={() => setDeleteConfirm(false)}
-                    className="px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg"
+                    className="px-3 py-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-lg"
                   >
                     Cancelar
                   </button>
@@ -1122,33 +1122,33 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
               {/* Site / Ano / Mês */}
               <div className="grid grid-cols-3 gap-4">
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Site</label>
+                  <label className="text-xs font-medium text-slate-500">Site</label>
                   <select
                     value={editingRow.site ?? 'Macaé'}
                     onChange={e => setEditingRow(p => ({ ...p, site: e.target.value as AccidentSite }))}
                     disabled={!!editingRow.id}
-                    className="border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 disabled:opacity-60"
+                    className="border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 disabled:opacity-60"
                   >
                     {SITES.map(s => <option key={s} value={s}>{s}</option>)}
                   </select>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Ano</label>
+                  <label className="text-xs font-medium text-slate-500">Ano</label>
                   <input
                     type="number" min={2020} max={2050}
                     value={editingRow.year ?? currentYear}
                     onChange={e => setEditingRow(p => ({ ...p, year: parseInt(e.target.value) || currentYear }))}
                     disabled={!!editingRow.id}
-                    className="border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 disabled:opacity-60"
+                    className="border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 disabled:opacity-60"
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Mês</label>
+                  <label className="text-xs font-medium text-slate-500">Mês</label>
                   <select
                     value={editingRow.month ?? 1}
                     onChange={e => setEditingRow(p => ({ ...p, month: parseInt(e.target.value) }))}
                     disabled={!!editingRow.id}
-                    className="border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 disabled:opacity-60"
+                    className="border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 disabled:opacity-60"
                   >
                     {MONTHS_ABBR.map((m, i) => <option key={i + 1} value={i + 1}>{m}</option>)}
                   </select>
@@ -1157,7 +1157,7 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
 
               {/* Headcount */}
               <div>
-                <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3">Headcount</p>
+                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Headcount</p>
                 <div className="grid grid-cols-2 gap-4">
                   {numField('num_func_tr', 'Funcionários TR (próprios)')}
                   {numField('num_func_terceiros', 'Funcionários Terceirizados')}
@@ -1166,7 +1166,7 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
 
               {/* HHER */}
               <div>
-                <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3">Horas Homem Expostas ao Risco</p>
+                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Horas Homem Expostas ao Risco</p>
                 <div className="grid grid-cols-1 gap-4">
                   {numField('hher_tr', 'HHER — Próprios TR', true)}
                 </div>
@@ -1174,7 +1174,7 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
 
               {/* Ocorrências */}
               <div>
-                <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3">Ocorrências</p>
+                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Ocorrências</p>
                 {(() => {
                   const sug = sugestaoRem(incRem, editingRow.site ?? 'Macaé', editingRow.year ?? currentYear, editingRow.month ?? 1);
                   if (sug.total === 0) return null;
@@ -1185,17 +1185,17 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
                   ] as const;
                   const igual = campos.every(([k, v]) => (editingRow[k] ?? 0) === v);
                   return (
-                    <div data-testid="rem-sugestao" className="mb-4 rounded-lg bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 px-4 py-3">
-                      <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">
+                    <div data-testid="rem-sugestao" className="mb-4 rounded-lg bg-amber-50 border border-amber-200 px-4 py-3">
+                      <p className="text-xs font-semibold text-amber-800">
                         {sug.total} incidente(s) registrado(s) neste mês e base (tela Incidentes)
                       </p>
-                      <p className="text-xs text-amber-800/80 dark:text-amber-200/80 mt-1">
+                      <p className="text-xs text-amber-800/80 mt-1">
                         {sug.acidentes_tr} c/ afastamento (próprios) · {sug.acidentes_terceiros} c/ afastamento (terceiros) · {sug.sem_afastamento} s/ afastamento ·
                         {' '}{sug.impacto_ambiental} impacto ambiental · {sug.perda_material} perda material · {sug.dias_perdidos} dias perdidos
                         {sug.trajeto > 0 ? ` · ${sug.trajeto} de trajeto (não entram no REM)` : ''}
                       </p>
                       {igual ? (
-                        <p className="text-xs text-emerald-700 dark:text-emerald-300 mt-2">Os números abaixo já conferem com os incidentes registrados.</p>
+                        <p className="text-xs text-emerald-700 mt-2">Os números abaixo já conferem com os incidentes registrados.</p>
                       ) : (
                         <button
                           type="button"
@@ -1220,7 +1220,7 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
 
               {/* Gravidade */}
               <div>
-                <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3">Gravidade (TG)</p>
+                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Gravidade (TG)</p>
                 <div className="grid grid-cols-2 gap-4">
                   {numField('dias_perdidos', 'Dias Perdidos')}
                   {numField('dias_debitados', 'Dias Debitados')}
@@ -1229,26 +1229,26 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
 
               {/* Responsável */}
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Alterado por</label>
+                <label className="text-xs font-medium text-slate-500">Alterado por</label>
                 <input
                   type="text"
                   value={editingRow.changed_by ?? ''}
                   onChange={e => setEditingRow(p => ({ ...p, changed_by: e.target.value }))}
                   placeholder="Nome do responsável"
-                  className="border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400"
+                  className="border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400"
                 />
               </div>
 
               {/* Preview computado */}
               {(editingRow.hher_tr ?? 0) > 0 && (
-                <div className="rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 px-4 py-3 grid grid-cols-3 gap-4 text-center">
+                <div className="rounded-lg bg-slate-50 border border-slate-200 px-4 py-3 grid grid-cols-3 gap-4 text-center">
                   {[
                     { label: 'TFCA', value: (((editingRow.acidentes_tr ?? 0) * MULTIPLIER) / (editingRow.hher_tr ?? 1)).toFixed(1) },
                     { label: 'TFSA', value: (((editingRow.sem_afastamento ?? 0) * MULTIPLIER) / (editingRow.hher_tr ?? 1)).toFixed(1) },
                     { label: 'TG',   value: ((((editingRow.dias_perdidos ?? 0) + (editingRow.dias_debitados ?? 0)) * MULTIPLIER) / (editingRow.hher_tr ?? 1)).toFixed(1) },
                   ].map(x => (
                     <div key={x.label}>
-                      <div className="text-lg font-bold text-slate-800 dark:text-slate-100">{x.value}</div>
+                      <div className="text-lg font-bold text-slate-800">{x.value}</div>
                       <div className="text-xs text-slate-400">{x.label} calculado</div>
                     </div>
                   ))}
@@ -1257,13 +1257,13 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
             </div>
 
             {/* Modal Footer — com botão Excluir (5) */}
-            <div className="flex items-center justify-between px-6 py-4 border-t border-slate-200 dark:border-slate-700">
+            <div className="flex items-center justify-between px-6 py-4 border-t border-slate-200">
               {/* Excluir — só aparece para registros existentes */}
               <div>
                 {editingRow.id && !deleteConfirm && (
                   <button
                     onClick={() => setDeleteConfirm(true)}
-                    className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                    className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                     Excluir
@@ -1273,7 +1273,7 @@ export function AccidentIndicatorsScreen({ onToast, modo = 'indicadores' }: Acci
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => { setEditingRow(null); setDeleteConfirm(false); }}
-                  className="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                  className="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
                 >
                   Cancelar
                 </button>

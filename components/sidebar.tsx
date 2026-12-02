@@ -334,7 +334,7 @@ export function Sidebar({ currentTab, onSelectTab, mobileOpen = false, onCloseMo
       <div className="md:hidden fixed inset-0 z-40 bg-black/50" onClick={onCloseMobile} aria-hidden="true" />
     )}
     <aside
-      className={`w-72 max-w-[85vw] bg-[#0c1222] border-r border-slate-800 text-slate-300 flex flex-col shrink-0 h-full overflow-y-auto select-none
+      className={`keep-dark w-72 max-w-[85vw] bg-[#0c1222] border-r border-slate-800 text-slate-300 flex flex-col shrink-0 h-full overflow-y-auto select-none
         fixed inset-y-0 left-0 z-50 transition-[transform,visibility] duration-200 md:static md:z-auto md:translate-x-0 md:visible
         ${mobileOpen ? 'translate-x-0' : '-translate-x-full invisible'}`}
       aria-label="Menu principal"

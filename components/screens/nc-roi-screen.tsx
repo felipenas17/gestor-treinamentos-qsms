@@ -315,10 +315,10 @@ export function NCROIScreen() {
 
   // ─────────────────────────────────────────────────────────────────────────────
   return (
-    <div className="flex flex-col h-full bg-[#0a0f1e] text-slate-200">
+    <div className="flex flex-col h-full bg-slate-950 text-slate-200">
 
       {/* ── Header ─────────────────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800/60 bg-[#0c1222] shrink-0">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800/60 bg-slate-950 shrink-0">
         <div>
           <h1 className="text-lg font-semibold text-white flex items-center gap-2">
             <ClipboardList className="w-5 h-5 text-blue-400" />
@@ -339,7 +339,7 @@ export function NCROIScreen() {
       </div>
 
       {/* ── Barra de busca + filtros ────────────────────────────────────────── */}
-      <div className="px-6 py-3 border-b border-slate-800/40 bg-[#0c1222]/60 shrink-0 space-y-2">
+      <div className="px-6 py-3 border-b border-slate-800/40 bg-slate-950/60 shrink-0 space-y-2">
         <div className="flex gap-2">
           {/* Busca */}
           <div className="relative flex-1">
@@ -547,7 +547,7 @@ function ROIModal({
 
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-[#0f1829] border border-slate-700/60 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+      <div className="bg-slate-900 border border-slate-700/60 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
 
         {/* Header modal */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800/60">
@@ -580,7 +580,7 @@ function ROIModal({
                 <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 animate-spin" />
               )}
               {serialSuggestions.length > 0 && (
-                <div className="absolute top-full left-0 right-0 mt-1 bg-[#1a2540] border border-slate-700 rounded-lg shadow-xl z-10 max-h-48 overflow-y-auto">
+                <div className="absolute top-full left-0 right-0 mt-1 bg-slate-800 border border-slate-700 rounded-lg shadow-xl z-10 max-h-48 overflow-y-auto">
                   {serialSuggestions.map(eq => (
                     <button
                       key={eq.serial_number}

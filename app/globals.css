@@ -1,2 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./tema.css";
+
+/* "dark:" passa a seguir a classe "dark" do <html> (botão sol/lua), e não só a configuração do aparelho */
+@custom-variant dark (&:where(.dark, .dark *));

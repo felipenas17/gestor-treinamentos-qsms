@@ -17,6 +17,7 @@ import { ProcedureDetailsModal } from '@/components/modals/procedure-details-mod
 import { ProcedureExamModal } from '@/components/modals/procedure-exam-modal';
 import { RegisterTrainingModal } from '@/components/modals/register-training-modal';
 import { NotifyModal } from '@/components/modals/notify-modal';
+import { TELAS_ESCURAS } from '@/lib/tema';
 import { TrainingHistoryModal } from '@/components/modals/training-history-modal';
 import { EmployeeHistoryModal } from '@/components/modals/employee-history-modal';
 import { EmployeesScreen } from '@/components/screens/employees-screen';
@@ -1531,7 +1532,7 @@ export default function GestorTreinamentosApp() {
   };
 
   return (
-    <div className="h-screen bg-[#f8fafc] text-slate-800 flex font-sans antialiased overflow-hidden">
+    <div className="native-light h-screen bg-slate-50 dark:bg-[#060b18] text-slate-800 flex font-sans antialiased overflow-hidden">
       <Sidebar
         currentTab={currentTab}
         onSelectTab={(tab) => { setCurrentTab(tab); setMenuMobileAberto(false); }}
@@ -1553,7 +1554,7 @@ export default function GestorTreinamentosApp() {
           </div>
         )}
 
-        <main className="flex-1 pb-12">
+        <main className={`${TELAS_ESCURAS.has(currentTab) ? 'native-dark' : 'native-light'} flex-1 pb-12`}>
           {currentTab === 'dashboard' && (
             <DashboardScreen
               metrics={adjustedMetrics}

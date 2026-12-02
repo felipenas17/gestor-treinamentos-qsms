@@ -171,7 +171,7 @@ interface CipaScreenProps {
 
 function FLabel({ children, required }: { children: React.ReactNode; required?: boolean }) {
   return (
-    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+    <label className="block text-xs font-medium text-gray-600 mb-1">
       {children}{required && <span className="text-red-500 ml-0.5">*</span>}
     </label>
   );
@@ -181,7 +181,7 @@ function FInput({ ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       {...props}
-      className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-400 disabled:opacity-60"
+      className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-400 disabled:opacity-60"
     />
   );
 }
@@ -190,7 +190,7 @@ function FTextarea({ ...props }: React.TextareaHTMLAttributes<HTMLTextAreaElemen
   return (
     <textarea
       {...props}
-      className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-400 resize-none disabled:opacity-60"
+      className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-400 resize-none disabled:opacity-60"
     />
   );
 }
@@ -199,7 +199,7 @@ function FSelect({ children, ...props }: React.SelectHTMLAttributes<HTMLSelectEl
   return (
     <select
       {...props}
-      className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-400"
+      className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-400"
     >
       {children}
     </select>
@@ -208,20 +208,20 @@ function FSelect({ children, ...props }: React.SelectHTMLAttributes<HTMLSelectEl
 
 function StatusBadge({ status }: { status: string }) {
   const map: Record<string, { label: string; cls: string }> = {
-    ativo:        { label: 'Ativo',        cls: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' },
-    encerrado:    { label: 'Encerrado',    cls: 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400' },
-    agendada:     { label: 'Agendada',     cls: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' },
-    realizada:    { label: 'Realizada',    cls: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' },
-    cancelada:    { label: 'Cancelada',    cls: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' },
-    pendente:     { label: 'Pendente',     cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400' },
-    concluido:    { label: 'Concluído',    cls: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' },
-    planejada:    { label: 'Planejada',    cls: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' },
-    em_andamento: { label: 'Em andamento', cls: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400' },
-    concluida:    { label: 'Concluída',    cls: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' },
-    finalizada:   { label: 'Finalizada',   cls: 'bg-emerald-600 text-white dark:bg-emerald-500/90 dark:text-emerald-950' },
-    vigente:      { label: 'Vigente',      cls: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' },
-    em_revisao:   { label: 'Em revisão',   cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400' },
-    obsoleto:     { label: 'Obsoleto',     cls: 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400' },
+    ativo:        { label: 'Ativo',        cls: 'bg-green-100 text-green-700' },
+    encerrado:    { label: 'Encerrado',    cls: 'bg-gray-100 text-gray-600' },
+    agendada:     { label: 'Agendada',     cls: 'bg-blue-100 text-blue-700' },
+    realizada:    { label: 'Realizada',    cls: 'bg-green-100 text-green-700' },
+    cancelada:    { label: 'Cancelada',    cls: 'bg-red-100 text-red-700' },
+    pendente:     { label: 'Pendente',     cls: 'bg-amber-100 text-amber-700' },
+    concluido:    { label: 'Concluído',    cls: 'bg-green-100 text-green-700' },
+    planejada:    { label: 'Planejada',    cls: 'bg-blue-100 text-blue-700' },
+    em_andamento: { label: 'Em andamento', cls: 'bg-orange-100 text-orange-700' },
+    concluida:    { label: 'Concluída',    cls: 'bg-green-100 text-green-700' },
+    finalizada:   { label: 'Finalizada',   cls: 'bg-emerald-600 text-white' },
+    vigente:      { label: 'Vigente',      cls: 'bg-green-100 text-green-700' },
+    em_revisao:   { label: 'Em revisão',   cls: 'bg-amber-100 text-amber-700' },
+    obsoleto:     { label: 'Obsoleto',     cls: 'bg-gray-100 text-gray-600' },
   };
   const s = map[status] ?? { label: status, cls: 'bg-gray-100 text-gray-600' };
   return <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${s.cls}`}>{s.label}</span>;
@@ -229,7 +229,7 @@ function StatusBadge({ status }: { status: string }) {
 
 function EmptyState({ icon: Icon, text }: { icon: React.ElementType; text: string }) {
   return (
-    <div className="flex flex-col items-center justify-center py-16 text-gray-400 dark:text-gray-600">
+    <div className="flex flex-col items-center justify-center py-16 text-gray-400">
       <Icon className="w-10 h-10 mb-3 opacity-40" />
       <p className="text-sm">{text}</p>
     </div>
@@ -337,16 +337,16 @@ export function CipaScreen({ onToast }: CipaScreenProps) {
   const acoesPendentes = acoes.filter(a => a.status === 'pendente');
 
   return (
-    <div className="flex flex-col h-full bg-gray-50 dark:bg-gray-900">
+    <div className="flex flex-col h-full bg-gray-50">
       {/* Header */}
-      <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-6 py-4 flex items-center justify-between flex-shrink-0">
+      <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between flex-shrink-0">
         <div>
-          <h1 className="text-lg font-bold text-gray-900 dark:text-white">CIPA</h1>
-          <p className="text-xs text-gray-500 dark:text-gray-400">Comissão Interna de Prevenção de Acidentes — NR-5</p>
+          <h1 className="text-lg font-bold text-gray-900">CIPA</h1>
+          <p className="text-xs text-gray-500">Comissão Interna de Prevenção de Acidentes — NR-5</p>
         </div>
         <button
           onClick={loadAll}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 border border-gray-200 hover:bg-gray-50 transition-colors"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           Atualizar
@@ -354,7 +354,7 @@ export function CipaScreen({ onToast }: CipaScreenProps) {
       </div>
 
       {/* Tabs */}
-      <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 overflow-x-auto flex-shrink-0">
+      <div className="bg-white border-b border-gray-200 overflow-x-auto flex-shrink-0">
         <div className="flex gap-0 min-w-max px-2">
           {TABS.map(tab => {
             const Icon = tab.icon;
@@ -365,8 +365,8 @@ export function CipaScreen({ onToast }: CipaScreenProps) {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-1.5 px-4 py-3 text-xs font-medium border-b-2 transition-colors whitespace-nowrap ${
                   active
-                    ? 'border-orange-500 text-orange-600 dark:text-orange-400'
-                    : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
+                    ? 'border-orange-500 text-orange-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -419,18 +419,18 @@ function PainelTab({
   return (
     <div className="space-y-6 max-w-4xl">
       {/* Mandato ativo */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
-        <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4">Mandato Atual</h2>
+      <div className="bg-white rounded-xl border border-gray-200 p-5">
+        <h2 className="text-sm font-semibold text-gray-700 mb-4">Mandato Atual</h2>
         {mandatoAtivo ? (
           <div className="space-y-3">
             <div className="flex items-center gap-3">
-              <span className="text-base font-bold text-gray-900 dark:text-white">{mandatoAtivo.titulo}</span>
+              <span className="text-base font-bold text-gray-900">{mandatoAtivo.titulo}</span>
               <StatusBadge status={mandatoAtivo.status} />
             </div>
-            <div className="flex gap-6 text-xs text-gray-500 dark:text-gray-400">
-              <span>Início: <b className="text-gray-700 dark:text-gray-200">{fmtDate(mandatoAtivo.data_inicio)}</b></span>
-              <span>Fim: <b className="text-gray-700 dark:text-gray-200">{fmtDate(mandatoAtivo.data_fim)}</b></span>
-              <span>Membros: <b className="text-gray-700 dark:text-gray-200">{membrosAtivos.length}</b></span>
+            <div className="flex gap-6 text-xs text-gray-500">
+              <span>Início: <b className="text-gray-700">{fmtDate(mandatoAtivo.data_inicio)}</b></span>
+              <span>Fim: <b className="text-gray-700">{fmtDate(mandatoAtivo.data_fim)}</b></span>
+              <span>Membros: <b className="text-gray-700">{membrosAtivos.length}</b></span>
             </div>
             {membrosAtivos.length > 0 && (
               <div className="grid grid-cols-2 gap-2 mt-3">
@@ -438,9 +438,9 @@ function PainelTab({
                   const m = membrosAtivos.find(mb => mb.funcao === f);
                   if (!m) return null;
                   return (
-                    <div key={f} className="bg-gray-50 dark:bg-gray-700/50 rounded-lg px-3 py-2">
-                      <p className="text-xs text-gray-500 dark:text-gray-400 capitalize">{f}</p>
-                      <p className="text-sm font-medium text-gray-800 dark:text-gray-100 truncate">{m.nome}</p>
+                    <div key={f} className="bg-gray-50 rounded-lg px-3 py-2">
+                      <p className="text-xs text-gray-500 capitalize">{f}</p>
+                      <p className="text-sm font-medium text-gray-800 truncate">{m.nome}</p>
                     </div>
                   );
                 })}
@@ -448,39 +448,39 @@ function PainelTab({
             )}
           </div>
         ) : (
-          <p className="text-sm text-gray-400 dark:text-gray-500">Nenhum mandato ativo. Cadastre um na aba Mandatos.</p>
+          <p className="text-sm text-gray-400">Nenhum mandato ativo. Cadastre um na aba Mandatos.</p>
         )}
       </div>
 
       {/* KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <KpiCard icon={Calendar} label="Reuniões realizadas" value={String(realizadas)} color="text-green-600 dark:text-green-400" />
-        <KpiCard icon={Clock}    label="Agendadas"           value={String(agendadas)}  color="text-blue-600 dark:text-blue-400" />
-        <KpiCard icon={AlertCircle} label="Ações pendentes"  value={String(acoesPendentes.length)} color="text-amber-600 dark:text-amber-400" />
-        <KpiCard icon={Users}    label="Cipeiros ativos"     value={String(membrosAtivos.length)} color="text-orange-600 dark:text-orange-400" />
+        <KpiCard icon={Calendar} label="Reuniões realizadas" value={String(realizadas)} color="text-green-600" />
+        <KpiCard icon={Clock}    label="Agendadas"           value={String(agendadas)}  color="text-blue-600" />
+        <KpiCard icon={AlertCircle} label="Ações pendentes"  value={String(acoesPendentes.length)} color="text-amber-600" />
+        <KpiCard icon={Users}    label="Cipeiros ativos"     value={String(membrosAtivos.length)} color="text-orange-600" />
       </div>
 
       {/* Próxima reunião */}
       {proximaReuniao && (
-        <div className="bg-orange-50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-800/50 rounded-xl p-5">
-          <h2 className="text-sm font-semibold text-orange-700 dark:text-orange-400 mb-2">Próxima Reunião</h2>
+        <div className="bg-orange-50 border border-orange-200 rounded-xl p-5">
+          <h2 className="text-sm font-semibold text-orange-700 mb-2">Próxima Reunião</h2>
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-800 dark:text-gray-100">
+              <p className="text-sm font-medium text-gray-800">
                 {proximaReuniao.numero_reuniao}ª Reunião {proximaReuniao.tipo === 'ordinaria' ? 'Ordinária' : 'Extraordinária'}
               </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+              <p className="text-xs text-gray-500 mt-0.5">
                 {fmtDate(proximaReuniao.data_reuniao)}{proximaReuniao.horario ? ` às ${proximaReuniao.horario}` : ''}{proximaReuniao.local ? ` — ${proximaReuniao.local}` : ''}
               </p>
             </div>
             {dias !== null && (
-              <span className={`text-sm font-bold ${dias <= 3 ? 'text-red-600' : dias <= 7 ? 'text-orange-600' : 'text-gray-600 dark:text-gray-400'}`}>
+              <span className={`text-sm font-bold ${dias <= 3 ? 'text-red-600' : dias <= 7 ? 'text-orange-600' : 'text-gray-600'}`}>
                 {dias === 0 ? 'Hoje' : dias < 0 ? 'Atrasada' : `${dias}d`}
               </span>
             )}
           </div>
           {proximaReuniao.pauta && (
-            <p className="text-xs text-gray-600 dark:text-gray-300 mt-2 border-t border-orange-200 dark:border-orange-800/50 pt-2">
+            <p className="text-xs text-gray-600 mt-2 border-t border-orange-200 pt-2">
               <span className="font-medium">Pauta:</span> {proximaReuniao.pauta}
             </p>
           )}
@@ -489,19 +489,19 @@ function PainelTab({
 
       {/* Ações pendentes */}
       {acoesPendentes.length > 0 && (
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
-          <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Ações Pendentes ({acoesPendentes.length})</h2>
+        <div className="bg-white rounded-xl border border-gray-200 p-5">
+          <h2 className="text-sm font-semibold text-gray-700 mb-3">Ações Pendentes ({acoesPendentes.length})</h2>
           <div className="space-y-2">
             {acoesPendentes.slice(0, 5).map(a => (
               <div key={a.id} className="flex items-center gap-3 text-sm">
                 <AlertCircle className="w-4 h-4 text-amber-500 flex-shrink-0" />
-                <span className="flex-1 text-gray-700 dark:text-gray-200 truncate">{a.descricao}</span>
-                {a.responsavel && <span className="text-xs text-gray-400 dark:text-gray-500 flex-shrink-0">{a.responsavel}</span>}
-                {a.prazo && <span className="text-xs text-gray-400 dark:text-gray-500 flex-shrink-0">{fmtDate(a.prazo)}</span>}
+                <span className="flex-1 text-gray-700 truncate">{a.descricao}</span>
+                {a.responsavel && <span className="text-xs text-gray-400 flex-shrink-0">{a.responsavel}</span>}
+                {a.prazo && <span className="text-xs text-gray-400 flex-shrink-0">{fmtDate(a.prazo)}</span>}
               </div>
             ))}
             {acoesPendentes.length > 5 && (
-              <p className="text-xs text-gray-400 dark:text-gray-500 pt-1">+{acoesPendentes.length - 5} mais — veja na aba Reuniões</p>
+              <p className="text-xs text-gray-400 pt-1">+{acoesPendentes.length - 5} mais — veja na aba Reuniões</p>
             )}
           </div>
         </div>
@@ -512,10 +512,10 @@ function PainelTab({
 
 function KpiCard({ icon: Icon, label, value, color }: { icon: React.ElementType; label: string; value: string; color: string }) {
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
+    <div className="bg-white rounded-xl border border-gray-200 p-4">
       <Icon className={`w-5 h-5 mb-2 ${color}`} />
-      <p className="text-2xl font-bold text-gray-900 dark:text-white">{value}</p>
-      <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{label}</p>
+      <p className="text-2xl font-bold text-gray-900">{value}</p>
+      <p className="text-xs text-gray-500 mt-0.5">{label}</p>
     </div>
   );
 }
@@ -622,9 +622,9 @@ function MandatosTab({ mandatos, membros, onRefresh, toast }: {
   return (
     <div className="max-w-4xl space-y-6">
       {/* Mandatos list */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 dark:border-gray-700">
-          <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Mandatos</h2>
+      <div className="bg-white rounded-xl border border-gray-200">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <h2 className="text-sm font-semibold text-gray-700">Mandatos</h2>
           <button onClick={openNewMandato} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-600 text-white text-xs font-semibold hover:bg-orange-700 transition-colors">
             <Plus className="w-3.5 h-3.5" /> Novo Mandato
           </button>
@@ -632,19 +632,19 @@ function MandatosTab({ mandatos, membros, onRefresh, toast }: {
         {mandatos.length === 0 ? (
           <EmptyState icon={Users} text="Nenhum mandato cadastrado" />
         ) : (
-          <div className="divide-y divide-gray-100 dark:divide-gray-700">
+          <div className="divide-y divide-gray-100">
             {mandatos.map(m => (
               <div
                 key={m.id}
                 onClick={() => setSelectedMandatoId(m.id)}
-                className={`flex items-center gap-3 px-5 py-3 cursor-pointer transition-colors ${selectedMandatoId === m.id ? 'bg-orange-50 dark:bg-orange-950/20' : 'hover:bg-gray-50 dark:hover:bg-gray-700/50'}`}
+                className={`flex items-center gap-3 px-5 py-3 cursor-pointer transition-colors ${selectedMandatoId === m.id ? 'bg-orange-50' : 'hover:bg-gray-50'}`}
               >
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-800 dark:text-gray-100 truncate">{m.titulo}</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">{m.ano} · {fmtDate(m.data_inicio)} – {fmtDate(m.data_fim)}</p>
+                  <p className="text-sm font-medium text-gray-800 truncate">{m.titulo}</p>
+                  <p className="text-xs text-gray-500">{m.ano} · {fmtDate(m.data_inicio)} – {fmtDate(m.data_fim)}</p>
                 </div>
                 <StatusBadge status={m.status} />
-                <button onClick={e => { e.stopPropagation(); openEditMandato(m); }} className="p-1.5 rounded hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-400 transition-colors">
+                <button onClick={e => { e.stopPropagation(); openEditMandato(m); }} className="p-1.5 rounded hover:bg-gray-200 text-gray-400 transition-colors">
                   <Pencil className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -655,9 +655,9 @@ function MandatosTab({ mandatos, membros, onRefresh, toast }: {
 
       {/* Membros do mandato selecionado */}
       {selectedMandato && (
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
-          <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 dark:border-gray-700">
-            <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Composição — {selectedMandato.titulo}</h2>
+        <div className="bg-white rounded-xl border border-gray-200">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+            <h2 className="text-sm font-semibold text-gray-700">Composição — {selectedMandato.titulo}</h2>
             <button onClick={openNewMembro} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-600 text-white text-xs font-semibold hover:bg-orange-700 transition-colors">
               <Plus className="w-3.5 h-3.5" /> Adicionar Membro
             </button>
@@ -668,7 +668,7 @@ function MandatosTab({ mandatos, membros, onRefresh, toast }: {
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="bg-gray-50 dark:bg-gray-700/50 text-gray-500 dark:text-gray-400">
+                  <tr className="bg-gray-50 text-gray-500">
                     <th className="px-4 py-2.5 text-left font-medium">Nome</th>
                     <th className="px-4 py-2.5 text-left font-medium">Função</th>
                     <th className="px-4 py-2.5 text-left font-medium">Tipo</th>
@@ -677,18 +677,18 @@ function MandatosTab({ mandatos, membros, onRefresh, toast }: {
                     <th className="w-16"></th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+                <tbody className="divide-y divide-gray-100">
                   {sortedMembros.map(m => (
-                    <tr key={m.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30">
-                      <td className="px-4 py-2.5 font-medium text-gray-800 dark:text-gray-100">{m.nome}</td>
-                      <td className="px-4 py-2.5 capitalize text-gray-600 dark:text-gray-300">{m.funcao ?? '—'}</td>
-                      <td className="px-4 py-2.5 capitalize text-gray-600 dark:text-gray-300">{m.tipo ?? '—'}</td>
-                      <td className="px-4 py-2.5 text-gray-600 dark:text-gray-300">{m.cargo ?? '—'}</td>
-                      <td className="px-4 py-2.5 text-gray-500 dark:text-gray-400">{m.email ?? m.telefone ?? '—'}</td>
+                    <tr key={m.id} className="hover:bg-gray-50">
+                      <td className="px-4 py-2.5 font-medium text-gray-800">{m.nome}</td>
+                      <td className="px-4 py-2.5 capitalize text-gray-600">{m.funcao ?? '—'}</td>
+                      <td className="px-4 py-2.5 capitalize text-gray-600">{m.tipo ?? '—'}</td>
+                      <td className="px-4 py-2.5 text-gray-600">{m.cargo ?? '—'}</td>
+                      <td className="px-4 py-2.5 text-gray-500">{m.email ?? m.telefone ?? '—'}</td>
                       <td className="px-4 py-2.5">
                         <div className="flex gap-1">
-                          <button onClick={() => openEditMembro(m)} className="p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-400"><Pencil className="w-3 h-3" /></button>
-                          <button onClick={() => deleteMembro(m.id)} className="p-1 rounded hover:bg-red-100 dark:hover:bg-red-900/30 text-red-400"><Trash2 className="w-3 h-3" /></button>
+                          <button onClick={() => openEditMembro(m)} className="p-1 rounded hover:bg-gray-200 text-gray-400"><Pencil className="w-3 h-3" /></button>
+                          <button onClick={() => deleteMembro(m.id)} className="p-1 rounded hover:bg-red-100 text-red-400"><Trash2 className="w-3 h-3" /></button>
                         </div>
                       </td>
                     </tr>
@@ -851,7 +851,7 @@ function ReunioesTab({ mandatos, reunioes, acoes, onRefresh, toast }: {
       </div>
 
       {reunioes.length === 0 ? (
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+        <div className="bg-white rounded-xl border border-gray-200">
           <EmptyState icon={Calendar} text="Nenhuma reunião cadastrada" />
         </div>
       ) : (
@@ -860,51 +860,51 @@ function ReunioesTab({ mandatos, reunioes, acoes, onRefresh, toast }: {
             const reuniaoAcoes = acoes.filter(a => a.reuniao_id === r.id);
             const expanded = expandedId === r.id;
             return (
-              <div key={r.id} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+              <div key={r.id} className="bg-white rounded-xl border border-gray-200 overflow-hidden">
                 <div
-                  className="flex items-center gap-3 px-5 py-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/30"
+                  className="flex items-center gap-3 px-5 py-4 cursor-pointer hover:bg-gray-50"
                   onClick={() => setExpandedId(expanded ? null : r.id)}
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">
+                      <p className="text-sm font-semibold text-gray-800">
                         {r.numero_reuniao ? `${r.numero_reuniao}ª ` : ''}{r.tipo === 'ordinaria' ? 'Reunião Ordinária' : 'Reunião Extraordinária'}
                       </p>
                       <StatusBadge status={r.status} />
                       {reuniaoAcoes.length > 0 && (
-                        <span className="text-xs text-gray-400 dark:text-gray-500">{reuniaoAcoes.filter(a => a.status === 'pendente').length}/{reuniaoAcoes.length} ações pendentes</span>
+                        <span className="text-xs text-gray-400">{reuniaoAcoes.filter(a => a.status === 'pendente').length}/{reuniaoAcoes.length} ações pendentes</span>
                       )}
                     </div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                    <p className="text-xs text-gray-500 mt-0.5">
                       {fmtDate(r.data_reuniao)}{r.horario ? ` às ${r.horario}` : ''}{r.local ? ` — ${r.local}` : ''}
                     </p>
                   </div>
                   <div className="flex items-center gap-1">
-                    <button onClick={e => { e.stopPropagation(); openEdit(r); }} className="p-1.5 rounded hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-400"><Pencil className="w-3.5 h-3.5" /></button>
-                    <button onClick={e => { e.stopPropagation(); deleteReuniao(r.id); }} className="p-1.5 rounded hover:bg-red-100 dark:hover:bg-red-900/30 text-red-400"><Trash2 className="w-3.5 h-3.5" /></button>
+                    <button onClick={e => { e.stopPropagation(); openEdit(r); }} className="p-1.5 rounded hover:bg-gray-200 text-gray-400"><Pencil className="w-3.5 h-3.5" /></button>
+                    <button onClick={e => { e.stopPropagation(); deleteReuniao(r.id); }} className="p-1.5 rounded hover:bg-red-100 text-red-400"><Trash2 className="w-3.5 h-3.5" /></button>
                     {expanded ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
                   </div>
                 </div>
 
                 {expanded && (
-                  <div className="border-t border-gray-100 dark:border-gray-700 px-5 py-4 space-y-4">
+                  <div className="border-t border-gray-100 px-5 py-4 space-y-4">
                     {r.pauta && (
                       <div>
-                        <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">Pauta</p>
-                        <p className="text-sm text-gray-700 dark:text-gray-200 whitespace-pre-wrap">{r.pauta}</p>
+                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Pauta</p>
+                        <p className="text-sm text-gray-700 whitespace-pre-wrap">{r.pauta}</p>
                       </div>
                     )}
                     {r.deliberacoes && (
                       <div>
-                        <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">Deliberações</p>
-                        <p className="text-sm text-gray-700 dark:text-gray-200 whitespace-pre-wrap">{r.deliberacoes}</p>
+                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Deliberações</p>
+                        <p className="text-sm text-gray-700 whitespace-pre-wrap">{r.deliberacoes}</p>
                       </div>
                     )}
                     {r.proxima_reuniao && (
-                      <p className="text-xs text-gray-500 dark:text-gray-400">Próxima reunião: <b className="text-gray-700 dark:text-gray-200">{fmtDate(r.proxima_reuniao)}</b></p>
+                      <p className="text-xs text-gray-500">Próxima reunião: <b className="text-gray-700">{fmtDate(r.proxima_reuniao)}</b></p>
                     )}
                     {r.arquivo_url && (
-                      <a href={r.arquivo_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-orange-600 dark:text-orange-400 hover:underline text-sm">
+                      <a href={r.arquivo_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-orange-600 hover:underline text-sm">
                         <Eye className="w-4 h-4" />Visualizar ata
                       </a>
                     )}
@@ -912,25 +912,25 @@ function ReunioesTab({ mandatos, reunioes, acoes, onRefresh, toast }: {
                     {/* Ações */}
                     <div>
                       <div className="flex items-center justify-between mb-2">
-                        <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Ações ({reuniaoAcoes.length})</p>
-                        <button onClick={() => openNewAcao(r.id)} className="flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-orange-600 dark:text-orange-400 border border-orange-200 dark:border-orange-800 hover:bg-orange-50 dark:hover:bg-orange-950/30">
+                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Ações ({reuniaoAcoes.length})</p>
+                        <button onClick={() => openNewAcao(r.id)} className="flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-orange-600 border border-orange-200 hover:bg-orange-50">
                           <Plus className="w-3 h-3" /> Adicionar ação
                         </button>
                       </div>
                       {reuniaoAcoes.length === 0 ? (
-                        <p className="text-xs text-gray-400 dark:text-gray-500">Nenhuma ação registrada</p>
+                        <p className="text-xs text-gray-400">Nenhuma ação registrada</p>
                       ) : (
                         <div className="space-y-1.5">
                           {reuniaoAcoes.map(a => (
-                            <div key={a.id} className="flex items-center gap-2 text-xs bg-gray-50 dark:bg-gray-700/40 rounded-lg px-3 py-2">
-                              <button onClick={() => toggleAcaoStatus(a)} className={`flex-shrink-0 w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors ${a.status === 'concluido' ? 'border-green-500 bg-green-500' : 'border-gray-300 dark:border-gray-500'}`}>
+                            <div key={a.id} className="flex items-center gap-2 text-xs bg-gray-50 rounded-lg px-3 py-2">
+                              <button onClick={() => toggleAcaoStatus(a)} className={`flex-shrink-0 w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors ${a.status === 'concluido' ? 'border-green-500 bg-green-500' : 'border-gray-300'}`}>
                                 {a.status === 'concluido' && <Check className="w-2.5 h-2.5 text-white" />}
                               </button>
-                              <span className={`flex-1 ${a.status === 'concluido' ? 'line-through text-gray-400' : 'text-gray-700 dark:text-gray-200'}`}>{a.descricao}</span>
+                              <span className={`flex-1 ${a.status === 'concluido' ? 'line-through text-gray-400' : 'text-gray-700'}`}>{a.descricao}</span>
                               {a.responsavel && <span className="text-gray-400 flex-shrink-0">{a.responsavel}</span>}
                               {a.prazo && <span className="text-gray-400 flex-shrink-0">{fmtDate(a.prazo)}</span>}
-                              <button onClick={() => openEditAcao(a)} className="p-0.5 rounded hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-400"><Pencil className="w-3 h-3" /></button>
-                              <button onClick={() => deleteAcao(a.id)} className="p-0.5 rounded hover:bg-red-100 dark:hover:bg-red-900/30 text-red-400"><Trash2 className="w-3 h-3" /></button>
+                              <button onClick={() => openEditAcao(a)} className="p-0.5 rounded hover:bg-gray-200 text-gray-400"><Pencil className="w-3 h-3" /></button>
+                              <button onClick={() => deleteAcao(a.id)} className="p-0.5 rounded hover:bg-red-100 text-red-400"><Trash2 className="w-3 h-3" /></button>
                             </div>
                           ))}
                         </div>
@@ -962,13 +962,13 @@ function ReunioesTab({ mandatos, reunioes, acoes, onRefresh, toast }: {
               <FLabel>Ata da reunião (PDF/imagem)</FLabel>
               <div className="mt-1 space-y-1.5">
                 {form.arquivo_url && (
-                  <a href={form.arquivo_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-orange-600 dark:text-orange-400 hover:underline text-sm">
+                  <a href={form.arquivo_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-orange-600 hover:underline text-sm">
                     <Eye className="w-4 h-4" />Visualizar ata atual
                   </a>
                 )}
-                <label className="flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 cursor-pointer hover:border-orange-400 dark:hover:border-orange-500 transition-colors">
+                <label className="flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-gray-300 cursor-pointer hover:border-orange-400 transition-colors">
                   <Upload className="w-4 h-4 text-gray-400 flex-shrink-0" />
-                  <span className="text-sm text-gray-500 dark:text-gray-400 truncate">{ataFile ? ataFile.name : form.arquivo_url ? 'Trocar arquivo...' : 'Escolher PDF ou imagem...'}</span>
+                  <span className="text-sm text-gray-500 truncate">{ataFile ? ataFile.name : form.arquivo_url ? 'Trocar arquivo...' : 'Escolher PDF ou imagem...'}</span>
                   <input type="file" accept=".pdf,image/*" className="hidden" onChange={e => setAtaFile(e.target.files?.[0] ?? null)} />
                 </label>
               </div>
@@ -1251,11 +1251,11 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
         <button onClick={openNew} className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700 transition-colors"><Plus className="w-4 h-4" /> Nova Eleição</button>
       </div>
       {eleicoes.length === 0 ? (
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700"><EmptyState icon={Vote} text="Nenhuma eleição registrada" /></div>
+        <div className="bg-white rounded-xl border border-gray-200"><EmptyState icon={Vote} text="Nenhuma eleição registrada" /></div>
       ) : (
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
           <table className="w-full text-sm">
-            <thead><tr className="bg-gray-50 dark:bg-gray-700/50 text-xs text-gray-500 dark:text-gray-400">
+            <thead><tr className="bg-gray-50 text-xs text-gray-500">
               <th className="px-4 py-3 text-left font-medium">Ano</th>
               <th className="px-4 py-3 text-left font-medium">Data</th>
               <th className="px-4 py-3 text-left font-medium">Status</th>
@@ -1264,40 +1264,40 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
               <th className="px-4 py-3 text-left font-medium">Mandato</th>
               <th className="px-4 py-3 text-left font-medium">Ações</th>
             </tr></thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+            <tbody className="divide-y divide-gray-100">
               {eleicoes.map(e => {
                 const mandato = mandatos.find(m => m.id === e.mandato_id);
                 return (
-                  <tr key={e.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30">
-                    <td className="px-4 py-3 font-semibold text-gray-800 dark:text-gray-100">{e.ano}</td>
-                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{fmtDate(e.data_eleicao)}</td>
+                  <tr key={e.id} className="hover:bg-gray-50">
+                    <td className="px-4 py-3 font-semibold text-gray-800">{e.ano}</td>
+                    <td className="px-4 py-3 text-gray-600">{fmtDate(e.data_eleicao)}</td>
                     <td className="px-4 py-3">
                       <div className="flex flex-col items-start gap-1">
                         <StatusBadge status={eleicaoFinalizada(e) ? 'finalizada' : e.status} />
                         {e.processo_url && (
                           <a href={e.processo_url} target="_blank" rel="noopener noreferrer" title={e.processo_nome ?? 'Arquivo do processo'}
-                             className="inline-flex items-center gap-1 text-[11px] text-orange-600 dark:text-orange-400 hover:underline">
+                             className="inline-flex items-center gap-1 text-[11px] text-orange-600 hover:underline">
                             <FileText className="w-3 h-3" /> Processo
                           </a>
                         )}
                         {e.status === 'concluida' && !e.processo_url && (
-                          <span className="text-[11px] text-amber-600 dark:text-amber-400">Falta o arquivo do processo</span>
+                          <span className="text-[11px] text-amber-600">Falta o arquivo do processo</span>
                         )}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{e.total_votantes ?? '—'}</td>
-                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{e.total_votos ?? '—'}</td>
-                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">{mandato?.titulo ?? '—'}</td>
+                    <td className="px-4 py-3 text-gray-600">{e.total_votantes ?? '—'}</td>
+                    <td className="px-4 py-3 text-gray-600">{e.total_votos ?? '—'}</td>
+                    <td className="px-4 py-3 text-gray-500 text-xs">{mandato?.titulo ?? '—'}</td>
                     <td className="px-4 py-3">
                       <div className="flex gap-1 items-center">
                         <button
                           onClick={() => selectEleicao(e.id)}
-                          className="flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400 hover:bg-orange-200 dark:hover:bg-orange-800/40 transition-colors"
+                          className="flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-orange-100 text-orange-700 hover:bg-orange-200 transition-colors"
                         >
                           Gerenciar <ChevronRight className="w-3 h-3" />
                         </button>
-                        <button onClick={() => openEdit(e)} className="p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-400"><Pencil className="w-3.5 h-3.5" /></button>
-                        <button onClick={() => del(e.id)} className="p-1 rounded hover:bg-red-100 dark:hover:bg-red-900/30 text-red-400"><Trash2 className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => openEdit(e)} className="p-1 rounded hover:bg-gray-200 text-gray-400"><Pencil className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => del(e.id)} className="p-1 rounded hover:bg-red-100 text-red-400"><Trash2 className="w-3.5 h-3.5" /></button>
                       </div>
                     </td>
                   </tr>
@@ -1310,7 +1310,7 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
       {showForm && (
         <Modal title={editing ? 'Editar Eleição' : 'Nova Eleição'} onClose={() => setShowForm(false)}>
           {!editing && (
-            <div className="mb-4 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-lg px-4 py-3 text-xs text-orange-700 dark:text-orange-300 leading-relaxed">
+            <div className="mb-4 bg-orange-50 border border-orange-200 rounded-lg px-4 py-3 text-xs text-orange-700 leading-relaxed">
               Depois de criar, você será levado direto para gerenciar a eleição — onde adiciona as <strong>chapas</strong>, os <strong>eleitores</strong> e gera os <strong>QR Codes</strong>.
             </div>
           )}
@@ -1343,10 +1343,10 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
       {/* Breadcrumb + header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <button onClick={() => { setSelectedEleicaoId(null); }} className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 hover:text-orange-600 dark:hover:text-orange-400 transition-colors mb-1">
+          <button onClick={() => { setSelectedEleicaoId(null); }} className="flex items-center gap-1 text-xs text-gray-500 hover:text-orange-600 transition-colors mb-1">
             <ChevronRight className="w-3.5 h-3.5 rotate-180" /> Eleições
           </button>
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
             Eleição CIPA {selectedEleicao?.ano}
             {selectedEleicao && <StatusBadge status={eleicaoFinalizada(selectedEleicao) ? 'finalizada' : selectedEleicao.status} />}
           </h2>
@@ -1355,7 +1355,7 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
           )}
           {selectedEleicao?.processo_url && (
             <p className="text-xs mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <a href={selectedEleicao.processo_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-orange-600 dark:text-orange-400 hover:underline">
+              <a href={selectedEleicao.processo_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-orange-600 hover:underline">
                 <FileText className="w-3.5 h-3.5" /> Arquivo do processo{selectedEleicao.processo_nome ? `: ${selectedEleicao.processo_nome}` : ''}
               </a>
               {selectedEleicao.finalizada_em && <span className="text-gray-500">finalizada em {fmtDate(selectedEleicao.finalizada_em.slice(0, 10))}</span>}
@@ -1392,14 +1392,14 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
           {selectedEleicao && (
             <button
               onClick={() => openEdit(selectedEleicao)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-200 text-xs font-medium text-gray-600 hover:bg-gray-50 transition-colors"
             >
               <Pencil className="w-3.5 h-3.5" /> Editar
             </button>
           )}
           <button
             onClick={() => { if (selectedEleicaoId) loadDetail(selectedEleicaoId); }}
-            className="p-2 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+            className="p-2 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 transition-colors"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loadingDetail ? 'animate-spin' : ''}`} />
           </button>
@@ -1409,15 +1409,15 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
       {/* Stats bar */}
       {selectedEleicao && (
         <div className="grid grid-cols-3 gap-3">
-          <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 text-center">
+          <div className="bg-white rounded-xl border border-gray-200 p-4 text-center">
             <p className="text-2xl font-black text-orange-600">{chapas.length}</p>
             <p className="text-xs text-gray-500 mt-0.5">Chapas</p>
           </div>
-          <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 text-center">
+          <div className="bg-white rounded-xl border border-gray-200 p-4 text-center">
             <p className="text-2xl font-black text-blue-600">{eleitores.length}</p>
             <p className="text-xs text-gray-500 mt-0.5">Eleitores</p>
           </div>
-          <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 text-center">
+          <div className="bg-white rounded-xl border border-gray-200 p-4 text-center">
             <p className="text-2xl font-black text-green-600">{totalVotos}</p>
             <p className="text-xs text-gray-500 mt-0.5">
               Votos {eleitores.length > 0 && <span className="text-gray-400">({Math.round(totalVotos / eleitores.length * 100)}%)</span>}
@@ -1427,8 +1427,8 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
       )}
 
       {/* Sub-tabs */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-        <div className="flex border-b border-gray-200 dark:border-gray-700">
+      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div className="flex border-b border-gray-200">
           {([
             { id: 'chapas',    label: 'Chapas',    icon: Users },
             { id: 'eleitores', label: 'Eleitores', icon: UserCheck },
@@ -1439,8 +1439,8 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
               onClick={() => setSubTab(id)}
               className={`flex items-center gap-1.5 px-5 py-3 text-xs font-semibold border-b-2 transition-colors ${
                 subTab === id
-                  ? 'border-orange-500 text-orange-600 dark:text-orange-400'
-                  : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
+                  ? 'border-orange-500 text-orange-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700'
               }`}
             >
               <Icon className="w-3.5 h-3.5" /> {label}
@@ -1465,23 +1465,23 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
               ) : (
                 <div className="space-y-2">
                   {chapas.map(chapa => (
-                    <div key={chapa.id} className="flex items-center gap-4 bg-gray-50 dark:bg-gray-700/40 rounded-xl px-4 py-3">
-                      <div className="w-10 h-10 rounded-lg bg-orange-100 dark:bg-orange-900/30 text-orange-600 font-black text-lg flex items-center justify-center flex-shrink-0">
+                    <div key={chapa.id} className="flex items-center gap-4 bg-gray-50 rounded-xl px-4 py-3">
+                      <div className="w-10 h-10 rounded-lg bg-orange-100 text-orange-600 font-black text-lg flex items-center justify-center flex-shrink-0">
                         {String(chapa.numero_chapa).padStart(2, '0')}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-sm text-gray-800 dark:text-gray-100">
+                        <p className="font-semibold text-sm text-gray-800">
                           {chapa.nome ?? `Chapa ${String(chapa.numero_chapa).padStart(2, '0')}`}
                         </p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{chapa.candidato_titular}</p>
+                        <p className="text-xs text-gray-500 mt-0.5">{chapa.candidato_titular}</p>
                         {chapa.candidato_suplente && (
-                          <p className="text-xs text-gray-400 dark:text-gray-500">Suplente: {chapa.candidato_suplente}</p>
+                          <p className="text-xs text-gray-400">Suplente: {chapa.candidato_suplente}</p>
                         )}
                       </div>
-                      <div className="text-xs font-semibold text-orange-600 dark:text-orange-400">
+                      <div className="text-xs font-semibold text-orange-600">
                         {resultados[chapa.id] ?? 0} voto{(resultados[chapa.id] ?? 0) !== 1 ? 's' : ''}
                       </div>
-                      <button onClick={() => deleteChapa(chapa.id)} className="p-1 rounded hover:bg-red-100 dark:hover:bg-red-900/30 text-red-400 flex-shrink-0">
+                      <button onClick={() => deleteChapa(chapa.id)} className="p-1 rounded hover:bg-red-100 text-red-400 flex-shrink-0">
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -1497,9 +1497,9 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
 
               {/* QR Code único da eleição */}
               {origin && selectedEleicaoId && (
-                <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-2xl p-4">
+                <div className="bg-orange-50 border border-orange-200 rounded-2xl p-4">
                   <div className="flex items-start gap-4">
-                    <div className="flex-shrink-0 bg-white dark:bg-gray-800 rounded-xl p-2 border border-orange-200 dark:border-orange-700">
+                    <div className="flex-shrink-0 bg-white rounded-xl p-2 border border-orange-200">
                       <QRCodeSVG
                         value={`${origin}/votar/eleicao/${selectedEleicaoId}`}
                         size={100}
@@ -1508,11 +1508,11 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
                       />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-orange-700 dark:text-orange-300">QR Code da Votação</p>
-                      <p className="text-xs text-orange-600/70 dark:text-orange-400/70 mt-0.5 mb-2">
+                      <p className="text-sm font-semibold text-orange-700">QR Code da Votação</p>
+                      <p className="text-xs text-orange-600/70 mt-0.5 mb-2">
                         Exiba ou imprima este QR. O eleitor escaneia, digita CPF + nome e vota.
                       </p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 font-mono break-all leading-tight">
+                      <p className="text-xs text-gray-500 font-mono break-all leading-tight">
                         {`${origin}/votar/eleicao/${selectedEleicaoId}`}
                       </p>
                       <div className="flex gap-2 mt-3">
@@ -1526,7 +1526,7 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
                           href={`${origin}/votar/eleicao/${selectedEleicaoId}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-orange-300 dark:border-orange-700 text-orange-700 dark:text-orange-300 text-xs font-medium hover:bg-orange-100 dark:hover:bg-orange-900/30 transition-colors"
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-orange-300 text-orange-700 text-xs font-medium hover:bg-orange-100 transition-colors"
                         >
                           <ExternalLink className="w-3.5 h-3.5" /> Abrir link
                         </a>
@@ -1538,7 +1538,7 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
 
               {/* Header: contagem */}
               <div className="flex items-center justify-between">
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <p className="text-xs text-gray-500">
                   {eleitores.filter(e => e.votou).length}/{eleitores.length} votaram
                 </p>
               </div>
@@ -1548,14 +1548,14 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
               ) : (
                 <div className="space-y-1.5">
                   {eleitores.map(el => (
-                    <div key={el.id} className="flex items-center gap-3 px-4 py-2.5 bg-gray-50 dark:bg-gray-700/40 rounded-xl">
+                    <div key={el.id} className="flex items-center gap-3 px-4 py-2.5 bg-gray-50 rounded-xl">
                       {/* Vote status dot */}
-                      <div className={`w-2 h-2 rounded-full flex-shrink-0 ${el.votou ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'}`} />
+                      <div className={`w-2 h-2 rounded-full flex-shrink-0 ${el.votou ? 'bg-green-500' : 'bg-gray-300'}`} />
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-sm text-gray-800 dark:text-gray-100 truncate">{el.nome}</p>
+                        <p className="font-medium text-sm text-gray-800 truncate">{el.nome}</p>
                         <p className="text-xs text-gray-400">{el.votou ? `Votou em ${fmtDate(el.data_voto)}` : 'Aguardando voto'}</p>
                       </div>
-                      <button onClick={() => deleteEleitor(el.id)} className="p-1 rounded hover:bg-red-100 dark:hover:bg-red-900/30 text-red-400 flex-shrink-0">
+                      <button onClick={() => deleteEleitor(el.id)} className="p-1 rounded hover:bg-red-100 text-red-400 flex-shrink-0">
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -1573,7 +1573,7 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
               ) : (
                 <>
                   <div className="flex items-center justify-between mb-2">
-                    <p className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+                    <p className="text-sm font-semibold text-gray-700">
                       Apuração — {totalVotos} voto{totalVotos !== 1 ? 's' : ''} computado{totalVotos !== 1 ? 's' : ''}
                     </p>
                     {eleitores.length > 0 && (
@@ -1597,17 +1597,17 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                               {isLeading && <span className="text-xs">🏆</span>}
-                              <span className={`text-sm font-semibold ${isLeading ? 'text-orange-600 dark:text-orange-400' : 'text-gray-700 dark:text-gray-200'}`}>
+                              <span className={`text-sm font-semibold ${isLeading ? 'text-orange-600' : 'text-gray-700'}`}>
                                 Chapa {String(chapa.numero_chapa).padStart(2, '0')} — {chapa.candidato_titular}
                               </span>
                             </div>
-                            <span className="text-sm font-bold text-gray-700 dark:text-gray-200">
+                            <span className="text-sm font-bold text-gray-700">
                               {votes} voto{votes !== 1 ? 's' : ''} <span className="text-xs font-normal text-gray-400">({pct}%)</span>
                             </span>
                           </div>
-                          <div className="h-3 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+                          <div className="h-3 bg-gray-100 rounded-full overflow-hidden">
                             <div
-                              className={`h-full rounded-full transition-all duration-500 ${isLeading ? 'bg-orange-500' : 'bg-gray-400 dark:bg-gray-500'}`}
+                              className={`h-full rounded-full transition-all duration-500 ${isLeading ? 'bg-orange-500' : 'bg-gray-400'}`}
                               style={{ width: `${barW}%` }}
                             />
                           </div>
@@ -1649,20 +1649,20 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
         <Modal title={selectedEleicao.processo_url ? 'Trocar arquivo do processo' : `Finalizar Eleição CIPA ${selectedEleicao.ano}`} onClose={() => { if (!finalizando) setShowFinalizar(false); }}>
           <div className="space-y-3">
             <div className="grid grid-cols-3 gap-2 text-center text-xs" data-testid="finalizar-resumo">
-              <div className="rounded-lg bg-gray-50 dark:bg-gray-700/40 py-2"><p className="text-lg font-black text-orange-600">{chapas.length}</p>Chapas</div>
-              <div className="rounded-lg bg-gray-50 dark:bg-gray-700/40 py-2"><p className="text-lg font-black text-blue-600">{eleitores.length}</p>Eleitores</div>
-              <div className="rounded-lg bg-gray-50 dark:bg-gray-700/40 py-2"><p className="text-lg font-black text-green-600">{totalVotos}</p>Votos</div>
+              <div className="rounded-lg bg-gray-50 py-2"><p className="text-lg font-black text-orange-600">{chapas.length}</p>Chapas</div>
+              <div className="rounded-lg bg-gray-50 py-2"><p className="text-lg font-black text-blue-600">{eleitores.length}</p>Eleitores</div>
+              <div className="rounded-lg bg-gray-50 py-2"><p className="text-lg font-black text-green-600">{totalVotos}</p>Votos</div>
             </div>
-            <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
+            <p className="text-xs text-gray-600 leading-relaxed">
               {selectedEleicao.processo_url
                 ? 'Envie o novo arquivo para substituir o do processo. A data de finalização é mantida.'
                 : 'Anexe o arquivo do processo eleitoral (edital, ata, lista de votantes e apuração) para finalizar. A votação já está encerrada; depois de finalizada, o status fica travado.'}
             </p>
             <div>
               <FLabel required>Arquivo do processo (PDF ou imagem)</FLabel>
-              <label className="mt-1 flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 cursor-pointer hover:border-orange-400 dark:hover:border-orange-500 transition-colors">
+              <label className="mt-1 flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-gray-300 cursor-pointer hover:border-orange-400 transition-colors">
                 <Upload className="w-4 h-4 text-gray-400 flex-shrink-0" />
-                <span className="text-sm text-gray-500 dark:text-gray-400 truncate">{procFile ? procFile.name : 'Escolher PDF, JPG, PNG ou WEBP (até 50 MB)…'}</span>
+                <span className="text-sm text-gray-500 truncate">{procFile ? procFile.name : 'Escolher PDF, JPG, PNG ou WEBP (até 50 MB)…'}</span>
                 <input type="file" data-testid="processo-arquivo" accept=".pdf,image/jpeg,image/png,image/webp" className="hidden" onChange={e => setProcFile(e.target.files?.[0] ?? null)} />
               </label>
             </div>
@@ -1765,22 +1765,22 @@ function SipatTab({ sipats, atividades, onRefresh, toast }: {
   return (
     <div className="max-w-4xl space-y-6">
       {/* SIPATs list */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 dark:border-gray-700">
-          <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300">SIPATs</h2>
+      <div className="bg-white rounded-xl border border-gray-200">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <h2 className="text-sm font-semibold text-gray-700">SIPATs</h2>
           <button onClick={() => { setEditing(null); setForm(EMPTY_SIPAT); setShowForm(true); }} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-600 text-white text-xs font-semibold hover:bg-orange-700 transition-colors"><Plus className="w-3.5 h-3.5" /> Nova SIPAT</button>
         </div>
         {sipats.length === 0 ? <EmptyState icon={Megaphone} text="Nenhuma SIPAT cadastrada" /> : (
-          <div className="divide-y divide-gray-100 dark:divide-gray-700">
+          <div className="divide-y divide-gray-100">
             {sipats.map(s => (
-              <div key={s.id} onClick={() => setSelectedSipatId(s.id)} className={`flex items-center gap-3 px-5 py-3 cursor-pointer transition-colors ${selectedSipatId === s.id ? 'bg-orange-50 dark:bg-orange-950/20' : 'hover:bg-gray-50 dark:hover:bg-gray-700/50'}`}>
+              <div key={s.id} onClick={() => setSelectedSipatId(s.id)} className={`flex items-center gap-3 px-5 py-3 cursor-pointer transition-colors ${selectedSipatId === s.id ? 'bg-orange-50' : 'hover:bg-gray-50'}`}>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-800 dark:text-gray-100">SIPAT {s.ano}{s.tema ? ` — ${s.tema}` : ''}</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">{fmtDate(s.data_inicio)} – {fmtDate(s.data_fim)}</p>
+                  <p className="text-sm font-medium text-gray-800">SIPAT {s.ano}{s.tema ? ` — ${s.tema}` : ''}</p>
+                  <p className="text-xs text-gray-500">{fmtDate(s.data_inicio)} – {fmtDate(s.data_fim)}</p>
                 </div>
                 <StatusBadge status={s.status} />
-                <button onClick={e => { e.stopPropagation(); setEditing(s); setForm({ ano: String(s.ano), data_inicio: s.data_inicio ?? '', data_fim: s.data_fim ?? '', tema: s.tema ?? '', status: s.status, observacoes: s.observacoes ?? '' }); setShowForm(true); }} className="p-1.5 rounded hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-400"><Pencil className="w-3.5 h-3.5" /></button>
-                <button onClick={e => { e.stopPropagation(); delSipat(s.id); }} className="p-1.5 rounded hover:bg-red-100 dark:hover:bg-red-900/30 text-red-400"><Trash2 className="w-3.5 h-3.5" /></button>
+                <button onClick={e => { e.stopPropagation(); setEditing(s); setForm({ ano: String(s.ano), data_inicio: s.data_inicio ?? '', data_fim: s.data_fim ?? '', tema: s.tema ?? '', status: s.status, observacoes: s.observacoes ?? '' }); setShowForm(true); }} className="p-1.5 rounded hover:bg-gray-200 text-gray-400"><Pencil className="w-3.5 h-3.5" /></button>
+                <button onClick={e => { e.stopPropagation(); delSipat(s.id); }} className="p-1.5 rounded hover:bg-red-100 text-red-400"><Trash2 className="w-3.5 h-3.5" /></button>
               </div>
             ))}
           </div>
@@ -1789,15 +1789,15 @@ function SipatTab({ sipats, atividades, onRefresh, toast }: {
 
       {/* Atividades */}
       {selectedSipat && (
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
-          <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 dark:border-gray-700">
-            <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Atividades — SIPAT {selectedSipat.ano}</h2>
+        <div className="bg-white rounded-xl border border-gray-200">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+            <h2 className="text-sm font-semibold text-gray-700">Atividades — SIPAT {selectedSipat.ano}</h2>
             <button onClick={() => { setEditingAtiv(null); setAtivForm(EMPTY_ATIV); setShowAtivForm(true); }} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-600 text-white text-xs font-semibold hover:bg-orange-700 transition-colors"><Plus className="w-3.5 h-3.5" /> Nova Atividade</button>
           </div>
           {selectedAtividades.length === 0 ? <EmptyState icon={BookOpen} text="Nenhuma atividade cadastrada" /> : (
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
-                <thead><tr className="bg-gray-50 dark:bg-gray-700/50 text-gray-500 dark:text-gray-400">
+                <thead><tr className="bg-gray-50 text-gray-500">
                   <th className="px-4 py-2.5 text-left font-medium">Atividade</th>
                   <th className="px-4 py-2.5 text-left font-medium">Data/Hora</th>
                   <th className="px-4 py-2.5 text-left font-medium">Palestrante</th>
@@ -1805,18 +1805,18 @@ function SipatTab({ sipats, atividades, onRefresh, toast }: {
                   <th className="px-4 py-2.5 text-left font-medium">Status</th>
                   <th className="w-16"></th>
                 </tr></thead>
-                <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+                <tbody className="divide-y divide-gray-100">
                   {selectedAtividades.map(a => (
-                    <tr key={a.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30">
-                      <td className="px-4 py-2.5 font-medium text-gray-800 dark:text-gray-100">{a.titulo}{a.local ? <span className="font-normal text-gray-400"> — {a.local}</span> : ''}</td>
-                      <td className="px-4 py-2.5 text-gray-600 dark:text-gray-300">{fmtDate(a.data)}{a.horario ? ` ${a.horario}` : ''}</td>
-                      <td className="px-4 py-2.5 text-gray-600 dark:text-gray-300">{a.palestrante ?? '—'}</td>
-                      <td className="px-4 py-2.5 text-gray-600 dark:text-gray-300">{a.participantes_real != null ? `${a.participantes_real}/${a.participantes_estimados ?? '?'}` : (a.participantes_estimados != null ? `Prev: ${a.participantes_estimados}` : '—')}</td>
+                    <tr key={a.id} className="hover:bg-gray-50">
+                      <td className="px-4 py-2.5 font-medium text-gray-800">{a.titulo}{a.local ? <span className="font-normal text-gray-400"> — {a.local}</span> : ''}</td>
+                      <td className="px-4 py-2.5 text-gray-600">{fmtDate(a.data)}{a.horario ? ` ${a.horario}` : ''}</td>
+                      <td className="px-4 py-2.5 text-gray-600">{a.palestrante ?? '—'}</td>
+                      <td className="px-4 py-2.5 text-gray-600">{a.participantes_real != null ? `${a.participantes_real}/${a.participantes_estimados ?? '?'}` : (a.participantes_estimados != null ? `Prev: ${a.participantes_estimados}` : '—')}</td>
                       <td className="px-4 py-2.5"><StatusBadge status={a.status} /></td>
                       <td className="px-4 py-2.5">
                         <div className="flex gap-1">
-                          <button onClick={() => { setEditingAtiv(a); setAtivForm({ titulo: a.titulo, data: a.data ?? '', horario: a.horario ?? '', local: a.local ?? '', palestrante: a.palestrante ?? '', participantes_estimados: String(a.participantes_estimados ?? ''), participantes_real: String(a.participantes_real ?? ''), status: a.status }); setShowAtivForm(true); }} className="p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-400"><Pencil className="w-3 h-3" /></button>
-                          <button onClick={() => delAtiv(a.id)} className="p-1 rounded hover:bg-red-100 dark:hover:bg-red-900/30 text-red-400"><Trash2 className="w-3 h-3" /></button>
+                          <button onClick={() => { setEditingAtiv(a); setAtivForm({ titulo: a.titulo, data: a.data ?? '', horario: a.horario ?? '', local: a.local ?? '', palestrante: a.palestrante ?? '', participantes_estimados: String(a.participantes_estimados ?? ''), participantes_real: String(a.participantes_real ?? ''), status: a.status }); setShowAtivForm(true); }} className="p-1 rounded hover:bg-gray-200 text-gray-400"><Pencil className="w-3 h-3" /></button>
+                          <button onClick={() => delAtiv(a.id)} className="p-1 rounded hover:bg-red-100 text-red-400"><Trash2 className="w-3 h-3" /></button>
                         </div>
                       </td>
                     </tr>
@@ -1899,7 +1899,7 @@ function PlanoTab({ planos, onRefresh, toast }: {
     <div className="max-w-4xl space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-sm text-gray-600 dark:text-gray-400">Ano:</span>
+          <span className="text-sm text-gray-600">Ano:</span>
           <FSelect value={anoFiltro} onChange={e => setAnoFiltro(e.target.value)} style={{ width: 90 }}>
             {anos.map(a => <option key={a} value={a}>{a}</option>)}
             {!anos.includes(Number(anoFiltro)) && <option value={anoFiltro}>{anoFiltro}</option>}
@@ -1909,29 +1909,29 @@ function PlanoTab({ planos, onRefresh, toast }: {
       </div>
 
       {filtrados.length === 0 ? (
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700"><EmptyState icon={ClipboardList} text={`Nenhuma atividade para ${anoFiltro}`} /></div>
+        <div className="bg-white rounded-xl border border-gray-200"><EmptyState icon={ClipboardList} text={`Nenhuma atividade para ${anoFiltro}`} /></div>
       ) : (
         <div className="space-y-3">
           {Array.from({ length: 12 }, (_, i) => i + 1).map(mes => {
             const items = porMes[mes];
             if (!items?.length) return null;
             return (
-              <div key={mes} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-                <div className="bg-gray-50 dark:bg-gray-700/50 px-4 py-2 border-b border-gray-100 dark:border-gray-700">
-                  <span className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide">{MESES[mes - 1]}</span>
+              <div key={mes} className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                <div className="bg-gray-50 px-4 py-2 border-b border-gray-100">
+                  <span className="text-xs font-semibold text-gray-600 uppercase tracking-wide">{MESES[mes - 1]}</span>
                 </div>
-                <div className="divide-y divide-gray-100 dark:divide-gray-700">
+                <div className="divide-y divide-gray-100">
                   {items.map(p => (
                     <div key={p.id} className="flex items-start gap-3 px-4 py-3">
                       <div className="flex-1 min-w-0 space-y-1">
-                        {p.atividade_prevista && <p className="text-xs text-gray-500 dark:text-gray-400"><span className="font-medium text-gray-600 dark:text-gray-300">Previsto:</span> {p.atividade_prevista}</p>}
-                        {p.atividade_realizada && <p className="text-xs text-gray-500 dark:text-gray-400"><span className="font-medium text-gray-600 dark:text-gray-300">Realizado:</span> {p.atividade_realizada}</p>}
-                        {p.responsavel && <p className="text-xs text-gray-400 dark:text-gray-500">Resp.: {p.responsavel}</p>}
+                        {p.atividade_prevista && <p className="text-xs text-gray-500"><span className="font-medium text-gray-600">Previsto:</span> {p.atividade_prevista}</p>}
+                        {p.atividade_realizada && <p className="text-xs text-gray-500"><span className="font-medium text-gray-600">Realizado:</span> {p.atividade_realizada}</p>}
+                        {p.responsavel && <p className="text-xs text-gray-400">Resp.: {p.responsavel}</p>}
                       </div>
                       <StatusBadge status={p.status} />
                       <div className="flex gap-1 flex-shrink-0">
-                        <button onClick={() => { setEditing(p); setForm({ ano: String(p.ano), mes: String(p.mes), atividade_prevista: p.atividade_prevista ?? '', atividade_realizada: p.atividade_realizada ?? '', responsavel: p.responsavel ?? '', status: p.status }); setShowForm(true); }} className="p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-400"><Pencil className="w-3 h-3" /></button>
-                        <button onClick={() => del(p.id)} className="p-1 rounded hover:bg-red-100 dark:hover:bg-red-900/30 text-red-400"><Trash2 className="w-3 h-3" /></button>
+                        <button onClick={() => { setEditing(p); setForm({ ano: String(p.ano), mes: String(p.mes), atividade_prevista: p.atividade_prevista ?? '', atividade_realizada: p.atividade_realizada ?? '', responsavel: p.responsavel ?? '', status: p.status }); setShowForm(true); }} className="p-1 rounded hover:bg-gray-200 text-gray-400"><Pencil className="w-3 h-3" /></button>
+                        <button onClick={() => del(p.id)} className="p-1 rounded hover:bg-red-100 text-red-400"><Trash2 className="w-3 h-3" /></button>
                       </div>
                     </div>
                   ))}
@@ -2007,11 +2007,11 @@ function MapaRiscoTab({ mapas, onRefresh, toast }: {
         <button onClick={() => { setEditing(null); setForm(EMPTY_MAPA); setMapaFile(null); setShowForm(true); }} className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700 transition-colors"><Plus className="w-4 h-4" /> Novo Mapa de Risco</button>
       </div>
       {mapas.length === 0 ? (
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700"><EmptyState icon={Map} text="Nenhum mapa de risco cadastrado" /></div>
+        <div className="bg-white rounded-xl border border-gray-200"><EmptyState icon={Map} text="Nenhum mapa de risco cadastrado" /></div>
       ) : (
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
           <table className="w-full text-sm">
-            <thead><tr className="bg-gray-50 dark:bg-gray-700/50 text-xs text-gray-500 dark:text-gray-400">
+            <thead><tr className="bg-gray-50 text-xs text-gray-500">
               <th className="px-4 py-3 text-left font-medium">Área</th>
               <th className="px-4 py-3 text-left font-medium">Ano</th>
               <th className="px-4 py-3 text-left font-medium">Elaboração</th>
@@ -2020,19 +2020,19 @@ function MapaRiscoTab({ mapas, onRefresh, toast }: {
               <th className="px-4 py-3 text-left font-medium">Arquivo</th>
               <th className="w-20"></th>
             </tr></thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+            <tbody className="divide-y divide-gray-100">
               {mapas.map(m => (
-                <tr key={m.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30">
-                  <td className="px-4 py-3 font-medium text-gray-800 dark:text-gray-100">{m.area}</td>
-                  <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{m.ano}</td>
-                  <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{fmtDate(m.data_elaboracao)}</td>
-                  <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{fmtDate(m.revisao_prevista)}</td>
+                <tr key={m.id} className="hover:bg-gray-50">
+                  <td className="px-4 py-3 font-medium text-gray-800">{m.area}</td>
+                  <td className="px-4 py-3 text-gray-600">{m.ano}</td>
+                  <td className="px-4 py-3 text-gray-600">{fmtDate(m.data_elaboracao)}</td>
+                  <td className="px-4 py-3 text-gray-600">{fmtDate(m.revisao_prevista)}</td>
                   <td className="px-4 py-3"><StatusBadge status={m.status} /></td>
-                  <td className="px-4 py-3">{m.arquivo_url ? <a href={m.arquivo_url} target="_blank" rel="noopener noreferrer" title="Visualizar arquivo" className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 hover:bg-orange-100 dark:hover:bg-orange-900/50 transition-colors"><Eye className="w-4 h-4" /></a> : <span className="text-gray-400 text-xs">—</span>}</td>
+                  <td className="px-4 py-3">{m.arquivo_url ? <a href={m.arquivo_url} target="_blank" rel="noopener noreferrer" title="Visualizar arquivo" className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-orange-50 text-orange-600 hover:bg-orange-100 transition-colors"><Eye className="w-4 h-4" /></a> : <span className="text-gray-400 text-xs">—</span>}</td>
                   <td className="px-4 py-3">
                     <div className="flex gap-1">
-                      <button onClick={() => { setEditing(m); setForm({ ano: String(m.ano), area: m.area, descricao: m.descricao ?? '', arquivo_url: m.arquivo_url ?? '', data_elaboracao: m.data_elaboracao ?? '', revisao_prevista: m.revisao_prevista ?? '', status: m.status }); setMapaFile(null); setShowForm(true); }} className="p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-400"><Pencil className="w-3.5 h-3.5" /></button>
-                      <button onClick={() => del(m.id)} className="p-1 rounded hover:bg-red-100 dark:hover:bg-red-900/30 text-red-400"><Trash2 className="w-3.5 h-3.5" /></button>
+                      <button onClick={() => { setEditing(m); setForm({ ano: String(m.ano), area: m.area, descricao: m.descricao ?? '', arquivo_url: m.arquivo_url ?? '', data_elaboracao: m.data_elaboracao ?? '', revisao_prevista: m.revisao_prevista ?? '', status: m.status }); setMapaFile(null); setShowForm(true); }} className="p-1 rounded hover:bg-gray-200 text-gray-400"><Pencil className="w-3.5 h-3.5" /></button>
+                      <button onClick={() => del(m.id)} className="p-1 rounded hover:bg-red-100 text-red-400"><Trash2 className="w-3.5 h-3.5" /></button>
                     </div>
                   </td>
                 </tr>
@@ -2054,13 +2054,13 @@ function MapaRiscoTab({ mapas, onRefresh, toast }: {
               <FLabel>Arquivo do mapa (PDF/imagem)</FLabel>
               <div className="mt-1 space-y-1.5">
                 {form.arquivo_url && (
-                  <a href={form.arquivo_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-orange-600 dark:text-orange-400 hover:underline text-sm">
+                  <a href={form.arquivo_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-orange-600 hover:underline text-sm">
                     <Eye className="w-4 h-4" />Visualizar arquivo atual
                   </a>
                 )}
-                <label className="flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 cursor-pointer hover:border-orange-400 dark:hover:border-orange-500 transition-colors">
+                <label className="flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-gray-300 cursor-pointer hover:border-orange-400 transition-colors">
                   <Upload className="w-4 h-4 text-gray-400 flex-shrink-0" />
-                  <span className="text-sm text-gray-500 dark:text-gray-400 truncate">{mapaFile ? mapaFile.name : form.arquivo_url ? 'Trocar arquivo...' : 'Escolher PDF ou imagem...'}</span>
+                  <span className="text-sm text-gray-500 truncate">{mapaFile ? mapaFile.name : form.arquivo_url ? 'Trocar arquivo...' : 'Escolher PDF ou imagem...'}</span>
                   <input type="file" accept=".pdf,image/*" className="hidden" onChange={e => setMapaFile(e.target.files?.[0] ?? null)} />
                 </label>
               </div>
@@ -2129,28 +2129,28 @@ function InformativosTab({ informativos, onRefresh, toast }: {
       </div>
 
       {filtrados.length === 0 ? (
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700"><EmptyState icon={Newspaper} text="Nenhum informativo cadastrado" /></div>
+        <div className="bg-white rounded-xl border border-gray-200"><EmptyState icon={Newspaper} text="Nenhum informativo cadastrado" /></div>
       ) : (
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
           <table className="w-full text-sm">
-            <thead><tr className="bg-gray-50 dark:bg-gray-700/50 text-xs text-gray-500 dark:text-gray-400">
+            <thead><tr className="bg-gray-50 text-xs text-gray-500">
               <th className="px-4 py-3 text-left font-medium">Título</th>
               <th className="px-4 py-3 text-left font-medium">Categoria</th>
               <th className="px-4 py-3 text-left font-medium">Publicação</th>
               <th className="px-4 py-3 text-left font-medium">Arquivo</th>
               <th className="w-20"></th>
             </tr></thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+            <tbody className="divide-y divide-gray-100">
               {filtrados.map(i => (
-                <tr key={i.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30">
-                  <td className="px-4 py-3 font-medium text-gray-800 dark:text-gray-100">{i.titulo}</td>
-                  <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{i.categoria ?? '—'}</td>
-                  <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{fmtDate(i.data_publicacao)}</td>
-                  <td className="px-4 py-3">{i.arquivo_url ? <a href={i.arquivo_url} target="_blank" rel="noopener noreferrer" title="Visualizar arquivo" className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 hover:bg-orange-100 dark:hover:bg-orange-900/50 transition-colors"><Eye className="w-4 h-4" /></a> : <span className="text-gray-400 text-xs">—</span>}</td>
+                <tr key={i.id} className="hover:bg-gray-50">
+                  <td className="px-4 py-3 font-medium text-gray-800">{i.titulo}</td>
+                  <td className="px-4 py-3 text-gray-600">{i.categoria ?? '—'}</td>
+                  <td className="px-4 py-3 text-gray-600">{fmtDate(i.data_publicacao)}</td>
+                  <td className="px-4 py-3">{i.arquivo_url ? <a href={i.arquivo_url} target="_blank" rel="noopener noreferrer" title="Visualizar arquivo" className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-orange-50 text-orange-600 hover:bg-orange-100 transition-colors"><Eye className="w-4 h-4" /></a> : <span className="text-gray-400 text-xs">—</span>}</td>
                   <td className="px-4 py-3">
                     <div className="flex gap-1">
-                      <button onClick={() => { setEditing(i); setForm({ titulo: i.titulo, categoria: i.categoria ?? '', arquivo_url: i.arquivo_url ?? '', data_publicacao: i.data_publicacao ?? '' }); setInfoFile(null); setShowForm(true); }} className="p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-400"><Pencil className="w-3.5 h-3.5" /></button>
-                      <button onClick={() => del(i.id)} className="p-1 rounded hover:bg-red-100 dark:hover:bg-red-900/30 text-red-400"><Trash2 className="w-3.5 h-3.5" /></button>
+                      <button onClick={() => { setEditing(i); setForm({ titulo: i.titulo, categoria: i.categoria ?? '', arquivo_url: i.arquivo_url ?? '', data_publicacao: i.data_publicacao ?? '' }); setInfoFile(null); setShowForm(true); }} className="p-1 rounded hover:bg-gray-200 text-gray-400"><Pencil className="w-3.5 h-3.5" /></button>
+                      <button onClick={() => del(i.id)} className="p-1 rounded hover:bg-red-100 text-red-400"><Trash2 className="w-3.5 h-3.5" /></button>
                     </div>
                   </td>
                 </tr>
@@ -2166,7 +2166,7 @@ function InformativosTab({ informativos, onRefresh, toast }: {
             <div className="col-span-2"><FLabel required>Título</FLabel><FInput value={form.titulo} onChange={e => setForm(p => ({ ...p, titulo: e.target.value }))} /></div>
             <div>
               <FLabel>Categoria</FLabel>
-              <input list="categorias-list" value={form.categoria} onChange={e => setForm(p => ({ ...p, categoria: e.target.value }))} placeholder="Ex: EPI, Incêndio, Ergonomia" className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-400" />
+              <input list="categorias-list" value={form.categoria} onChange={e => setForm(p => ({ ...p, categoria: e.target.value }))} placeholder="Ex: EPI, Incêndio, Ergonomia" className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-400" />
               <datalist id="categorias-list">{categorias.map(c => <option key={c} value={c} />)}</datalist>
             </div>
             <div><FLabel>Data de publicação</FLabel><FInput type="date" value={form.data_publicacao} onChange={e => setForm(p => ({ ...p, data_publicacao: e.target.value }))} /></div>
@@ -2174,13 +2174,13 @@ function InformativosTab({ informativos, onRefresh, toast }: {
               <FLabel>Arquivo do informativo (PDF/imagem)</FLabel>
               <div className="mt-1 space-y-1.5">
                 {form.arquivo_url && (
-                  <a href={form.arquivo_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-orange-600 dark:text-orange-400 hover:underline text-sm">
+                  <a href={form.arquivo_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-orange-600 hover:underline text-sm">
                     <Eye className="w-4 h-4" />Visualizar arquivo atual
                   </a>
                 )}
-                <label className="flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 cursor-pointer hover:border-orange-400 dark:hover:border-orange-500 transition-colors">
+                <label className="flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-gray-300 cursor-pointer hover:border-orange-400 transition-colors">
                   <Upload className="w-4 h-4 text-gray-400 flex-shrink-0" />
-                  <span className="text-sm text-gray-500 dark:text-gray-400 truncate">{infoFile ? infoFile.name : form.arquivo_url ? 'Trocar arquivo...' : 'Escolher PDF ou imagem...'}</span>
+                  <span className="text-sm text-gray-500 truncate">{infoFile ? infoFile.name : form.arquivo_url ? 'Trocar arquivo...' : 'Escolher PDF ou imagem...'}</span>
                   <input type="file" accept=".pdf,image/*" className="hidden" onChange={e => setInfoFile(e.target.files?.[0] ?? null)} />
                 </label>
               </div>
@@ -2200,10 +2200,10 @@ function InformativosTab({ informativos, onRefresh, toast }: {
 function Modal({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
-      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex-shrink-0">
-          <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-100">{title}</h3>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-400 transition-colors"><X className="w-4 h-4" /></button>
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 flex-shrink-0">
+          <h3 className="text-sm font-semibold text-gray-800">{title}</h3>
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 transition-colors"><X className="w-4 h-4" /></button>
         </div>
         <div className="overflow-y-auto px-6 py-4 space-y-4 flex-1">{children}</div>
       </div>
@@ -2213,8 +2213,8 @@ function Modal({ title, children, onClose }: { title: string; children: React.Re
 
 function ModalButtons({ onCancel, onSave, saving, saveLabel }: { onCancel: () => void; onSave: () => void; saving: boolean; saveLabel?: string }) {
   return (
-    <div className="flex justify-end gap-2 pt-2 border-t border-gray-100 dark:border-gray-700">
-      <button onClick={onCancel} disabled={saving} className="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">Cancelar</button>
+    <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
+      <button onClick={onCancel} disabled={saving} className="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors">Cancelar</button>
       <button onClick={onSave} disabled={saving} className="px-4 py-2 rounded-lg text-sm font-semibold bg-orange-600 text-white hover:bg-orange-700 disabled:opacity-60 transition-colors">
         {saving ? 'Salvando...' : (saveLabel ?? 'Salvar')}
       </button>

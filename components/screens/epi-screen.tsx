@@ -21,10 +21,10 @@ function caStatus(validade: string | null): EpiCaStatus {
 
 function caLabel(status: EpiCaStatus) {
   switch (status) {
-    case 'vigente':  return { text: 'Vigente',   cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' };
-    case 'a_vencer': return { text: 'A vencer',  cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400' };
-    case 'vencido':  return { text: 'Vencido',   cls: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' };
-    case 'sem_ca':   return { text: 'Sem CA',    cls: 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400' };
+    case 'vigente':  return { text: 'Vigente',   cls: 'bg-emerald-100 text-emerald-700' };
+    case 'a_vencer': return { text: 'A vencer',  cls: 'bg-amber-100 text-amber-700' };
+    case 'vencido':  return { text: 'Vencido',   cls: 'bg-red-100 text-red-700' };
+    case 'sem_ca':   return { text: 'Sem CA',    cls: 'bg-slate-100 text-slate-500' };
   }
 }
 
@@ -76,12 +76,12 @@ function EpiModal({ epi, onClose, onSave, saving }: ModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-700">
-          <h2 className="text-base font-semibold text-slate-800 dark:text-slate-100">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+          <h2 className="text-base font-semibold text-slate-800">
             {isNew ? 'Novo EPI/EPC' : 'Editar EPI/EPC'}
           </h2>
-          <button onClick={onClose} className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg">
+          <button onClick={onClose} className="p-1.5 hover:bg-slate-100 rounded-lg">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -90,20 +90,20 @@ function EpiModal({ epi, onClose, onSave, saving }: ModalProps) {
           {/* nome + tipo */}
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-2">
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Nome *</label>
+              <label className="block text-xs font-medium text-slate-600 mb-1">Nome *</label>
               <input
                 value={form.nome ?? ''}
                 onChange={e => set('nome', e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Ex: Capacete de Segurança"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Tipo *</label>
+              <label className="block text-xs font-medium text-slate-600 mb-1">Tipo *</label>
               <select
                 value={form.tipo}
                 onChange={e => set('tipo', e.target.value as EpiTipo)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="EPI">EPI</option>
                 <option value="EPC">EPC</option>
@@ -113,11 +113,11 @@ function EpiModal({ epi, onClose, onSave, saving }: ModalProps) {
 
           {/* categoria */}
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Categoria *</label>
+            <label className="block text-xs font-medium text-slate-600 mb-1">Categoria *</label>
             <select
               value={form.categoria ?? ''}
               onChange={e => set('categoria', e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="">Selecionar categoria</option>
               {CATEGORIAS.map(c => <option key={c} value={c}>{c}</option>)}
@@ -128,21 +128,21 @@ function EpiModal({ epi, onClose, onSave, saving }: ModalProps) {
           {form.tipo === 'EPI' && (
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Nº CA</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">Nº CA</label>
                 <input
                   value={form.caNumero ?? ''}
                   onChange={e => set('caNumero', e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="Ex: 12345"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Validade CA</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">Validade CA</label>
                 <input
                   type="date"
                   value={form.caValidade ?? ''}
                   onChange={e => set('caValidade', e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
             </div>
@@ -151,20 +151,20 @@ function EpiModal({ epi, onClose, onSave, saving }: ModalProps) {
           {/* fabricante + fornecedor */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Fabricante</label>
+              <label className="block text-xs font-medium text-slate-600 mb-1">Fabricante</label>
               <input
                 value={form.fabricante ?? ''}
                 onChange={e => set('fabricante', e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Ex: 3M"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Fornecedor</label>
+              <label className="block text-xs font-medium text-slate-600 mb-1">Fornecedor</label>
               <input
                 value={form.fornecedor ?? ''}
                 onChange={e => set('fornecedor', e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Ex: EPI Sul"
               />
             </div>
@@ -173,22 +173,22 @@ function EpiModal({ epi, onClose, onSave, saving }: ModalProps) {
           {/* norma + vida útil */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Norma Técnica</label>
+              <label className="block text-xs font-medium text-slate-600 mb-1">Norma Técnica</label>
               <input
                 value={form.normaTecnica ?? ''}
                 onChange={e => set('normaTecnica', e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Ex: NR-6 / ABNT NBR 8221"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Vida Útil (meses)</label>
+              <label className="block text-xs font-medium text-slate-600 mb-1">Vida Útil (meses)</label>
               <input
                 type="number"
                 min={1}
                 value={form.vidaUtilMeses ?? ''}
                 onChange={e => set('vidaUtilMeses', e.target.value ? parseInt(e.target.value) : null)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Ex: 24"
               />
             </div>
@@ -196,13 +196,13 @@ function EpiModal({ epi, onClose, onSave, saving }: ModalProps) {
 
           {/* funções */}
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Funções / Cargos obrigatórios</label>
+            <label className="block text-xs font-medium text-slate-600 mb-1">Funções / Cargos obrigatórios</label>
             <div className="flex gap-2 mb-2">
               <input
                 value={funcaoInput}
                 onChange={e => setFuncaoInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addFuncao())}
-                className="flex-1 px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="flex-1 px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Ex: Operador de Guindaste"
               />
               <button
@@ -215,7 +215,7 @@ function EpiModal({ epi, onClose, onSave, saving }: ModalProps) {
             {(form.funcoes ?? []).length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {(form.funcoes ?? []).map(f => (
-                  <span key={f} className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs rounded-full">
+                  <span key={f} className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 text-blue-700 text-xs rounded-full">
                     {f}
                     <button onClick={() => removeFuncao(f)} className="hover:text-red-500">
                       <X className="w-3 h-3" />
@@ -229,20 +229,20 @@ function EpiModal({ epi, onClose, onSave, saving }: ModalProps) {
           {/* observações + status */}
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-2">
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Observações</label>
+              <label className="block text-xs font-medium text-slate-600 mb-1">Observações</label>
               <textarea
                 value={form.observacoes ?? ''}
                 onChange={e => set('observacoes', e.target.value)}
                 rows={2}
-                className="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Status</label>
+              <label className="block text-xs font-medium text-slate-600 mb-1">Status</label>
               <select
                 value={form.status}
                 onChange={e => set('status', e.target.value as EpiStatus)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="ativo">Ativo</option>
                 <option value="inativo">Inativo</option>
@@ -251,8 +251,8 @@ function EpiModal({ epi, onClose, onSave, saving }: ModalProps) {
           </div>
         </div>
 
-        <div className="flex justify-end gap-3 px-6 py-4 border-t border-slate-200 dark:border-slate-700">
-          <button onClick={onClose} className="px-4 py-2 text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg">
+        <div className="flex justify-end gap-3 px-6 py-4 border-t border-slate-200">
+          <button onClick={onClose} className="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">
             Cancelar
           </button>
           <button
@@ -397,12 +397,12 @@ export function EpiScreen({ onToast }: Props) {
       {/* header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
-            <ShieldCheck className="w-5 h-5 text-orange-600 dark:text-orange-400" />
+          <div className="w-9 h-9 rounded-xl bg-orange-100 flex items-center justify-center">
+            <ShieldCheck className="w-5 h-5 text-orange-600" />
           </div>
           <div>
-            <h1 className="text-lg font-semibold text-slate-800 dark:text-slate-100">Gestão de EPI/EPC</h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Catálogo, controle de CA e matriz por função</p>
+            <h1 className="text-lg font-semibold text-slate-800">Gestão de EPI/EPC</h1>
+            <p className="text-xs text-slate-500">Catálogo, controle de CA e matriz por função</p>
           </div>
         </div>
         <button
@@ -416,23 +416,23 @@ export function EpiScreen({ onToast }: Props) {
       {/* stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
-          { label: 'EPIs ativos',  value: stats.totalEpi, icon: Shield,       color: 'text-blue-600 dark:text-blue-400',    bg: 'bg-blue-50 dark:bg-blue-900/20'    },
-          { label: 'EPCs ativos',  value: stats.totalEpc, icon: Package,      color: 'text-purple-600 dark:text-purple-400', bg: 'bg-purple-50 dark:bg-purple-900/20' },
-          { label: 'CA a vencer',  value: stats.aVencer,  icon: Clock,        color: 'text-amber-600 dark:text-amber-400',  bg: 'bg-amber-50 dark:bg-amber-900/20'   },
-          { label: 'CA vencido',   value: stats.vencidos, icon: AlertTriangle, color: 'text-red-600 dark:text-red-400',      bg: 'bg-red-50 dark:bg-red-900/20'       },
+          { label: 'EPIs ativos',  value: stats.totalEpi, icon: Shield,       color: 'text-blue-600',    bg: 'bg-blue-50'    },
+          { label: 'EPCs ativos',  value: stats.totalEpc, icon: Package,      color: 'text-purple-600', bg: 'bg-purple-50' },
+          { label: 'CA a vencer',  value: stats.aVencer,  icon: Clock,        color: 'text-amber-600',  bg: 'bg-amber-50'   },
+          { label: 'CA vencido',   value: stats.vencidos, icon: AlertTriangle, color: 'text-red-600',      bg: 'bg-red-50'       },
         ].map(({ label, value, icon: Icon, color, bg }) => (
           <div key={label} className={`${bg} rounded-xl p-4 flex items-center gap-3`}>
             <Icon className={`w-5 h-5 ${color} shrink-0`} />
             <div>
-              <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{value}</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">{label}</p>
+              <p className="text-2xl font-bold text-slate-800">{value}</p>
+              <p className="text-xs text-slate-500">{label}</p>
             </div>
           </div>
         ))}
       </div>
 
       {/* tabs */}
-      <div className="flex gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl w-fit">
+      <div className="flex gap-1 p-1 bg-slate-100 rounded-xl w-fit">
         {([
           { id: 'catalogo', label: 'Catálogo', icon: List },
           { id: 'matriz',   label: 'Matriz por Função', icon: Grid3x3 },
@@ -442,8 +442,8 @@ export function EpiScreen({ onToast }: Props) {
             onClick={() => setTab(id)}
             className={`flex items-center gap-1.5 px-4 py-2 text-sm rounded-lg font-medium transition-all ${
               tab === id
-                ? 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-sm'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
+                ? 'bg-white text-slate-800 shadow-sm'
+                : 'text-slate-500 hover:text-slate-700'
             }`}
           >
             <Icon className="w-3.5 h-3.5" /> {label}
@@ -462,13 +462,13 @@ export function EpiScreen({ onToast }: Props) {
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Buscar por nome, categoria, CA, fabricante..."
-                className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-orange-500"
               />
             </div>
             <select
               value={filterTipo}
               onChange={e => setFilterTipo(e.target.value as typeof filterTipo)}
-              className="px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 focus:outline-none"
+              className="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none"
             >
               <option value="todos">Tipo: Todos</option>
               <option value="EPI">EPI</option>
@@ -477,7 +477,7 @@ export function EpiScreen({ onToast }: Props) {
             <select
               value={filterCa}
               onChange={e => setFilterCa(e.target.value as typeof filterCa)}
-              className="px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 focus:outline-none"
+              className="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none"
             >
               <option value="todos">CA: Todos</option>
               <option value="vigente">Vigente</option>
@@ -496,10 +496,10 @@ export function EpiScreen({ onToast }: Props) {
               <span>Nenhum EPI/EPC encontrado</span>
             </div>
           ) : (
-            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="bg-slate-50 dark:bg-slate-800 text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide">
+                  <tr className="bg-slate-50 text-xs text-slate-500 uppercase tracking-wide">
                     <th className="px-4 py-3 text-left font-semibold">Nome</th>
                     <th className="px-4 py-3 text-left font-semibold hidden md:table-cell">Categoria</th>
                     <th className="px-4 py-3 text-center font-semibold">Tipo</th>
@@ -511,34 +511,34 @@ export function EpiScreen({ onToast }: Props) {
                     <th className="px-4 py-3 text-right font-semibold">Ações</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-slate-100">
                   {filtered.map(epi => {
                     const cs = caStatus(epi.caValidade);
                     const cl = caLabel(cs);
                     return (
-                      <tr key={epi.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                      <tr key={epi.id} className="hover:bg-slate-50 transition-colors">
                         <td className="px-4 py-3">
-                          <span className={`font-medium text-slate-800 dark:text-slate-100 ${epi.status === 'inativo' ? 'opacity-50' : ''}`}>
+                          <span className={`font-medium text-slate-800 ${epi.status === 'inativo' ? 'opacity-50' : ''}`}>
                             {epi.nome}
                           </span>
                           {epi.status === 'inativo' && (
                             <span className="ml-2 text-xs text-slate-400">(inativo)</span>
                           )}
                         </td>
-                        <td className="px-4 py-3 text-slate-500 dark:text-slate-400 hidden md:table-cell">{epi.categoria}</td>
+                        <td className="px-4 py-3 text-slate-500 hidden md:table-cell">{epi.categoria}</td>
                         <td className="px-4 py-3 text-center">
                           <span className={`inline-block px-2 py-0.5 text-xs font-semibold rounded-full ${
                             epi.tipo === 'EPI'
-                              ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300'
-                              : 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300'
+                              ? 'bg-blue-100 text-blue-700'
+                              : 'bg-purple-100 text-purple-700'
                           }`}>
                             {epi.tipo}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-slate-500 dark:text-slate-400 hidden lg:table-cell font-mono text-xs">
+                        <td className="px-4 py-3 text-slate-500 hidden lg:table-cell font-mono text-xs">
                           {epi.caNumero ?? '—'}
                         </td>
-                        <td className="px-4 py-3 text-center text-slate-500 dark:text-slate-400 hidden lg:table-cell text-xs">
+                        <td className="px-4 py-3 text-center text-slate-500 hidden lg:table-cell text-xs">
                           {epi.caValidade ? new Date(epi.caValidade + 'T12:00:00').toLocaleDateString('pt-BR') : '—'}
                         </td>
                         <td className="px-4 py-3 text-center">
@@ -546,13 +546,13 @@ export function EpiScreen({ onToast }: Props) {
                             {cl.text}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-slate-500 dark:text-slate-400 hidden xl:table-cell text-xs">
+                        <td className="px-4 py-3 text-slate-500 hidden xl:table-cell text-xs">
                           {epi.fabricante ?? '—'}
                         </td>
                         <td className="px-4 py-3 hidden xl:table-cell">
                           <div className="flex flex-wrap gap-1 max-w-xs">
                             {epi.funcoes.slice(0, 2).map(f => (
-                              <span key={f} className="text-xs px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded">
+                              <span key={f} className="text-xs px-1.5 py-0.5 bg-slate-100 text-slate-600 rounded">
                                 {f}
                               </span>
                             ))}
@@ -565,14 +565,14 @@ export function EpiScreen({ onToast }: Props) {
                           <div className="flex items-center justify-end gap-1">
                             <button
                               onClick={() => setModal({ open: true, epi })}
-                              className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg text-slate-400 hover:text-blue-600"
+                              className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-blue-600"
                               title="Editar"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
                             </button>
                             <button
                               onClick={() => setConfirmDelete(epi.id)}
-                              className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg text-slate-400 hover:text-red-500"
+                              className="p-1.5 hover:bg-red-50 rounded-lg text-slate-400 hover:text-red-500"
                               title="Excluir"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -599,15 +599,15 @@ export function EpiScreen({ onToast }: Props) {
               <p className="text-xs text-slate-400">Adicione funções nos EPIs para visualizar a matriz</p>
             </div>
           ) : (
-            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 overflow-x-auto">
+            <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto">
               <table className="text-xs min-w-max">
                 <thead>
-                  <tr className="bg-slate-50 dark:bg-slate-800">
-                    <th className="px-4 py-3 text-left font-semibold text-slate-600 dark:text-slate-300 sticky left-0 bg-slate-50 dark:bg-slate-800 min-w-[200px] border-r border-slate-200 dark:border-slate-700">
+                  <tr className="bg-slate-50">
+                    <th className="px-4 py-3 text-left font-semibold text-slate-600 sticky left-0 bg-slate-50 min-w-[200px] border-r border-slate-200">
                       Função / Cargo
                     </th>
                     {epiAtivos.map(e => (
-                      <th key={e.id} className="px-3 py-3 text-center font-medium text-slate-500 dark:text-slate-400 max-w-[90px]">
+                      <th key={e.id} className="px-3 py-3 text-center font-medium text-slate-500 max-w-[90px]">
                         <div className="flex flex-col items-center gap-1">
                           <span className={`inline-block w-5 h-5 rounded-full flex items-center justify-center text-white text-xs font-bold ${e.tipo === 'EPI' ? 'bg-blue-500' : 'bg-purple-500'}`}>
                             {e.tipo === 'EPI' ? 'E' : 'C'}
@@ -625,10 +625,10 @@ export function EpiScreen({ onToast }: Props) {
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-slate-100">
                   {todasFuncoes.map(funcao => (
-                    <tr key={funcao} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                      <td className="px-4 py-3 font-medium text-slate-700 dark:text-slate-300 sticky left-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-700">
+                    <tr key={funcao} className="hover:bg-slate-50">
+                      <td className="px-4 py-3 font-medium text-slate-700 sticky left-0 bg-white border-r border-slate-200">
                         {funcao}
                       </td>
                       {epiAtivos.map(e => {
@@ -637,7 +637,7 @@ export function EpiScreen({ onToast }: Props) {
                           <td key={e.id} className="px-3 py-3 text-center">
                             {obrigatorio
                               ? <CheckCircle2 className="w-4 h-4 text-emerald-500 mx-auto" />
-                              : <span className="text-slate-200 dark:text-slate-700 text-base">—</span>
+                              : <span className="text-slate-200 text-base">—</span>
                             }
                           </td>
                         );
@@ -650,7 +650,7 @@ export function EpiScreen({ onToast }: Props) {
           )}
 
           {/* legend */}
-          <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+          <div className="flex items-center gap-4 text-xs text-slate-500">
             <div className="flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
               <span>Obrigatório para a função</span>
@@ -684,14 +684,14 @@ export function EpiScreen({ onToast }: Props) {
       {/* confirm delete */}
       {confirmDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl p-6 max-w-sm w-full">
+          <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
                 <AlertTriangle className="w-5 h-5 text-red-600" />
               </div>
               <div>
-                <p className="font-semibold text-slate-800 dark:text-slate-100">Excluir EPI/EPC?</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Esta ação não pode ser desfeita.</p>
+                <p className="font-semibold text-slate-800">Excluir EPI/EPC?</p>
+                <p className="text-xs text-slate-500 mt-0.5">Esta ação não pode ser desfeita.</p>
               </div>
             </div>
             <div className="flex justify-end gap-2 mt-4">

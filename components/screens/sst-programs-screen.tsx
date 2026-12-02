@@ -75,10 +75,10 @@ const CATEGORY_ICONS: Record<SstProgramCategory, React.ElementType> = {
 };
 
 const CATEGORY_COLORS: Record<SstProgramCategory, string> = {
-  Programa: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
-  Laudo: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300',
-  Plano: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
-  Controle: 'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300',
+  Programa: 'bg-blue-100 text-blue-700',
+  Laudo: 'bg-purple-100 text-purple-700',
+  Plano: 'bg-amber-100 text-amber-700',
+  Controle: 'bg-teal-100 text-teal-700',
 };
 
 const STATUS_META: Record<
@@ -87,25 +87,25 @@ const STATUS_META: Record<
 > = {
   Vigente: {
     icon: CheckCircle2,
-    cls: 'text-emerald-700 bg-emerald-50 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800',
+    cls: 'text-emerald-700 bg-emerald-50 border-emerald-200',
     dotCls: 'bg-emerald-500',
     barCls: 'bg-emerald-500',
   },
   Vencendo: {
     icon: Clock,
-    cls: 'text-amber-700 bg-amber-50 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800',
+    cls: 'text-amber-700 bg-amber-50 border-amber-200',
     dotCls: 'bg-amber-500',
     barCls: 'bg-amber-500',
   },
   Vencido: {
     icon: AlertTriangle,
-    cls: 'text-red-700 bg-red-50 border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-800',
+    cls: 'text-red-700 bg-red-50 border-red-200',
     dotCls: 'bg-red-500',
     barCls: 'bg-red-500',
   },
   Indefinido: {
     icon: HelpCircle,
-    cls: 'text-slate-600 bg-slate-50 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700',
+    cls: 'text-slate-600 bg-slate-50 border-slate-200',
     dotCls: 'bg-slate-400',
     barCls: 'bg-slate-400',
   },
@@ -207,20 +207,20 @@ function ProgramModal({ isOpen, initial, onClose, onSave }: ProgramModalProps) {
   };
 
   const InputCls =
-    'w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-slate-400';
+    'w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-slate-400';
 
   const hasExistingFile = !!form.file_url;
   const pendingFile = fileToUpload;
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[90vh] flex flex-col">
+      <div className="w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
         {/* header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 shrink-0">
-          <h2 className="text-base font-semibold text-slate-800 dark:text-slate-100">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50 shrink-0">
+          <h2 className="text-base font-semibold text-slate-800">
             {initial ? `Editar — ${initial.name}` : 'Novo Programa SST'}
           </h2>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700">
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-slate-200">
             <X className="w-4 h-4 text-slate-500" />
           </button>
         </div>
@@ -229,11 +229,11 @@ function ProgramModal({ isOpen, initial, onClose, onSave }: ProgramModalProps) {
         <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Sigla / Código *</label>
+              <label className="block text-xs font-medium text-slate-600 mb-1">Sigla / Código *</label>
               <input required value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="ex: PGR" className={InputCls} />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Categoria</label>
+              <label className="block text-xs font-medium text-slate-600 mb-1">Categoria</label>
               <div className="relative">
                 <select value={form.category} onChange={(e) => set('category', e.target.value as SstProgramCategory)} className={InputCls + ' appearance-none pr-8'}>
                   {(['Programa', 'Laudo', 'Plano', 'Controle'] as SstProgramCategory[]).map((c) => (
@@ -246,41 +246,41 @@ function ProgramModal({ isOpen, initial, onClose, onSave }: ProgramModalProps) {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Nome Completo *</label>
+            <label className="block text-xs font-medium text-slate-600 mb-1">Nome Completo *</label>
             <input required value={form.full_name} onChange={(e) => set('full_name', e.target.value)} placeholder="ex: Programa de Gerenciamento de Riscos" className={InputCls} />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Cliente / Unidade</label>
+            <label className="block text-xs font-medium text-slate-600 mb-1">Cliente / Unidade</label>
             <input value={form.client} onChange={(e) => set('client', e.target.value)} placeholder="ex: Petrobras, Clariant, PRIO, MODEC…" className={InputCls} />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Responsável</label>
+            <label className="block text-xs font-medium text-slate-600 mb-1">Responsável</label>
             <input value={form.responsible} onChange={(e) => set('responsible', e.target.value)} placeholder="Empresa / profissional" className={InputCls} />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Início de Validade</label>
+              <label className="block text-xs font-medium text-slate-600 mb-1">Início de Validade</label>
               <input type="date" value={form.validity_start} onChange={(e) => set('validity_start', e.target.value)} className={InputCls} />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Fim de Validade</label>
+              <label className="block text-xs font-medium text-slate-600 mb-1">Fim de Validade</label>
               <input type="date" value={form.validity_end} onChange={(e) => set('validity_end', e.target.value)} className={InputCls} />
             </div>
           </div>
 
           {/* ── Documento ───────────────────────────────────────────────── */}
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Documento</label>
+            <label className="block text-xs font-medium text-slate-600 mb-1">Documento</label>
 
             {/* arquivo existente */}
             {hasExistingFile && !pendingFile && (
-              <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 mb-2">
+              <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-blue-50 border border-blue-200 mb-2">
                 <FileText className="w-4 h-4 text-blue-500 shrink-0" />
-                <span className="flex-1 text-xs text-blue-700 dark:text-blue-300 truncate">{fileNameFromUrl(form.file_url)}</span>
-                <a href={form.file_url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 dark:text-blue-400">
+                <span className="flex-1 text-xs text-blue-700 truncate">{fileNameFromUrl(form.file_url)}</span>
+                <a href={form.file_url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800">
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
                 <button type="button" onClick={() => set('file_url', '')} className="text-red-500 hover:text-red-700">
@@ -291,9 +291,9 @@ function ProgramModal({ isOpen, initial, onClose, onSave }: ProgramModalProps) {
 
             {/* arquivo selecionado para upload */}
             {pendingFile && (
-              <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 mb-2">
+              <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 mb-2">
                 <Upload className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span className="flex-1 text-xs text-emerald-700 dark:text-emerald-300 truncate">{pendingFile.name}</span>
+                <span className="flex-1 text-xs text-emerald-700 truncate">{pendingFile.name}</span>
                 <span className="text-[10px] text-emerald-600">Pronto para enviar</span>
                 <button type="button" onClick={() => { setFileToUpload(null); if (fileRef.current) fileRef.current.value = ''; }} className="text-red-500 hover:text-red-700">
                   <X className="w-3.5 h-3.5" />
@@ -306,7 +306,7 @@ function ProgramModal({ isOpen, initial, onClose, onSave }: ProgramModalProps) {
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg border-2 border-dashed border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-xs font-medium"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg border-2 border-dashed border-slate-200 text-slate-500 hover:border-blue-400 hover:text-blue-600 transition-colors text-xs font-medium"
               >
                 <FileUp className="w-4 h-4" />
                 {hasExistingFile ? 'Substituir documento' : 'Anexar documento (PDF, DOCX, imagem)'}
@@ -322,17 +322,17 @@ function ProgramModal({ isOpen, initial, onClose, onSave }: ProgramModalProps) {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Referência de Pasta</label>
+            <label className="block text-xs font-medium text-slate-600 mb-1">Referência de Pasta</label>
             <input value={form.folder_ref} onChange={(e) => set('folder_ref', e.target.value)} placeholder="ex: 1. PGR/2026 - 2027" className={InputCls} />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Observações</label>
+            <label className="block text-xs font-medium text-slate-600 mb-1">Observações</label>
             <textarea rows={2} value={form.notes} onChange={(e) => set('notes', e.target.value)} placeholder="Anotações adicionais" className={InputCls + ' resize-none'} />
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={onClose} className="px-4 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
+            <button type="button" onClick={onClose} className="px-4 py-2 text-sm rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">
               Cancelar
             </button>
             <button type="submit" disabled={saving} className="px-5 py-2 text-sm font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 flex items-center gap-2 disabled:opacity-60">
@@ -388,16 +388,16 @@ function HistoryModal({ isOpen, programId, programName, onClose }: HistoryModalP
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[80vh] flex flex-col">
+      <div className="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[80vh] flex flex-col">
         {/* header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50 shrink-0">
           <div className="flex items-center gap-2">
             <History className="w-4 h-4 text-purple-500" />
-            <h2 className="text-base font-semibold text-slate-800 dark:text-slate-100">
+            <h2 className="text-base font-semibold text-slate-800">
               Histórico — {programName}
             </h2>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700">
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-slate-200">
             <X className="w-4 h-4 text-slate-500" />
           </button>
         </div>
@@ -416,7 +416,7 @@ function HistoryModal({ isOpen, programId, programName, onClose }: HistoryModalP
           ) : (
             <div className="relative">
               {/* linha vertical da timeline */}
-              <div className="absolute left-3.5 top-0 bottom-0 w-px bg-slate-200 dark:bg-slate-700" />
+              <div className="absolute left-3.5 top-0 bottom-0 w-px bg-slate-200" />
               <div className="space-y-5">
                 {entries.map((entry) => {
                   const isCreate = entry.event === 'create';
@@ -426,8 +426,8 @@ function HistoryModal({ isOpen, programId, programName, onClose }: HistoryModalP
                       <div
                         className={`w-7 h-7 rounded-full shrink-0 flex items-center justify-center z-10 ${
                           isCreate
-                            ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400'
-                            : 'bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400'
+                            ? 'bg-emerald-100 text-emerald-600'
+                            : 'bg-blue-100 text-blue-600'
                         }`}
                       >
                         {isCreate ? <Plus className="w-3 h-3" /> : <Pencil className="w-3 h-3" />}
@@ -439,20 +439,20 @@ function HistoryModal({ isOpen, programId, programName, onClose }: HistoryModalP
                           <span
                             className={`text-xs font-semibold px-2 py-0.5 rounded-md ${
                               isCreate
-                                ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
-                                : 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300'
+                                ? 'bg-emerald-50 text-emerald-700'
+                                : 'bg-blue-50 text-blue-700'
                             }`}
                           >
                             {isCreate ? 'Cadastro inicial' : 'Atualização'}
                           </span>
-                          <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                          <span className="text-[11px] text-slate-400">
                             {formatDateTime(entry.changed_at)}
                           </span>
                         </div>
                         {/* quem alterou */}
                         <div className="flex items-center gap-1 mb-2">
-                          <span className="text-[11px] text-slate-400 dark:text-slate-500">por</span>
-                          <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                          <span className="text-[11px] text-slate-400">por</span>
+                          <span className="text-[11px] font-medium text-slate-600">
                             {entry.changed_by ?? 'Sistema'}
                           </span>
                         </div>
@@ -470,22 +470,22 @@ function HistoryModal({ isOpen, programId, programName, onClose }: HistoryModalP
                               return (
                                 <div
                                   key={field}
-                                  className="text-xs text-slate-600 dark:text-slate-400 rounded-lg bg-slate-50 dark:bg-slate-800 px-3 py-1.5"
+                                  className="text-xs text-slate-600 rounded-lg bg-slate-50 px-3 py-1.5"
                                 >
-                                  <span className="font-medium text-slate-700 dark:text-slate-300">
+                                  <span className="font-medium text-slate-700">
                                     {label}:
                                   </span>
                                   {isCreate ? (
-                                    <span className="ml-1 text-emerald-700 dark:text-emerald-300">
+                                    <span className="ml-1 text-emerald-700">
                                       {toDisplay}
                                     </span>
                                   ) : (
                                     <>
-                                      <span className="ml-1 line-through text-red-400 dark:text-red-500">
+                                      <span className="ml-1 line-through text-red-400">
                                         {fromDisplay}
                                       </span>
                                       <span className="mx-1 text-slate-400">→</span>
-                                      <span className="text-emerald-700 dark:text-emerald-300">
+                                      <span className="text-emerald-700">
                                         {toDisplay}
                                       </span>
                                     </>
@@ -497,7 +497,7 @@ function HistoryModal({ isOpen, programId, programName, onClose }: HistoryModalP
                         )}
 
                         {entry.note && (
-                          <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400 italic">
+                          <p className="mt-1.5 text-[11px] text-slate-500 italic">
                             {entry.note}
                           </p>
                         )}
@@ -715,13 +715,13 @@ export function SstProgramsScreen({ onToast, onDadosAtualizados }: SstProgramsSc
       {/* Header */}
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-800 dark:text-slate-100">Programas SST</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+          <h1 className="text-xl font-bold text-slate-800">Programas SST</h1>
+          <p className="text-sm text-slate-500 mt-0.5">
             Documentos, laudos e programas de Saúde, Segurança e Trabalho
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={fetchPrograms} className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
+          <button onClick={fetchPrograms} className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">
             <RefreshCw className="w-3.5 h-3.5" /> Atualizar
           </button>
           <button
@@ -736,18 +736,18 @@ export function SstProgramsScreen({ onToast, onDadosAtualizados }: SstProgramsSc
       {/* Summary cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: 'Total',    value: counts.total,    icon: ShieldCheck,   cls: 'text-blue-600',    bg: 'bg-blue-50 dark:bg-blue-900/20'    },
-          { label: 'Vigente',  value: counts.vigente,  icon: CheckCircle2,  cls: 'text-emerald-600', bg: 'bg-emerald-50 dark:bg-emerald-900/20' },
-          { label: 'Vencendo', value: counts.vencendo, icon: Clock,         cls: 'text-amber-600',   bg: 'bg-amber-50 dark:bg-amber-900/20'   },
-          { label: 'Vencido',  value: counts.vencido,  icon: AlertTriangle, cls: 'text-red-600',     bg: 'bg-red-50 dark:bg-red-900/20'       },
+          { label: 'Total',    value: counts.total,    icon: ShieldCheck,   cls: 'text-blue-600',    bg: 'bg-blue-50'    },
+          { label: 'Vigente',  value: counts.vigente,  icon: CheckCircle2,  cls: 'text-emerald-600', bg: 'bg-emerald-50' },
+          { label: 'Vencendo', value: counts.vencendo, icon: Clock,         cls: 'text-amber-600',   bg: 'bg-amber-50'   },
+          { label: 'Vencido',  value: counts.vencido,  icon: AlertTriangle, cls: 'text-red-600',     bg: 'bg-red-50'       },
         ].map(({ label, value, icon: Icon, cls, bg }) => (
-          <div key={label} className={`rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex items-center gap-3 ${bg}`}>
-            <div className={`w-9 h-9 rounded-xl flex items-center justify-center bg-white dark:bg-slate-900 shadow-sm ${cls}`}>
+          <div key={label} className={`rounded-2xl border border-slate-200 p-4 flex items-center gap-3 ${bg}`}>
+            <div className={`w-9 h-9 rounded-xl flex items-center justify-center bg-white shadow-sm ${cls}`}>
               <Icon className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-slate-800 dark:text-slate-100 leading-none">{value}</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{label}</p>
+              <p className="text-2xl font-bold text-slate-800 leading-none">{value}</p>
+              <p className="text-xs text-slate-500 mt-0.5">{label}</p>
             </div>
           </div>
         ))}
@@ -757,11 +757,11 @@ export function SstProgramsScreen({ onToast, onDadosAtualizados }: SstProgramsSc
       <div className="flex flex-wrap gap-3 items-center">
         {/* Categoria */}
         <div className="flex items-center gap-1.5">
-          <label className="text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">Categoria</label>
+          <label className="text-xs font-medium text-slate-500 whitespace-nowrap">Categoria</label>
           <select
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value as SstProgramCategory | 'Todos')}
-            className="text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-2.5 py-1.5 pr-7 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-colors"
+            className="text-xs rounded-lg border border-slate-200 bg-white text-slate-700 px-2.5 py-1.5 pr-7 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-colors"
           >
             {(['Todos', 'Programa', 'Laudo', 'Plano', 'Controle'] as const).map((c) => (
               <option key={c} value={c}>{c}</option>
@@ -771,11 +771,11 @@ export function SstProgramsScreen({ onToast, onDadosAtualizados }: SstProgramsSc
 
         {/* Status */}
         <div className="flex items-center gap-1.5">
-          <label className="text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">Status</label>
+          <label className="text-xs font-medium text-slate-500 whitespace-nowrap">Status</label>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value as SstProgramStatus | 'Todos')}
-            className="text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-2.5 py-1.5 pr-7 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-colors"
+            className="text-xs rounded-lg border border-slate-200 bg-white text-slate-700 px-2.5 py-1.5 pr-7 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-colors"
           >
             {(['Todos', 'Vigente', 'Vencendo', 'Vencido', 'Indefinido'] as const).map((s) => (
               <option key={s} value={s}>{s}</option>
@@ -786,11 +786,11 @@ export function SstProgramsScreen({ onToast, onDadosAtualizados }: SstProgramsSc
         {/* Cliente */}
         {clientOptions.length > 0 && (
           <div className="flex items-center gap-1.5">
-            <label className="text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">Cliente</label>
+            <label className="text-xs font-medium text-slate-500 whitespace-nowrap">Cliente</label>
             <select
               value={filterClient}
               onChange={(e) => setFilterClient(e.target.value)}
-              className="text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-2.5 py-1.5 pr-7 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-colors"
+              className="text-xs rounded-lg border border-slate-200 bg-white text-slate-700 px-2.5 py-1.5 pr-7 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-colors"
             >
               <option value="Todos">Todos</option>
               {clientOptions.map((cl) => (
@@ -804,14 +804,14 @@ export function SstProgramsScreen({ onToast, onDadosAtualizados }: SstProgramsSc
         {(filterCategory !== 'Todos' || filterStatus !== 'Todos' || filterClient !== 'Todos') && (
           <button
             onClick={() => { setFilterCategory('Todos'); setFilterStatus('Todos'); setFilterClient('Todos'); }}
-            className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 underline underline-offset-2 transition-colors"
+            className="text-xs text-slate-400 hover:text-slate-600 underline underline-offset-2 transition-colors"
           >
             Limpar filtros
           </button>
         )}
 
         {counts.comDoc < counts.total && (
-          <span className="ml-auto text-xs text-slate-400 dark:text-slate-500">
+          <span className="ml-auto text-xs text-slate-400">
             {counts.comDoc}/{counts.total} com documento
           </span>
         )}
@@ -840,7 +840,7 @@ export function SstProgramsScreen({ onToast, onDadosAtualizados }: SstProgramsSc
             return (
               <div
                 key={p.id}
-                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col gap-3 hover:shadow-md transition-shadow"
+                className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col gap-3 hover:shadow-md transition-shadow"
               >
                 {/* top row: category icon + name + status badge */}
                 <div className="flex items-start justify-between gap-2">
@@ -849,7 +849,7 @@ export function SstProgramsScreen({ onToast, onDadosAtualizados }: SstProgramsSc
                       <CatIcon className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">{p.name}</p>
+                      <p className="text-sm font-bold text-slate-800 truncate">{p.name}</p>
                       <span className={`inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${catCls}`}>{p.category}</span>
                     </div>
                   </div>
@@ -860,17 +860,17 @@ export function SstProgramsScreen({ onToast, onDadosAtualizados }: SstProgramsSc
                 </div>
 
                 {/* full name */}
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-snug">{p.full_name}</p>
+                <p className="text-xs text-slate-600 leading-snug">{p.full_name}</p>
 
                 {/* client badge */}
                 {p.client && (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-900">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
                     {p.client}
                   </span>
                 )}
 
                 {/* validity */}
-                <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <div className="flex items-center gap-2 text-xs text-slate-500">
                   <Calendar className="w-3.5 h-3.5 shrink-0" />
                   <span>
                     {p.validity_start || p.validity_end
@@ -889,7 +889,7 @@ export function SstProgramsScreen({ onToast, onDadosAtualizados }: SstProgramsSc
 
                 {/* folder ref */}
                 {p.folder_ref && (
-                  <div className="flex items-center gap-1.5 text-[11px] text-slate-400 dark:text-slate-500">
+                  <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
                     <FolderOpen className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">{p.folder_ref}</span>
                   </div>
@@ -897,7 +897,7 @@ export function SstProgramsScreen({ onToast, onDadosAtualizados }: SstProgramsSc
 
                 {/* notes */}
                 {p.notes && (
-                  <p className="text-[11px] text-slate-500 dark:text-slate-500 italic leading-snug">{p.notes}</p>
+                  <p className="text-[11px] text-slate-500 italic leading-snug">{p.notes}</p>
                 )}
 
                 {/* actions: Abrir documento + Editar */}
@@ -915,7 +915,7 @@ export function SstProgramsScreen({ onToast, onDadosAtualizados }: SstProgramsSc
                   ) : (
                     <button
                       onClick={() => { setEditTarget(p); setModalOpen(true); }}
-                      className="flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800 hover:bg-amber-50 hover:text-amber-700 dark:hover:bg-amber-950/30 dark:hover:text-amber-400 border border-slate-200 dark:border-slate-700 hover:border-amber-200 dark:hover:border-amber-800 rounded-lg transition-colors"
+                      className="flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-medium text-slate-500 bg-slate-50 hover:bg-amber-50 hover:text-amber-700 border border-slate-200 hover:border-amber-200 rounded-lg transition-colors"
                     >
                       <Upload className="w-3.5 h-3.5" />
                       Anexar documento
@@ -924,14 +924,14 @@ export function SstProgramsScreen({ onToast, onDadosAtualizados }: SstProgramsSc
                   <button
                     onClick={() => { setEditTarget(p); setModalOpen(true); }}
                     title="Editar"
-                    className="w-9 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-blue-600 hover:border-blue-300 dark:hover:text-blue-400 dark:hover:border-blue-800 transition-colors"
+                    className="w-9 flex items-center justify-center rounded-lg border border-slate-200 text-slate-400 hover:text-blue-600 hover:border-blue-300 transition-colors"
                   >
                     <Pencil className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => { setHistoryTarget({ id: p.id, name: p.name }); setHistoryOpen(true); }}
                     title="Histórico de mudanças"
-                    className="w-9 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-purple-600 hover:border-purple-300 dark:hover:text-purple-400 dark:hover:border-purple-800 transition-colors"
+                    className="w-9 flex items-center justify-center rounded-lg border border-slate-200 text-slate-400 hover:text-purple-600 hover:border-purple-300 transition-colors"
                   >
                     <History className="w-3.5 h-3.5" />
                   </button>
@@ -944,8 +944,8 @@ export function SstProgramsScreen({ onToast, onDadosAtualizados }: SstProgramsSc
 
       {/* Painel de atenção */}
       {programs.some((p) => p.status === 'Vencendo' || p.status === 'Vencido') && (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
-          <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-2">
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+          <h3 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-amber-500" />
             Programas Requerendo Atenção
           </h3>
@@ -959,14 +959,14 @@ export function SstProgramsScreen({ onToast, onDadosAtualizados }: SstProgramsSc
                 return (
                   <div
                     key={p.id}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50"
+                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-slate-100 bg-slate-50"
                   >
                     <CatIcon className="w-4 h-4 text-slate-400 shrink-0" />
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">
+                      <p className="text-sm font-medium text-slate-800 truncate">
                         {p.name}{p.client ? ` — ${p.client}` : ''}
                       </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{p.full_name}</p>
+                      <p className="text-[11px] text-slate-500 truncate">{p.full_name}</p>
                     </div>
                     <span className={`text-xs font-semibold px-2.5 py-1 rounded-lg border shrink-0 ${meta.cls}`}>
                       {daysLabel(p.daysUntilExpiry)}

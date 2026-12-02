@@ -98,7 +98,7 @@ function BarChart({ data, height = 120, maxValue }: BarChartProps) {
             <rect x={x} y={y} width={barW} height={Math.max(barH, 2)}
               rx={3} fill={d.color ?? CHART_BLUE} opacity={0.85} />
             <text x={x + barW / 2} y={y - 3} textAnchor="middle"
-              fontSize={10} fill="currentColor" className="text-slate-600 dark:text-slate-300"
+              fontSize={10} fill="currentColor" className="text-slate-600"
               opacity={d.value ? 1 : 0}>{d.value}</text>
             <text x={x + barW / 2} y={height + 14} textAnchor="middle"
               fontSize={9} fill="currentColor" className="text-slate-500"
@@ -233,14 +233,14 @@ interface KpiTileProps {
 
 function KpiTile({ label, value, icon, color, sub }: KpiTileProps) {
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700 p-4 flex items-center gap-3 shadow-sm">
+    <div className="bg-white rounded-xl border border-slate-100 p-4 flex items-center gap-3 shadow-sm">
       <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${color}`}>
         {icon}
       </div>
       <div className="min-w-0">
-        <div className="text-2xl font-bold text-slate-800 dark:text-white leading-none">{value}</div>
-        <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">{label}</div>
-        {sub && <div className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 truncate">{sub}</div>}
+        <div className="text-2xl font-bold text-slate-800 leading-none">{value}</div>
+        <div className="text-xs text-slate-500 mt-0.5 truncate">{label}</div>
+        {sub && <div className="text-xs text-slate-400 mt-0.5 truncate">{sub}</div>}
       </div>
     </div>
   );
@@ -250,9 +250,9 @@ function KpiTile({ label, value, icon, color, sub }: KpiTileProps) {
 
 function Card({ title, children, className = '' }: { title: string; children: React.ReactNode; className?: string }) {
   return (
-    <div className={`bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm overflow-hidden ${className}`}>
-      <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
-        <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200">{title}</h3>
+    <div className={`bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden ${className}`}>
+      <div className="px-4 py-3 border-b border-slate-100">
+        <h3 className="text-sm font-semibold text-slate-700">{title}</h3>
       </div>
       <div className="p-4">{children}</div>
     </div>
@@ -266,8 +266,8 @@ function LegendItem({ color, label, value, total }: { color: string; label: stri
   return (
     <div className="flex items-center gap-2 text-xs">
       <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: color }} />
-      <span className="flex-1 text-slate-600 dark:text-slate-300 truncate">{label}</span>
-      <span className="font-semibold text-slate-700 dark:text-slate-200">{value}</span>
+      <span className="flex-1 text-slate-600 truncate">{label}</span>
+      <span className="font-semibold text-slate-700">{value}</span>
       <span className="text-slate-400 w-8 text-right">{pct}%</span>
     </div>
   );
@@ -427,20 +427,20 @@ export function NCDashboardScreen() {
   ];
 
   return (
-    <div className="flex-1 overflow-y-auto bg-slate-50 dark:bg-slate-900">
+    <div className="flex-1 overflow-y-auto bg-slate-50">
       {/* Header */}
-      <div className="sticky top-0 z-10 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 px-4 md:px-6 py-3">
+      <div className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200 px-4 md:px-6 py-3">
         <div className="flex items-center justify-between mb-3">
           <div>
-            <h2 className="text-base font-semibold text-slate-800 dark:text-white">Dashboard RNC × ROI</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <h2 className="text-base font-semibold text-slate-800">Dashboard RNC × ROI</h2>
+            <p className="text-xs text-slate-500 mt-0.5">
               {stats.totalNC} não conformidades · {stats.totalROI} registros de ocorrência
             </p>
           </div>
           <button
             onClick={() => loadData(true)}
             disabled={refreshing}
-            className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-1.5 transition-colors"
+            className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-700 bg-white border border-slate-200 rounded-lg px-3 py-1.5 transition-colors"
           >
             <RefreshCw className={`w-3 h-3 ${refreshing ? 'animate-spin' : ''}`} />
             Atualizar
@@ -455,8 +455,8 @@ export function NCDashboardScreen() {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                 activeTab === tab.id
-                  ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-white shadow-sm border border-slate-200 dark:border-slate-600'
-                  : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800/60'
+                  ? 'bg-white text-slate-800 shadow-sm border border-slate-200'
+                  : 'text-slate-500 hover:text-slate-700 hover:bg-white/60'
               }`}
             >
               {tab.icon}
@@ -567,8 +567,8 @@ export function NCDashboardScreen() {
                       const pct = stats.totalNC ? Math.round((value / stats.totalNC) * 100) : 0;
                       return (
                         <div key={label} className="flex items-center gap-2">
-                          <div className="w-28 text-xs text-slate-600 dark:text-slate-300 truncate">{label}</div>
-                          <div className="flex-1 bg-slate-100 dark:bg-slate-700 rounded-full h-2 overflow-hidden">
+                          <div className="w-28 text-xs text-slate-600 truncate">{label}</div>
+                          <div className="flex-1 bg-slate-100 rounded-full h-2 overflow-hidden">
                             <div className="h-full rounded-full bg-violet-500" style={{ width: `${pct}%` }} />
                           </div>
                           <div className="text-xs text-slate-500 w-10 text-right">{value}</div>
@@ -662,8 +662,8 @@ export function NCDashboardScreen() {
                         const pct = stats.totalROI ? Math.round((value / stats.totalROI) * 100) : 0;
                         return (
                           <div key={label} className="flex items-center gap-2">
-                            <div className="w-28 text-xs text-slate-600 dark:text-slate-300 truncate">{label}</div>
-                            <div className="flex-1 bg-slate-100 dark:bg-slate-700 rounded-full h-2 overflow-hidden">
+                            <div className="w-28 text-xs text-slate-600 truncate">{label}</div>
+                            <div className="flex-1 bg-slate-100 rounded-full h-2 overflow-hidden">
                               <div className="h-full rounded-full bg-sky-500" style={{ width: `${pct}%` }} />
                             </div>
                             <div className="text-xs text-slate-500 w-10 text-right">{value}</div>
@@ -686,8 +686,8 @@ export function NCDashboardScreen() {
                         const pct = stats.totalROI ? Math.round((value / stats.totalROI) * 100) : 0;
                         return (
                           <div key={label} className="flex items-center gap-2">
-                            <div className="w-36 text-xs text-slate-600 dark:text-slate-300 truncate">{label}</div>
-                            <div className="flex-1 bg-slate-100 dark:bg-slate-700 rounded-full h-2 overflow-hidden">
+                            <div className="w-36 text-xs text-slate-600 truncate">{label}</div>
+                            <div className="flex-1 bg-slate-100 rounded-full h-2 overflow-hidden">
                               <div className="h-full rounded-full bg-indigo-400" style={{ width: `${pct}%` }} />
                             </div>
                             <div className="text-xs text-slate-500 w-10 text-right">{value}</div>
@@ -790,7 +790,7 @@ export function NCDashboardScreen() {
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-slate-100 dark:border-slate-700">
+                    <tr className="border-b border-slate-100">
                       <th className="text-left py-2 pr-4 text-slate-500 font-medium">Mês</th>
                       <th className="text-right py-2 px-2 text-violet-600 font-medium">RNCs</th>
                       <th className="text-right py-2 px-2 text-sky-600 font-medium">ROIs</th>
@@ -799,10 +799,10 @@ export function NCDashboardScreen() {
                   </thead>
                   <tbody>
                     {stats.ncWithROIMonth.map(row => (
-                      <tr key={row.month} className="border-b border-slate-50 dark:border-slate-700/50">
-                        <td className="py-2 pr-4 text-slate-600 dark:text-slate-300">{formatMonth(row.month)}</td>
-                        <td className="text-right py-2 px-2 font-semibold text-violet-700 dark:text-violet-400">{row.nc}</td>
-                        <td className="text-right py-2 px-2 font-semibold text-sky-700 dark:text-sky-400">{row.roi}</td>
+                      <tr key={row.month} className="border-b border-slate-50">
+                        <td className="py-2 pr-4 text-slate-600">{formatMonth(row.month)}</td>
+                        <td className="text-right py-2 px-2 font-semibold text-violet-700">{row.nc}</td>
+                        <td className="text-right py-2 px-2 font-semibold text-sky-700">{row.roi}</td>
                         <td className="text-right py-2 pl-2 text-slate-500">
                           {row.nc ? (row.roi / row.nc).toFixed(1) : '—'}
                         </td>

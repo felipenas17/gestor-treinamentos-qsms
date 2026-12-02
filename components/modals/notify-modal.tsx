@@ -115,7 +115,7 @@ export function NotifyModal({ isOpen, onClose, record, assessments }: NotifyModa
         aria-label="Notificar colaborador"
         className="fixed inset-0 z-50 flex items-center justify-center p-4"
       >
-        <div className="relative w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
+        <div className="native-dark relative w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
           {/* Header bar */}
           <div className="flex items-center justify-between px-5 py-4 border-b border-slate-700">
             <div className="flex items-center gap-2 text-slate-100">

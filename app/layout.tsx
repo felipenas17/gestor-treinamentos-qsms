@@ -1,5 +1,6 @@
 import type {Metadata} from 'next';
 import './globals.css'; // Global styles
+import { SCRIPT_TEMA } from '@/lib/tema';
 
 export const metadata: Metadata = {
   title: 'SGI — Sistema de Gestão Integrado | Tiger Rentank',
@@ -18,7 +19,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({children}: {children: React.ReactNode}) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* aplica o tema salvo (ou o do aparelho) antes de pintar a tela, para não piscar claro → escuro */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+      </head>
       <body suppressHydrationWarning>{children}</body>
     </html>
   );

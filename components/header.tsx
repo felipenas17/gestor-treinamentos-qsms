@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Menu } from 'lucide-react';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 interface HeaderProps {
   currentTab: string;
@@ -144,6 +145,8 @@ export function Header({
             {isSupabaseConnected ? 'Supabase conectado' : 'Offline'}
           </span>
         </div>
+
+        <ThemeToggle />
 
         {/* Perfil */}
         <div className="flex items-center gap-2.5 pl-2 border-l border-slate-200">

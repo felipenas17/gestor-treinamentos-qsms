@@ -184,7 +184,7 @@ ALTER TABLE public.responses ENABLE ROW LEVEL SECURITY;`;
           </div>
 
           {/* SQL Editor preview */}
-          <div className="rounded-xl border border-slate-800 bg-[#0c1222] overflow-hidden text-slate-200">
+          <div className="keep-dark rounded-xl border border-slate-800 bg-[#0c1222] overflow-hidden text-slate-200">
             <div className="px-4 py-2.5 bg-[#090e1a] border-b border-slate-800 flex items-center justify-between text-xs">
               <span className="font-mono text-slate-400">schema_supabase_qsms.sql</span>
               <button

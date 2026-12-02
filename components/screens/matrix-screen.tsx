@@ -19,6 +19,7 @@ import {
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
+import { comTemaClaro } from '@/lib/tema';
 import { TrainingRecord, ComplianceStatus, Assessment, Employee } from '@/types';
 
 interface MatrixScreenProps {
@@ -127,7 +128,8 @@ export function MatrixScreen({
     if (!tableRef.current) return;
     setIsExportingPdf(true);
     try {
-      const canvas = await html2canvas(tableRef.current, { scale: 1.5, useCORS: true, backgroundColor: '#f8fafc', logging: false });
+      const alvo = tableRef.current; // o PDF sai sempre no tema claro, mesmo com a tela no modo escuro
+      const canvas = await comTemaClaro(() => html2canvas(alvo, { scale: 1.5, useCORS: true, backgroundColor: '#f8fafc', logging: false }));
       const imgData = canvas.toDataURL('image/png');
       const imgW = canvas.width;
       const imgH = canvas.height;

@@ -9,6 +9,7 @@ import {
 
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
+import { comTemaClaro } from '@/lib/tema';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   Legend, ResponsiveContainer, Cell,
@@ -313,12 +314,14 @@ export function ManagementReportScreen({
     setIsGenerating(true);
     try {
       // Capture the report DOM at 2× resolution for sharp text
-      const canvas = await html2canvas(reportRef.current, {
+      // o PDF sai sempre no tema claro, mesmo com a tela no modo escuro
+      const alvo = reportRef.current;
+      const canvas = await comTemaClaro(() => html2canvas(alvo, {
         scale: 2,
         useCORS: true,
         backgroundColor: '#f8fafc',
         logging: false,
-      });
+      }));
 
       const imgData = canvas.toDataURL('image/png');
       const imgW = canvas.width;
@@ -527,7 +530,7 @@ export function ManagementReportScreen({
                   </svg>
                   <div className="grid grid-cols-3 gap-2 w-full">
                     {complianceScore.modules.map((m) => (
-                      <div key={m.module} className="bg-white/70 dark:bg-slate-800/60 rounded-xl px-2 py-2 text-center">
+                      <div key={m.module} className="bg-white/70 rounded-xl px-2 py-2 text-center">
                         <p className="text-[10px] text-slate-500 truncate">{nomeCurto(m.module)}</p>
                         {m.total === 0
                           ? <p className="text-xs font-medium text-slate-400">sem dados</p>
@@ -541,11 +544,11 @@ export function ManagementReportScreen({
           </div>
 
           {/* Painel de alertas críticos */}
-          <div className="lg:col-span-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+          <div className="lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-5">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 text-amber-500" />
-                <p className="text-sm font-bold text-slate-700 dark:text-slate-200">Alertas Críticos</p>
+                <p className="text-sm font-bold text-slate-700">Alertas Críticos</p>
               </div>
               <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
                 (complianceScore.alerts ?? []).length === 0
@@ -563,7 +566,7 @@ export function ManagementReportScreen({
             ) : (
               <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
                 {(complianceScore.alerts ?? []).slice(0, 8).map((alert) => (
-                  <div key={alert.id} className="flex items-start gap-2.5 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/50">
+                  <div key={alert.id} className="flex items-start gap-2.5 p-2.5 rounded-lg bg-slate-50 border border-slate-100">
                     {alert.severity === 'expired'
                       ? <XCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
                       : alert.severity === 'critical'
@@ -581,7 +584,7 @@ export function ManagementReportScreen({
                           {alert.daysUntilExpiry < 0 ? `${Math.abs(alert.daysUntilExpiry)}d vencido` : `${alert.daysUntilExpiry}d restantes`}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-600 dark:text-slate-300 truncate mt-0.5">{alert.label}</p>
+                      <p className="text-xs text-slate-600 truncate mt-0.5">{alert.label}</p>
                     </div>
                   </div>
                 ))}
