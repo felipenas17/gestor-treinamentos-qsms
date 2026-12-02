@@ -34,6 +34,11 @@ export function Header({
       case 'matriz-documentos': return 'Matriz de Documentos — Distribuição, Registros e Metodologia';
       case 'indicadores-qsms':   return 'Indicadores do QSMS — Resultado por Trimestre e Tendência';
       case 'monitoramento-medicao': return 'Monitoramento e Medição — Plano de Monitoramento, Análise e Avaliação';
+      case 'requisitos-legais-grl': return 'Requisitos Legais (GRL) — Relatórios Anuais de Revisão';
+      case 'gestao-mudancas':    return 'Gestão de Mudanças — PG-TR-SMS-013 · FAM/GIM';
+      case 'riscos-oportunidades': return 'Riscos e Oportunidades — Matriz SWOT & Análise de Riscos';
+      case 'objetivos-metas':    return 'Objetivos e Metas — Planejamento e Monitoramento do SGI';
+      case 'partes-interessadas': return 'Partes Interessadas — Necessidades, Requisitos e Riscos';
       case 'doc-controle':       return 'Controle Documental — Licenças e Autorizações';
       case 'obrigacoes-legais':  return 'Condicionantes — Cumprimento e Prazos';
       // SMS / Treinamentos
@@ -77,6 +82,11 @@ export function Header({
       case 'matriz-documentos': return 'SGI / Gestão de Documentos / Matriz de Documentos';
       case 'indicadores-qsms':   return 'SGI / Indicadores do QSMS';
       case 'monitoramento-medicao': return 'SGI / Monitoramento e Medição';
+      case 'requisitos-legais-grl': return 'SGI / Requisitos Legais (GRL)';
+      case 'gestao-mudancas':    return 'SGI / Gestão de Mudanças';
+      case 'riscos-oportunidades': return 'SGI / Riscos e Oportunidades';
+      case 'objetivos-metas':    return 'SGI / Objetivos e Metas';
+      case 'partes-interessadas': return 'SGI / Partes Interessadas';
       case 'obrigacoes-legais':  return 'SGI / Gestão de Documentos / Condicionantes';
       case 'doc-controle':       return 'SGI / Gestão de Documentos / Controle Documental';
       // SMS / Treinamentos

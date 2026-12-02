@@ -553,7 +553,7 @@ export default function IncidentesScreen({ onNavigate, onToast }: Props) {
               {filtrados.length === 0 ? (
                 <p className="text-sm text-slate-500 text-center py-8">Nenhum incidente com esses filtros.</p>
               ) : (
-                <div className="overflow-x-auto bg-slate-900/60 border border-slate-800/60 rounded-xl">
+                <div className="relative overflow-x-auto bg-slate-900/60 border border-slate-800/60 rounded-xl">
                   <table className="w-full text-sm min-w-[980px]" data-testid="tabela-incidentes">
                     <thead>
                       <tr className="text-[11px] uppercase tracking-wide text-slate-500 border-b border-slate-800/60">

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import {
   Ruler, RefreshCw, Loader2, AlertCircle, Plus, Search, Edit2, ChevronRight, History, X, Save, Trash2, ClipboardList, Ban, Link2Off,
@@ -180,6 +180,11 @@ function ModalItem({ item, areas, inds, saving, erro, onClose, onSalvar, onExclu
   const nomePorCodigo = (c: string) => inds.find(i => i.codigo === c)?.nome ?? c;
   const disponiveis = inds.filter(i => !f.indicador_codigos.includes(i.codigo));
   const podeSalvar = f.o_que_medir.trim().length > 0 && !saving;
+  useEffect(() => {
+    const aoTeclar = (e: KeyboardEvent) => { if (e.key === 'Escape' && !saving) onClose(); };
+    window.addEventListener('keydown', aoTeclar);
+    return () => window.removeEventListener('keydown', aoTeclar);
+  }, [saving, onClose]);
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-4" role="dialog" aria-modal="true" aria-label={item ? 'Editar item do plano' : 'Novo item do plano'}>
       <form onSubmit={e => { e.preventDefault(); if (podeSalvar) onSalvar(f); }} className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[94vh] flex flex-col" data-testid="modal-item">
@@ -195,7 +200,7 @@ function ModalItem({ item, areas, inds, saving, erro, onClose, onSalvar, onExclu
 
         <div className="p-4 sm:p-5 overflow-y-auto space-y-4">
           <Rotulo texto="O que medir ou monitorar *">
-            <input value={f.o_que_medir} onChange={e => set('o_que_medir', e.target.value)} className={`${INPUT} w-full`} data-testid="f-nome" />
+            <input value={f.o_que_medir} onChange={e => set('o_que_medir', e.target.value)} className={`${INPUT} w-full`} data-testid="f-nome" autoFocus={!item} />
           </Rotulo>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Rotulo texto="Área">
@@ -285,6 +290,11 @@ function ModalRevisao({ rev, saving, erro, onClose, onSalvar }: {
 }) {
   const [f, setF] = useState({ descricao: rev?.descricao ?? '', participantes: rev?.participantes ?? '', data: rev?.data ?? hojeSP() });
   const podeSalvar = f.descricao.trim().length > 0 && !saving;
+  useEffect(() => {
+    const aoTeclar = (e: KeyboardEvent) => { if (e.key === 'Escape' && !saving) onClose(); };
+    window.addEventListener('keydown', aoTeclar);
+    return () => window.removeEventListener('keydown', aoTeclar);
+  }, [saving, onClose]);
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-4" role="dialog" aria-modal="true" aria-label={rev ? 'Editar revisão' : 'Nova revisão'}>
       <form onSubmit={e => { e.preventDefault(); if (podeSalvar) onSalvar(f); }} className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[94vh] flex flex-col" data-testid="modal-revisao">
@@ -419,19 +429,18 @@ export default function MonitoramentoMedicaoScreen({ onToast, onNavigate }: Prop
       const { data, error } = await sb.from('monitoramento_medicao_revisoes').select('numero').order('numero', { ascending: false }).limit(1).maybeSingle();
       if (error) throw error;
       const numero = ((data?.numero ?? -1) as number) + 1;
-      const { error: e2 } = await sb.from('monitoramento_medicao_revisoes').insert({ numero, descricao, data: hoje });
+      const { error: e2 } = await sb.from('monitoramento_medicao_revisoes').insert({ numero, descricao, data: hojeSP() });
       if (!e2) return;
       if (e2.code !== '23505') throw e2; // 23505 = outro salvamento pegou o mesmo número; tenta de novo
     }
     throw new Error('não consegui numerar a revisão');
-  }, [sb, hoje]);
+  }, [sb]);
 
   const fecharModais = () => { setModalItem(null); setModalRev(null); setErroModal(null); };
 
   const salvarItem = async (f: FormItem) => {
     if (!modalItem) return;
     const existente = modalItem.item;
-    setSalvando(true); setErroModal(null);
     const limpo = (s: string) => s.trim() || null;
     const payload = {
       o_que_medir: f.o_que_medir.trim(), area: f.area, frequencia: limpo(f.frequencia), aplicavel: f.aplicavel,
@@ -439,6 +448,17 @@ export default function MonitoramentoMedicaoScreen({ onToast, onNavigate }: Prop
       resultados: limpo(f.resultados), quando_avaliar: limpo(f.quando_avaliar), observacao: limpo(f.observacao),
       tela_id: f.tela_id || null, indicador_codigos: f.indicador_codigos,
     };
+    if (existente
+      && existente.o_que_medir === payload.o_que_medir && existente.area === payload.area && existente.aplicavel === payload.aplicavel
+      && existente.frequencia === payload.frequencia && existente.metodo_medicao === payload.metodo_medicao && existente.metodo_analise === payload.metodo_analise
+      && existente.quando_analisar === payload.quando_analisar && existente.resultados === payload.resultados && existente.quando_avaliar === payload.quando_avaliar
+      && existente.observacao === payload.observacao && existente.tela_id === payload.tela_id
+      && existente.indicador_codigos.join('|') === payload.indicador_codigos.join('|')) {
+      fecharModais();
+      onToast?.('Nada mudou, então não registrei revisão.', 'success');
+      return;
+    }
+    setSalvando(true); setErroModal(null);
     let gravou = false;
     try {
       if (existente) {
@@ -578,6 +598,11 @@ export default function MonitoramentoMedicaoScreen({ onToast, onNavigate }: Prop
 
       {carregando && itens.length === 0 && !erroCarga ? (
         <div className="flex items-center justify-center gap-2 py-24 text-sm text-slate-400"><Loader2 className="w-4 h-4 animate-spin" /> Carregando o plano…</div>
+      ) : erroCarga && itens.length === 0 && revisoes.length === 0 ? (
+        // Carga falhou e não há nada na tela: não mostrar "plano vazio" nem zeros, que fariam parecer que o plano foi apagado.
+        <div className="text-center py-16 text-sm text-slate-400 border border-dashed border-slate-300 rounded-xl" data-testid="carga-falhou">
+          Os dados não chegaram. Use “Atualizar” para tentar de novo.
+        </div>
       ) : aba === 'plano' ? (
         <div className="space-y-4">
           <p className="text-xs text-slate-500" data-testid="resumo-plano">
