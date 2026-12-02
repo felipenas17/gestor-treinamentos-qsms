@@ -37,6 +37,7 @@ import {
   Gauge,
   Ruler,
   UserPlus,
+  MessagesSquare,
 } from 'lucide-react';
 
 interface NavItem {
@@ -165,6 +166,7 @@ const MODULES: Module[] = [
           { id: 'certificados', label: 'Certificados',           sublabel: 'Internos e Normativos',   icon: Award           },
           { id: 'matriz',       label: 'Matriz & Colaboradores', sublabel: 'Conformidade de Equipes', icon: Users           },
           { id: 'integracao',   label: 'Integração',             sublabel: 'Novos Colaboradores',  icon: UserPlus },
+          { id: 'dss',          label: 'DSS',                    sublabel: 'Diálogo Semanal de Segurança', icon: MessagesSquare },
         ],
       },
       {

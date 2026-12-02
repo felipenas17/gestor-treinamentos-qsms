@@ -48,6 +48,7 @@ export function Header({
       case 'certificados':       return 'Certificados — Internos e Normativos';
       case 'matriz':             return 'Matriz de Treinamentos & Colaboradores';
       case 'integracao':         return 'Integração de Novos Colaboradores — Turmas, Lista de Presença e Material';
+      case 'dss':                return 'DSS — Diálogo Semanal de Segurança: Plano, Listas de Presença e Assiduidade';
       // SMS / Programas SST
       case 'programas-sst':      return 'Programas SST — Documentos e Laudos';
       case 'incidentes-registro': return 'Gestão de Incidentes — Registro e Investigação';
@@ -97,6 +98,7 @@ export function Header({
       case 'certificados':       return 'SMS / Treinamentos / Certificados';
       case 'matriz':             return 'SMS / Treinamentos / Matriz & Colaboradores';
       case 'integracao':         return 'SMS / Treinamentos / Integração';
+      case 'dss':                return 'SMS / Treinamentos / DSS';
       // SMS / Programas SST
       case 'programas-sst':      return 'SMS / Programas SST';
       case 'incidentes-registro': return 'SMS / Incidentes / Desvios / Incidentes';

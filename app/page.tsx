@@ -46,6 +46,7 @@ import ObjetivosMetas from '@/components/screens/objetivos-metas-screen';
 import { IndicadoresScreen } from '@/components/screens/indicadores-screen';
 import MonitoramentoMedicaoScreen from '@/components/screens/monitoramento-medicao-screen';
 import IntegracaoScreen from '@/components/screens/integracao-screen';
+import DssScreen from '@/components/screens/dss-screen';
 import PartesInteressadas from '@/components/screens/partes-interessadas-screen';
 import GrlRelatorios from '@/components/screens/grl-relatorios-screen';
 import PlanoAnual from '@/components/screens/plano-anual-screen';
@@ -1858,6 +1859,7 @@ export default function GestorTreinamentosApp() {
             <IndicadoresScreen onToast={showToast} onNavigate={setCurrentTab} />
           )}
           {currentTab === 'integracao' && <IntegracaoScreen onToast={showToast} />}
+          {currentTab === 'dss' && <DssScreen onToast={showToast} />}
           {currentTab === 'monitoramento-medicao' && (
             <MonitoramentoMedicaoScreen onToast={showToast} onNavigate={setCurrentTab} />
           )}
