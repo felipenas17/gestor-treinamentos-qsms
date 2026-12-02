@@ -367,7 +367,7 @@ export default function GestorTreinamentosApp() {
     }
 
     // ── Programas SST ──────────────────────────────────────────────────────────
-    // Regras em lib/sst-programas.ts (calcularScoreSst): conta o programa com validade; conforme = não vencido.
+    // Regras em lib/sst-programas.ts (calcularScoreSst): conta o programa com validade; conforme = só o vigente (vencendo ≤60d e vencido não contam).
     const sst = sstProgramas ? calcularScoreSst(sstProgramas, hojeSP()) : null;
     if (sst) alerts.push(...alertasSst(sst));
 

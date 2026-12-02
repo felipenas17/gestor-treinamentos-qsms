@@ -1,7 +1,8 @@
 // Programas SST (PGR, PCMSO, PPR, laudos...) — situação, Score Global e alertas.
 // A tela Programas SST é a fonte: o que está cadastrado lá entra no Score como o módulo "Programas SST".
 // Regras (visíveis no Painel Geral, em "Detalhamento do Score por Módulo"):
-//  • conta cada programa com data de validade; conforme = não está vencido (Vencendo continua conforme, mas gera alerta);
+//  • conta cada programa com data de validade; conforme = só o Vigente (o que vence em até 60 dias e o vencido não contam
+//    como conforme e geram alerta — mesma regra de Documentos e Condicionantes);
 //  • programa sem validade informada fica de fora da conta;
 //  • o programa cadastrado aqui vale no lugar do item igual da aba "Programas SST" da Matriz de Documentos
 //    (ver calcularScoreMatriz), para o mesmo documento não pesar duas vezes.
@@ -58,7 +59,7 @@ export function calcularScoreSst(programas: SstProgram[], hoje: string): ScoreSs
   }
   const porSituacao = { Vigente: 0, Vencendo: 0, Vencido: 0 };
   for (const i of itens) porSituacao[i.status]++;
-  return { itens, total: itens.length, conformes: itens.length - porSituacao.Vencido, porSituacao, semValidade };
+  return { itens, total: itens.length, conformes: porSituacao.Vigente, porSituacao, semValidade };
 }
 
 /** Um alerta por programa vencido ou que vence em até `limiteDias` (a mesma gravidade dos demais módulos). */

@@ -145,7 +145,7 @@ function ModuleCard({ mod }: { mod: ModuleScore }) {
 const REGRAS = [
   { icon: <FileText className="w-3.5 h-3.5 text-blue-500" />, label: 'Documentos', rule: 'Status = "Vigente" → conforme' },
   { icon: <Table2 className="w-3.5 h-3.5 text-indigo-500" />, label: 'Matriz de Documentos', rule: 'Conta cada documento (não cada cópia) e cada registro externo com prazo; não vencido → conforme. Ficam de fora obsoletos, itens sem prazo (ex.: formulários), o que já está no Controle Documental e os programas já cadastrados em Programas SST' },
-  { icon: <HardHat className="w-3.5 h-3.5 text-cyan-600" />, label: 'Programas SST', rule: 'Conta cada programa cadastrado com data de validade (PGR, PCMSO, PPR, laudos...); não vencido → conforme, e quem vence em até 60 dias gera alerta. Sem validade fica de fora. Vale no lugar do item igual da aba Programas SST da Matriz' },
+  { icon: <HardHat className="w-3.5 h-3.5 text-cyan-600" />, label: 'Programas SST', rule: 'Conta cada programa cadastrado com data de validade (PGR, PCMSO, PPR, laudos...); só o vigente é conforme; quem vence em até 60 dias (ou já venceu) não conta como conforme e gera alerta. Sem validade fica de fora. Vale no lugar do item igual da aba Programas SST da Matriz' },
   { icon: <Scale className="w-3.5 h-3.5 text-purple-500" />, label: 'Condicionantes', rule: 'Status = "Vigente" → conforme' },
   { icon: <GraduationCap className="w-3.5 h-3.5 text-emerald-500" />, label: 'Treinamentos', rule: 'Status = "Certificado" → conforme' },
   { icon: <ClipboardList className="w-3.5 h-3.5 text-orange-500" />, label: 'Não Conformidades', rule: 'Status = "Encerrada" → conforme' },
