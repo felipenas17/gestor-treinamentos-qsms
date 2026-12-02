@@ -150,7 +150,7 @@ export function Header({
           <div className="w-8 h-8 rounded-full overflow-hidden bg-slate-200 border border-slate-300 shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/avatar_engineer.jpg"
+              src="/images/avatar_engineer.svg"
               alt="Luiz Felipe"
               className="w-full h-full object-cover"
               onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}

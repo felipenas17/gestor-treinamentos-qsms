@@ -34,9 +34,12 @@ function computeStatus(p: Omit<SstProgram, 'status' | 'daysUntilExpiry'>): {
   daysUntilExpiry: number | undefined;
 } {
   if (!p.validity_end) return { status: 'Indefinido', daysUntilExpiry: undefined };
-  const days = Math.floor(
-    (new Date(p.validity_end).getTime() - Date.now()) / 86400000,
-  );
+  // Conta dias de calendário (fim da validade vs. hoje, ambos à meia-noite local). Antes a data era lida
+  // como meia-noite UTC, o que adiantava o vencimento em 1 dia (vencia "hoje" já aparecia como vencido).
+  const [ey, em, ed] = p.validity_end.slice(0, 10).split('-').map(Number);
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  const days = Math.round((new Date(ey, em - 1, ed).getTime() - hoje.getTime()) / 86400000);
   const status: SstProgramStatus =
     days < 0 ? 'Vencido' : days <= 60 ? 'Vencendo' : 'Vigente';
   return { status, daysUntilExpiry: days };

@@ -237,7 +237,7 @@ export default function GestorTreinamentosApp() {
         employeeId: c.id,
         employeeName: c.employeeName,
         employeeRole: c.provider || 'Externo',
-        employeeAvatar: '/images/avatar_operator.jpg',
+        employeeAvatar: '/images/avatar_operator.svg',
         sector: c.sector as any,
         procedureCode: c.trainingCode,
         procedureName: c.trainingName,

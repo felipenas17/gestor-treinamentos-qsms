@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="32" fill="#1e293b"/>
+  <circle cx="32" cy="24" r="12" fill="#475569"/>
+  <path d="M8 56c0-13.255 10.745-24 24-24s24 10.745 24 24" fill="#475569"/>
+  <!-- reflective vest -->
+  <path d="M20 36l12 6 12-6v20H20z" fill="#ea580c" opacity="0.9"/>
+  <path d="M32 42v14" stroke="#fde68a" stroke-width="2"/>
+  <!-- hard hat -->
+  <rect x="20" y="13" width="24" height="4" rx="2" fill="#f97316"/>
+  <path d="M16 17h32a16 16 0 0 0-32 0z" fill="#f97316"/>
+</svg>
