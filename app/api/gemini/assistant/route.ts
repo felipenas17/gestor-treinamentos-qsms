@@ -1,5 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
+import { GEMINI_MODEL } from "@/lib/gemini-model";
 
 export async function POST(req: NextRequest) {
   try {
@@ -20,7 +21,7 @@ Mantenha respostas concisas, profissionais, máximo 3 parágrafos curtos. Foco e
 Clientes: Petrobras, PRIO, Clariant, MODEC.`;
 
     const response = await ai.models.generateContent({
-      model: 'gemini-2.0-flash',
+      model: GEMINI_MODEL,
       contents: `Contexto do Sistema Tiger Rentank:
 - Conformidade Geral: ${contextData?.generalCompliance || 94.2}%
 - Certificações Ativas: ${contextData?.activeCertifications || 428}

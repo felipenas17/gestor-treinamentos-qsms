@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
+import { GEMINI_MODEL } from "@/lib/gemini-model";
 
 /** Strip markdown code fences Gemini sometimes wraps around JSON */
 function extractJSON(raw: string): string {
@@ -277,7 +278,7 @@ export async function POST(req: NextRequest) {
 
     try {
       const result = await ai.models.generateContent({
-        model: "gemini-2.0-flash",
+        model: GEMINI_MODEL,
         contents: [{ role: "user", parts }],
         config: {
           systemInstruction: SYSTEM_INSTRUCTION,
