@@ -47,6 +47,7 @@ export function Header({
       case 'provas':             return 'Gestão de Provas & Links de Avaliação';
       case 'certificados':       return 'Certificados — Internos e Normativos';
       case 'matriz':             return 'Matriz de Treinamentos & Colaboradores';
+      case 'integracao':         return 'Integração de Novos Colaboradores — Turmas, Lista de Presença e Material';
       // SMS / Programas SST
       case 'programas-sst':      return 'Programas SST — Documentos e Laudos';
       case 'incidentes-registro': return 'Gestão de Incidentes — Registro e Investigação';
@@ -95,6 +96,7 @@ export function Header({
       case 'provas':             return 'SMS / Treinamentos / Provas & Links';
       case 'certificados':       return 'SMS / Treinamentos / Certificados';
       case 'matriz':             return 'SMS / Treinamentos / Matriz & Colaboradores';
+      case 'integracao':         return 'SMS / Treinamentos / Integração';
       // SMS / Programas SST
       case 'programas-sst':      return 'SMS / Programas SST';
       case 'incidentes-registro': return 'SMS / Incidentes / Desvios / Incidentes';

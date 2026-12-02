@@ -95,6 +95,7 @@ const ORIGENS: Record<string, { label: string; tab: string | null; padrao: boole
   'auditorias':    { label: 'Auditoria · Plano',        tab: 'auditoria-plano',     padrao: true },
   'auditorias-relatorios': { label: 'Auditoria · Relatórios', tab: 'auditoria-relatorio', padrao: true },
   'incidentes':    { label: 'Incidentes',               tab: 'incidentes-registro',   padrao: true  },
+  'integracao':    { label: 'Integração',               tab: 'integracao',            padrao: true  },
   'certificados':  { label: 'Certificados',             tab: 'certificados',          padrao: false },
   'treinamentos':  { label: 'Treinamentos',             tab: 'matriz',                padrao: false },
   'epis':          { label: 'EPI / EPC',                tab: 'epi-epc',               padrao: false },

@@ -36,6 +36,7 @@ import {
   Table2,
   Gauge,
   Ruler,
+  UserPlus,
 } from 'lucide-react';
 
 interface NavItem {
@@ -163,6 +164,7 @@ const MODULES: Module[] = [
           { id: 'provas',       label: 'Provas & Links',         sublabel: 'Avaliações de Eficácia',  icon: CheckSquare     },
           { id: 'certificados', label: 'Certificados',           sublabel: 'Internos e Normativos',   icon: Award           },
           { id: 'matriz',       label: 'Matriz & Colaboradores', sublabel: 'Conformidade de Equipes', icon: Users           },
+          { id: 'integracao',   label: 'Integração',             sublabel: 'Novos Colaboradores',  icon: UserPlus },
         ],
       },
       {
