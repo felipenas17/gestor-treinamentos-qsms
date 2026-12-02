@@ -89,6 +89,7 @@ import {
   saveRevisionHistory,
   fetchNonConformities,
   fetchMatrizDados,
+  fetchSstProgramas,
   saveNonConformity,
   updateNonConformity,
   deleteNonConformity,
@@ -97,9 +98,10 @@ import {
   type ComplianceDelta,
 } from '@/lib/supabase';
 
-import { Employee, Procedure, TrainingRecord, Assessment, RespondentStatus, ChartProjectionMetric, DocControl, LegalObligation, ExecutionStatus, ObligationRealization, DocControlRenewal, RenewalStatus, NonConformity, GlobalComplianceScore, ModuleScore, AlertItem, NCStatusHistoryEntry } from '@/types';
+import { Employee, Procedure, TrainingRecord, Assessment, RespondentStatus, ChartProjectionMetric, DocControl, LegalObligation, ExecutionStatus, ObligationRealization, DocControlRenewal, RenewalStatus, NonConformity, GlobalComplianceScore, ModuleScore, AlertItem, NCStatusHistoryEntry, SstProgram } from '@/types';
 import { CertificateRecord } from '@/components/screens/certificates-screen';
 import { alertasMatriz, calcularScoreMatriz, hojeSP, type MatrizDados } from '@/lib/matriz-documentos';
+import { alertasSst, calcularScoreSst, chaveProgramaSst } from '@/lib/sst-programas';
 import { CheckCircle2, XCircle, Loader2 } from 'lucide-react';
 
 export default function GestorTreinamentosApp() {
@@ -120,6 +122,8 @@ export default function GestorTreinamentosApp() {
   const [nonConformities, setNonConformities] = useState<NonConformity[]>([]);
   // Matriz de Documentos (FOR-TR-SMS-005-01): alimenta o módulo "Matriz de Documentos" do Score Global e os alertas
   const [matrizDados, setMatrizDados] = useState<MatrizDados | null>(null);
+  // Programas SST (PGR, PCMSO, PPR, laudos...): alimentam o módulo "Programas SST" do Score Global e os alertas
+  const [sstProgramas, setSstProgramas] = useState<SstProgram[] | null>(null);
   // Celular: menu lateral em gaveta
   const [menuMobileAberto, setMenuMobileAberto] = useState(false);
 
@@ -339,9 +343,14 @@ export default function GestorTreinamentosApp() {
 
     // ── Matriz de Documentos ───────────────────────────────────────────────────
     // Regras em lib/matriz-documentos.ts (calcularScoreMatriz): conta documentos, não cópias; conforme = não vencido;
-    // a licença que já está no Controle Documental (mesmo código) não conta de novo.
+    // a licença que já está no Controle Documental (mesmo código) não conta de novo, nem o programa que já está
+    // cadastrado em Programas SST (lá ele entra como módulo próprio).
     const matriz = matrizDados
-      ? calcularScoreMatriz(matrizDados.docs, matrizDados.registros, matrizDados.regras, hojeSP(), documents.map((d) => d.code))
+      ? calcularScoreMatriz(
+          matrizDados.docs, matrizDados.registros, matrizDados.regras, hojeSP(),
+          documents.map((d) => d.code),
+          (sstProgramas ?? []).map(chaveProgramaSst),
+        )
       : null;
     if (matriz) {
       for (const a of alertasMatriz(matriz)) {
@@ -356,6 +365,11 @@ export default function GestorTreinamentosApp() {
         });
       }
     }
+
+    // ── Programas SST ──────────────────────────────────────────────────────────
+    // Regras em lib/sst-programas.ts (calcularScoreSst): conta o programa com validade; conforme = não vencido.
+    const sst = sstProgramas ? calcularScoreSst(sstProgramas, hojeSP()) : null;
+    if (sst) alerts.push(...alertasSst(sst));
 
     alerts.sort((a, b) => a.daysUntilExpiry - b.daysUntilExpiry);
 
@@ -378,6 +392,16 @@ export default function GestorTreinamentosApp() {
           { label: 'Atenção 91–180d', count: matriz.porFaixa.atencao, variant: 'yellow' as const },
           { label: 'Crítico ≤90d', count: matriz.porFaixa.critico, variant: 'yellow' as const },
           { label: 'Vencido', count: matriz.porFaixa.vencido, variant: 'red' as const },
+        ],
+      }] : []),
+      ...(sst ? [{
+        module: 'Programas SST', compliant: sst.conformes, total: sst.total,
+        score: sst.total ? (sst.conformes / sst.total) * 100 : 0,
+        breakdown: [
+          { label: 'Vigente', count: sst.porSituacao.Vigente, variant: 'green' as const },
+          { label: 'Vencendo ≤60d', count: sst.porSituacao.Vencendo, variant: 'yellow' as const },
+          { label: 'Vencido', count: sst.porSituacao.Vencido, variant: 'red' as const },
+          ...(sst.semValidade > 0 ? [{ label: 'Sem validade (fora da conta)', count: sst.semValidade, variant: 'gray' as const }] : []),
         ],
       }] : []),
       {
@@ -419,7 +443,7 @@ export default function GestorTreinamentosApp() {
       generatedAt: new Date().toISOString(),
       alerts: alerts.slice(0, 15),
     };
-  }, [documents, obligations, records, nonConformities, matrizDados]);
+  }, [documents, obligations, records, nonConformities, matrizDados, sstProgramas]);
 
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const showToast = useCallback((msg: string, type: 'success' | 'error' = 'success') => {
@@ -694,7 +718,10 @@ export default function GestorTreinamentosApp() {
         // Matriz de Documentos entra no Score: se não carregou, o número do dia não é gravado
         const dbMatriz = await fetchMatrizDados();
         if (dbMatriz) setMatrizDados(dbMatriz);
-        scoreCompleto.current = !!dbRecords && !!dbDocuments && !!dbObligations && !!dbNC && !!dbMatriz;
+        // Programas SST também entram no Score (e tiram da Matriz o item igual): sem eles o número do dia não é gravado
+        const dbSst = await fetchSstProgramas();
+        if (dbSst) setSstProgramas(dbSst);
+        scoreCompleto.current = !!dbRecords && !!dbDocuments && !!dbObligations && !!dbNC && !!dbMatriz && !!dbSst;
         if (dbNC && dbNC.length > 0) {
           setNonConformities(dbNC.map((nc: NonConformityRow) => ({
             id: nc.id,
@@ -1666,14 +1693,16 @@ export default function GestorTreinamentosApp() {
               nonConformities={nonConformities}
               complianceScore={complianceScore}
               onRefresh={async () => {
-                const [dbDocs, dbObs, dbRecs, dbNC, dbMatriz] = await Promise.all([
+                const [dbDocs, dbObs, dbRecs, dbNC, dbMatriz, dbSst] = await Promise.all([
                   fetchDocuments(),
                   fetchLegalObligations(),
                   fetchTrainingRecords(),
                   fetchNonConformities(),
                   fetchMatrizDados(),
+                  fetchSstProgramas(),
                 ]);
                 if (dbMatriz) setMatrizDados(dbMatriz);
+                if (dbSst) setSstProgramas(dbSst);
                 if (dbDocs) setDocuments(mapDocuments(dbDocs));
                 if (dbObs) setObligations(mapObligations(dbObs));
                 if (dbRecs && dbRecs.length > 0) {
@@ -1776,7 +1805,7 @@ export default function GestorTreinamentosApp() {
             />
           )}
           {currentTab === 'programas-sst' && (
-            <SstProgramsScreen onToast={showToast} />
+            <SstProgramsScreen onToast={showToast} onDadosAtualizados={setSstProgramas} />
           )}
           {currentTab === 'incidentes-registro' && (
             <IncidentesScreen onNavigate={setCurrentTab} onToast={showToast} />

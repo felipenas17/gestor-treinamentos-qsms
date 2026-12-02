@@ -2,7 +2,7 @@
 
 import React from 'react';
 import {
-  ShieldCheck, FileText, Scale, GraduationCap, ClipboardList, Table2,
+  ShieldCheck, FileText, Scale, GraduationCap, ClipboardList, Table2, HardHat,
   TrendingUp, TrendingDown, Minus, Info,
 } from 'lucide-react';
 import { ModuleScore, BreakdownItem } from '@/types';
@@ -66,6 +66,7 @@ function ScoreBadge({ score }: { score: number }) {
 function ModuleIcon({ name, size = 'sm' }: { name: string; size?: 'sm' | 'md' }) {
   const cls = size === 'md' ? 'w-5 h-5' : 'w-4 h-4';
   if (name.includes('Matriz'))    return <Table2 className={`${cls} text-indigo-500`} />;
+  if (name.includes('SST'))       return <HardHat className={`${cls} text-cyan-600`} />;
   if (name.includes('Documento')) return <FileText className={`${cls} text-blue-500`} />;
   if (name.includes('Legal'))     return <Scale className={`${cls} text-purple-500`} />;
   if (name.includes('Treinamento')) return <GraduationCap className={`${cls} text-emerald-500`} />;
@@ -143,7 +144,8 @@ function ModuleCard({ mod }: { mod: ModuleScore }) {
 
 const REGRAS = [
   { icon: <FileText className="w-3.5 h-3.5 text-blue-500" />, label: 'Documentos', rule: 'Status = "Vigente" → conforme' },
-  { icon: <Table2 className="w-3.5 h-3.5 text-indigo-500" />, label: 'Matriz de Documentos', rule: 'Conta cada documento (não cada cópia) e cada registro externo com prazo; não vencido → conforme. Ficam de fora obsoletos, itens sem prazo (ex.: formulários) e o que já está no Controle Documental' },
+  { icon: <Table2 className="w-3.5 h-3.5 text-indigo-500" />, label: 'Matriz de Documentos', rule: 'Conta cada documento (não cada cópia) e cada registro externo com prazo; não vencido → conforme. Ficam de fora obsoletos, itens sem prazo (ex.: formulários), o que já está no Controle Documental e os programas já cadastrados em Programas SST' },
+  { icon: <HardHat className="w-3.5 h-3.5 text-cyan-600" />, label: 'Programas SST', rule: 'Conta cada programa cadastrado com data de validade (PGR, PCMSO, PPR, laudos...); não vencido → conforme, e quem vence em até 60 dias gera alerta. Sem validade fica de fora. Vale no lugar do item igual da aba Programas SST da Matriz' },
   { icon: <Scale className="w-3.5 h-3.5 text-purple-500" />, label: 'Condicionantes', rule: 'Status = "Vigente" → conforme' },
   { icon: <GraduationCap className="w-3.5 h-3.5 text-emerald-500" />, label: 'Treinamentos', rule: 'Status = "Certificado" → conforme' },
   { icon: <ClipboardList className="w-3.5 h-3.5 text-orange-500" />, label: 'Não Conformidades', rule: 'Status = "Encerrada" → conforme' },

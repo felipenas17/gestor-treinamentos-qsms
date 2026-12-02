@@ -26,6 +26,7 @@ import { ScoreDetalhamento } from '@/components/screens/score-detalhamento';
 function nomeCurto(modulo: string) {
   if (modulo === 'Não Conformidades') return 'NCs';
   if (modulo === 'Matriz de Documentos') return 'Matriz';
+  if (modulo === 'Programas SST') return 'SST';
   return modulo.split(' ')[0];
 }
 
@@ -266,6 +267,9 @@ export function ManagementReportScreen({
     const matrizVencidos = complianceScore.modules.find((m) => m.module === 'Matriz de Documentos')
       ?.breakdown?.find((b) => b.label === 'Vencido')?.count ?? 0;
     if (matrizVencidos > 0) critItems.push(`${matrizVencidos} documento(s)/registro(s) vencido(s) na Matriz de Documentos`);
+    const sstVencidos = complianceScore.modules.find((m) => m.module === 'Programas SST')
+      ?.breakdown?.find((b) => b.label === 'Vencido')?.count ?? 0;
+    if (sstVencidos > 0) critItems.push(`${sstVencidos} programa(s) SST vencido(s)`);
 
     let critSentence = '';
     if (critItems.length > 0) {

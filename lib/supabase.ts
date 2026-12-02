@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import type { MatrizDados, MatrizDoc, MatrizRegistro, MatrizRegra } from '@/lib/matriz-documentos';
+import type { SstProgram } from '@/types';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -556,6 +557,14 @@ export async function fetchMatrizDados(): Promise<MatrizDados | null> {
     registros: (r.data ?? []) as MatrizRegistro[],
     regras: (m.data ?? []) as MatrizRegra[],
   };
+}
+
+/** Programas SST (PGR, PCMSO, PPR, laudos...): alimentam o módulo "Programas SST" do Score Global e os alertas. null = não conseguiu carregar. */
+export async function fetchSstProgramas(): Promise<SstProgram[] | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase.from('sst_programs').select('*').order('name').range(0, 1999);
+  if (error) { console.error('fetchSstProgramas:', error.message); return null; }
+  return (data ?? []) as SstProgram[];
 }
 
 /** Histórico do Score Global (um ponto por dia em que o app gravou o score). */

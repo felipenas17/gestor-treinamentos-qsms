@@ -25,7 +25,8 @@ import {
   History,
 } from 'lucide-react';
 import { SstProgram, SstProgramCategory, SstProgramStatus, SstProgramHistoryEntry } from '@/types';
-import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+import { supabase, isSupabaseConfigured, hojeSP } from '@/lib/supabase';
+import { situacaoPrograma } from '@/lib/sst-programas';
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
@@ -33,16 +34,10 @@ function computeStatus(p: Omit<SstProgram, 'status' | 'daysUntilExpiry'>): {
   status: SstProgramStatus;
   daysUntilExpiry: number | undefined;
 } {
-  if (!p.validity_end) return { status: 'Indefinido', daysUntilExpiry: undefined };
-  // Conta dias de calendário (fim da validade vs. hoje, ambos à meia-noite local). Antes a data era lida
-  // como meia-noite UTC, o que adiantava o vencimento em 1 dia (vencia "hoje" já aparecia como vencido).
-  const [ey, em, ed] = p.validity_end.slice(0, 10).split('-').map(Number);
-  const hoje = new Date();
-  hoje.setHours(0, 0, 0, 0);
-  const days = Math.round((new Date(ey, em - 1, ed).getTime() - hoje.getTime()) / 86400000);
-  const status: SstProgramStatus =
-    days < 0 ? 'Vencido' : days <= 60 ? 'Vencendo' : 'Vigente';
-  return { status, daysUntilExpiry: days };
+  // Mesma regra do Score Global (lib/sst-programas.ts): dias de calendário até o fim da validade, a partir de hoje
+  // (horário de São Paulo). Vencer "hoje" ainda é vigente; ≤ 60 dias = Vencendo.
+  const { status, dias } = situacaoPrograma(p.validity_end, hojeSP());
+  return { status, daysUntilExpiry: dias };
 }
 
 function enrichProgram(raw: Omit<SstProgram, 'status' | 'daysUntilExpiry'>): SstProgram {
@@ -523,9 +518,11 @@ function HistoryModal({ isOpen, programId, programName, onClose }: HistoryModalP
 
 interface SstProgramsScreenProps {
   onToast?: (msg: string, type?: 'success' | 'error') => void;
+  /** entrega a lista atualizada ao app, para o Score Global e os alertas acompanharem o que foi cadastrado/alterado aqui */
+  onDadosAtualizados?: (programas: SstProgram[]) => void;
 }
 
-export function SstProgramsScreen({ onToast }: SstProgramsScreenProps) {
+export function SstProgramsScreen({ onToast, onDadosAtualizados }: SstProgramsScreenProps) {
   const [programs, setPrograms] = useState<SstProgram[]>([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
@@ -549,6 +546,7 @@ export function SstProgramsScreen({ onToast }: SstProgramsScreenProps) {
       onToast?.('Erro ao carregar programas: ' + error.message, 'error');
     } else {
       setPrograms((data ?? []).map(enrichProgram));
+      onDadosAtualizados?.((data ?? []) as SstProgram[]);
     }
     setLoading(false);
   };

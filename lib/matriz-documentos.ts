@@ -413,8 +413,13 @@ export function ultimaRevisaoMatriz(revs: MatrizRevisao[]): MatrizRevisao | null
 // A Matriz entra no Score como mais um módulo. Regras (todas visíveis no Painel Geral, em "Detalhamento do Score por Módulo"):
 //  • conta o DOCUMENTO (código + título), não cada cópia: o documento vale a pior cópia — um mural velho = documento vencido;
 //  • conforme = não está vencido (Crítico e Atenção continuam conformes, mas geram alerta);
-//  • ficam de fora: obsoletos, itens sem prazo calculável (ex.: formulários) e registros externos que já estão no
-//    Controle Documental (mesmo código), para a mesma licença não pesar duas vezes.
+//  • ficam de fora: obsoletos, itens sem prazo calculável (ex.: formulários), registros externos que já estão no
+//    Controle Documental (mesmo código) e programas da aba "Programas SST" que já estão cadastrados na tela
+//    Programas SST (a tela vale no lugar da planilha), para o mesmo documento não pesar duas vezes.
+
+/** Chave para comparar um programa da Matriz ("PGR-DUQUE DE CAXIAS") com o cadastro da tela Programas SST
+ *  (sigla "PGR" + unidade "Duque de Caxias"): sem acento, sem espaço, sem pontuação. */
+export const chavePrograma = (c: string) => normCodigo(c.normalize('NFD').replace(/[̀-ͯ]/g, ''));
 
 export type FaixaScore = 'vencido' | 'critico' | 'atencao' | 'vigente';
 
@@ -433,19 +438,23 @@ export interface ScoreMatriz {
   total: number;
   conformes: number;
   porFaixa: Record<FaixaScore, number>;
-  fora: { semPrazo: number; obsoletos: number; jaNoControleDocumental: number };
+  fora: { semPrazo: number; obsoletos: number; jaNoControleDocumental: number; jaEmProgramasSst: number };
 }
 
 export function calcularScoreMatriz(
   docs: MatrizDoc[], registros: MatrizRegistro[], regras: MatrizRegra[], hoje: string,
   codigosJaControlados: string[] = [],
+  /** chaves (chavePrograma) dos programas já cadastrados na tela Programas SST */
+  programasJaCadastrados: string[] = [],
 ): ScoreMatriz {
   const controlados = new Set(codigosJaControlados.map(normCodigo).filter(Boolean));
+  const emProgramasSst = new Set(programasJaCadastrados.filter(Boolean));
   const itens: ItemScoreMatriz[] = [];
-  const fora = { semPrazo: 0, obsoletos: 0, jaNoControleDocumental: 0 };
+  const fora = { semPrazo: 0, obsoletos: 0, jaNoControleDocumental: 0, jaEmProgramasSst: 0 };
 
   for (const g of agrupar(docs, regras, hoje)) {
     if (g.faixa === 'obsoleto') { fora.obsoletos++; continue; }
+    if (g.categoria === 'PROGRAMA' && emProgramasSst.has(chavePrograma(g.codigo))) { fora.jaEmProgramasSst++; continue; }
     if (g.faixa === 'sem_prazo' || g.dias == null) { fora.semPrazo++; continue; }
     itens.push({ area: CATEGORIA_POR_ID[g.categoria].label, rotulo: `${g.codigo} — ${g.titulo}`, faixa: g.faixa, dias: g.dias });
   }
