@@ -1,6 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
-import { GEMINI_MODEL } from "@/lib/gemini-model";
+import { gerarComGemini } from "@/lib/gemini-model";
 
 const EMPTY = { code: "", name: "", description: "", hours: "", validityMonths: "12", criticality: "Alta" };
 
@@ -36,8 +36,7 @@ export async function POST(req: NextRequest) {
         ? body.mimeType : "application/pdf";
 
       // Send file directly to Gemini as inlineData — suporta PDF nativamente
-      const result = await ai.models.generateContent({
-        model: GEMINI_MODEL,
+      const result = await gerarComGemini(ai, {
         contents: [{
           role: "user",
           parts: [
@@ -58,8 +57,7 @@ export async function POST(req: NextRequest) {
 
     // Fallback sem arquivo — usa descrição textual
     const descText = body.description || body.title || "procedimento operacional";
-    const result = await ai.models.generateContent({
-      model: GEMINI_MODEL,
+    const result = await gerarComGemini(ai, {
       contents: [{
         role: "user",
         parts: [{ text: `${PROMPT}\n\nDescrição fornecida: ${descText}` }],

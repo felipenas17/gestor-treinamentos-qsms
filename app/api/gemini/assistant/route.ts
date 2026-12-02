@@ -1,6 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
-import { GEMINI_MODEL } from "@/lib/gemini-model";
+import { gerarComGemini } from "@/lib/gemini-model";
 
 export async function POST(req: NextRequest) {
   try {
@@ -20,8 +20,7 @@ Você analisa métricas de conformidade, riscos de setores offshore (Brascabo, R
 Mantenha respostas concisas, profissionais, máximo 3 parágrafos curtos. Foco em segurança offshore e prontidão operacional. Responda em português.
 Clientes: Petrobras, PRIO, Clariant, MODEC.`;
 
-    const response = await ai.models.generateContent({
-      model: GEMINI_MODEL,
+    const response = await gerarComGemini(ai, {
       contents: `Contexto do Sistema Tiger Rentank:
 - Conformidade Geral: ${contextData?.generalCompliance || 94.2}%
 - Certificações Ativas: ${contextData?.activeCertifications || 428}
