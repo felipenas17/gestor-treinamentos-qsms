@@ -1,11 +1,12 @@
 // Modelos do Gemini usados pelas 3 rotas /api/gemini/* (perguntas das provas, cadastro de procedimento e assistente).
 // Ficam num só lugar: o Google aposenta modelos de tempos em tempos (o gemini-2.0-flash saiu do ar em 01/06/2026 e as
 // chamadas passaram a falhar com 404) e os mais novos às vezes respondem 503 "alta demanda". Por isso a chamada tenta
-// os modelos em ordem: se o primeiro estiver fora do ar ou sobrecarregado, tenta o seguinte.
+// os modelos em ordem: se um estiver fora do ar ou sobrecarregado, tenta o seguinte.
 // Modelos e datas de desligamento: https://ai.google.dev/gemini-api/docs/deprecations
 import type { GoogleGenAI } from '@google/genai';
 
-export const GEMINI_MODELS = ['gemini-3.6-flash', 'gemini-3.8-flash'] as const;
+// Ordem: o mais novo primeiro; o flash-lite fica por último (capacidade separada, serve de rede de segurança).
+export const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'] as const;
 
 type GenerateParams = Parameters<GoogleGenAI['models']['generateContent']>[0];
 
