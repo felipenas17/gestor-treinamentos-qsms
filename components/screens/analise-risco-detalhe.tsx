@@ -1,13 +1,14 @@
 'use client';
 
 import React, { useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Pencil, Plus, Upload, Loader2, ExternalLink, FileSpreadsheet, CalendarClock, Trash2, CalendarRange } from 'lucide-react';
+import { ArrowLeft, Pencil, Plus, Upload, Loader2, ExternalLink, FileSpreadsheet, CalendarClock, Trash2, CalendarRange, Printer } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import {
   BUCKET_ANALISE_RISCO, TIPOS_ARQUIVO_ANALISE, SELO_REVISAO, NOME_CATEGORIA,
   celulasDaMatriz, resumoPerigos, situacaoRevisao, ultimaRevisao, tituloCompleto, dataBR, validarRevisao, validarArquivoAnalise, extensaoArquivo, slugArquivo,
   type Analise, type Revisao, type Perigo, type ItemInventario, type Atribuicao, type FormRevisao,
 } from '@/lib/analise-risco';
+import { montarAnaliseHtml } from '@/lib/analise-risco-impressao';
 import { msgErro } from './analise-risco-dados';
 import {
   INPUT, BTN_PRIMARIO, BTN_SECUNDARIO, BTN_ICONE, Selo, Rotulo, Vazio, Modal, BotaoExcluir, BarraFaixas, MatrizRisco, LegendaFaixas, type PropsTela,
@@ -34,6 +35,14 @@ export default function AnaliseRiscoDetalhe({ analise, revisoes, perigos, invent
   const celAtual = useMemo(() => celulasDaMatriz(perigos, 'atual'), [perigos]);
   const celApos = useMemo(() => celulasDaMatriz(perigos, 'apos'), [perigos]);
   const selo = SELO_REVISAO[rev.situacao];
+
+  // ─── impressão / PDF ────────────────────────────────────────────────────
+  const imprimir = () => {
+    const janela = window.open('', '_blank');
+    if (!janela) { onToast?.('Permita pop-ups para imprimir a análise.', 'error'); return; }
+    janela.document.write(montarAnaliseHtml({ analise, revisoes, perigos, inventario, atribuicoes, hoje, origem: window.location.origin }));
+    janela.document.close();
+  };
 
   // ─── arquivo original ───────────────────────────────────────────────────
   const campoArquivo = useRef<HTMLInputElement>(null);
@@ -141,6 +150,7 @@ export default function AnaliseRiscoDetalhe({ analise, revisoes, perigos, invent
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => abrirRev(null)} className={BTN_PRIMARIO} data-testid="btn-nova-revisao"><CalendarClock className="w-3.5 h-3.5" />Nova revisão</button>
+          <button type="button" onClick={imprimir} className={BTN_SECUNDARIO} data-testid="btn-imprimir-analise"><Printer className="w-3.5 h-3.5" />Imprimir / PDF</button>
           <button type="button" onClick={onEditarDados} className={BTN_SECUNDARIO} data-testid="btn-editar-dados"><Pencil className="w-3.5 h-3.5" />Dados da análise</button>
         </div>
       </div>
