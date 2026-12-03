@@ -44,6 +44,7 @@ import {
   PhoneCall,
   UsersRound,
   CalendarRange,
+  ClipboardList,
 } from 'lucide-react';
 
 interface NavItem {
@@ -202,6 +203,7 @@ const MODULES: Module[] = [
         icon: AlertTriangle,
         items: [
           { id: 'laaipr', label: 'LAAIPR', sublabel: 'Aspectos, Impactos e Riscos', icon: Layers },
+          { id: 'analise-risco', label: 'Análise de Risco', sublabel: 'PGR / PGRO · Perigos', icon: ClipboardList },
         ],
       },
       {

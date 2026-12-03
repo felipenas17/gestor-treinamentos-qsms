@@ -34,6 +34,7 @@ import { AccidentIndicatorsScreen } from '@/components/screens/accident-indicato
 import { PtPetScreen } from '@/components/screens/pt-pet-screen';
 import { EpiScreen } from '@/components/screens/epi-screen';
 import { LaaiprScreen } from '@/components/screens/laaipr-screen';
+import AnaliseRiscoScreen from '@/components/screens/analise-risco-screen';
 import { CipaScreen } from '@/components/screens/cipa-screen';
 import SesmtScreen from '@/components/screens/sesmt-screen';
 import { MatrizDocumentosScreen } from '@/components/screens/matriz-documentos-screen';
@@ -1838,6 +1839,9 @@ export default function GestorTreinamentosApp() {
           )}
           {currentTab === 'laaipr' && (
             <LaaiprScreen onToast={showToast} />
+          )}
+          {currentTab === 'analise-risco' && (
+            <AnaliseRiscoScreen onToast={showToast} onNavigate={setCurrentTab} />
           )}
           {currentTab === 'cipa' && (
             <CipaScreen onToast={showToast} />

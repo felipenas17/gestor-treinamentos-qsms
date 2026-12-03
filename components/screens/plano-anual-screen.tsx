@@ -98,6 +98,7 @@ const ORIGENS: Record<string, { label: string; tab: string | null; padrao: boole
   'integracao':    { label: 'Integração',               tab: 'integracao',            padrao: true  },
   'emergencia-reunioes':  { label: 'Emergência · Reuniões',  tab: 'emerg-reunioes',  padrao: true  },
   'emergencia-simulados': { label: 'Emergência · Simulados', tab: 'emerg-simulados', padrao: true  },
+  'analise-risco': { label: 'Análise de Risco',         tab: 'analise-risco',         padrao: true  },
   'certificados':  { label: 'Certificados',             tab: 'certificados',          padrao: false },
   'treinamentos':  { label: 'Treinamentos',             tab: 'matriz',                padrao: false },
   'epis':          { label: 'EPI / EPC',                tab: 'epi-epc',               padrao: false },

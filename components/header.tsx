@@ -68,6 +68,7 @@ export function Header({
       case 'epi-epc':            return 'EPI / EPC — Gestão de Equipamentos';
       // SMS / Gestão de Riscos
       case 'laaipr':             return 'LAAIPR — Aspectos, Impactos e Riscos';
+      case 'analise-risco':      return 'Análise de Risco — PGR / PGRO: Perigos, Medidas e Revisões';
       case 'cipa':               return 'CIPA — Comissão Interna de Prevenção';
       case 'sesmt':              return 'SESMT — Dimensionamento (NR-4)';
       // SMS / Gestão Ambiental
@@ -127,6 +128,7 @@ export function Header({
       case 'epi-epc':            return 'SMS / Programas SST / EPI·EPC';
       // SMS / Gestão de Riscos
       case 'laaipr':             return 'SMS / Gestão de Riscos / LAAIPR';
+      case 'analise-risco':      return 'SMS / Gestão de Riscos / Análise de Risco';
       case 'cipa':               return 'SMS / CIPA';
       case 'sesmt':              return 'SMS / SESMT';
       // SMS / Gestão Ambiental
