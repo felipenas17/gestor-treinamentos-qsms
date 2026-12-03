@@ -49,6 +49,15 @@ export function Header({
       case 'matriz':             return 'Matriz de Treinamentos & Colaboradores';
       case 'integracao':         return 'Integração de Novos Colaboradores — Turmas, Lista de Presença e Material';
       case 'dss':                return 'DSS — Diálogo Semanal de Segurança: Plano, Listas de Presença e Assiduidade';
+      // SMS / Gestão de Emergência
+      case 'emerg-cronograma':   return 'Gestão de Emergência — Cronograma de Reuniões e Simulados';
+      case 'emerg-reunioes':     return 'Gestão de Emergência — Reuniões da Brigada: Atas e Presença';
+      case 'emerg-simulados':    return 'Gestão de Emergência — Simulados: Cenários, Relatórios e Cobertura';
+      case 'emerg-equipamentos': return 'Gestão de Emergência — Equipamentos de Combate a Incêndio';
+      case 'emerg-inspecoes':    return 'Gestão de Emergência — Inspeções de Equipamentos';
+      case 'emerg-mapa':         return 'Gestão de Emergência — Mapa de Incêndio e Plantas';
+      case 'emerg-comite':       return 'Gestão de Emergência — Comitê de Crises e Contatos';
+      case 'emerg-brigadistas':  return 'Gestão de Emergência — Brigadistas e Assiduidade';
       // SMS / Programas SST
       case 'programas-sst':      return 'Programas SST — Documentos e Laudos';
       case 'incidentes-registro': return 'Gestão de Incidentes — Registro e Investigação';
@@ -99,6 +108,15 @@ export function Header({
       case 'matriz':             return 'SMS / Treinamentos / Matriz & Colaboradores';
       case 'integracao':         return 'SMS / Treinamentos / Integração';
       case 'dss':                return 'SMS / Treinamentos / DSS';
+      // SMS / Gestão de Emergência
+      case 'emerg-cronograma':   return 'SMS / Gestão de Emergência / Cronograma';
+      case 'emerg-reunioes':     return 'SMS / Gestão de Emergência / Reuniões';
+      case 'emerg-simulados':    return 'SMS / Gestão de Emergência / Simulados';
+      case 'emerg-equipamentos': return 'SMS / Gestão de Emergência / Equipamentos';
+      case 'emerg-inspecoes':    return 'SMS / Gestão de Emergência / Inspeções';
+      case 'emerg-mapa':         return 'SMS / Gestão de Emergência / Mapa de Incêndio';
+      case 'emerg-comite':       return 'SMS / Gestão de Emergência / Comitê de Crises';
+      case 'emerg-brigadistas':  return 'SMS / Gestão de Emergência / Brigadistas';
       // SMS / Programas SST
       case 'programas-sst':      return 'SMS / Programas SST';
       case 'incidentes-registro': return 'SMS / Incidentes / Desvios / Incidentes';

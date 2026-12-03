@@ -38,6 +38,12 @@ import {
   Ruler,
   UserPlus,
   MessagesSquare,
+  Flame,
+  FireExtinguisher,
+  Map as MapIcon,
+  PhoneCall,
+  UsersRound,
+  CalendarRange,
 } from 'lucide-react';
 
 interface NavItem {
@@ -196,6 +202,21 @@ const MODULES: Module[] = [
         icon: AlertTriangle,
         items: [
           { id: 'laaipr', label: 'LAAIPR', sublabel: 'Aspectos, Impactos e Riscos', icon: Layers },
+        ],
+      },
+      {
+        id: 'gestao-emergencia',
+        label: 'Gestão de Emergência',
+        icon: Flame,
+        items: [
+          { id: 'emerg-cronograma',    label: 'Cronograma',          sublabel: 'Reuniões e simulados do ano',     icon: CalendarRange },
+          { id: 'emerg-reunioes',      label: 'Reuniões',            sublabel: 'Atas e presença da Brigada',      icon: Users },
+          { id: 'emerg-simulados',     label: 'Simulados',           sublabel: 'PAE · cenários e relatórios',     icon: Siren },
+          { id: 'emerg-equipamentos',  label: 'Equipamentos',        sublabel: 'Combate a incêndio · validades',  icon: FireExtinguisher },
+          { id: 'emerg-inspecoes',     label: 'Inspeções',           sublabel: 'Checklist dos equipamentos',      icon: ClipboardCheck },
+          { id: 'emerg-mapa',          label: 'Mapa de Incêndio',    sublabel: 'Plantas e rotas de fuga',         icon: MapIcon },
+          { id: 'emerg-comite',        label: 'Comitê de Crises',    sublabel: 'Membros e contatos',              icon: PhoneCall },
+          { id: 'emerg-brigadistas',   label: 'Brigadistas',         sublabel: 'Equipe e assiduidade',            icon: UsersRound },
         ],
       },
       { id: 'cipa', label: 'CIPA', sublabel: 'Comissão Interna de Prevenção', icon: HardHat },

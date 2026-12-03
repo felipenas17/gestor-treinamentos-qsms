@@ -47,6 +47,14 @@ import { IndicadoresScreen } from '@/components/screens/indicadores-screen';
 import MonitoramentoMedicaoScreen from '@/components/screens/monitoramento-medicao-screen';
 import IntegracaoScreen from '@/components/screens/integracao-screen';
 import DssScreen from '@/components/screens/dss-screen';
+import EmergenciaCronogramaScreen from '@/components/screens/emergencia-cronograma-screen';
+import EmergenciaReunioesScreen from '@/components/screens/emergencia-reunioes-screen';
+import EmergenciaSimuladosScreen from '@/components/screens/emergencia-simulados-screen';
+import EmergenciaEquipamentosScreen from '@/components/screens/emergencia-equipamentos-screen';
+import EmergenciaInspecoesScreen from '@/components/screens/emergencia-inspecoes-screen';
+import EmergenciaMapaScreen from '@/components/screens/emergencia-mapa-screen';
+import EmergenciaComiteScreen from '@/components/screens/emergencia-comite-screen';
+import EmergenciaBrigadistasScreen from '@/components/screens/emergencia-brigadistas-screen';
 import PartesInteressadas from '@/components/screens/partes-interessadas-screen';
 import GrlRelatorios from '@/components/screens/grl-relatorios-screen';
 import PlanoAnual from '@/components/screens/plano-anual-screen';
@@ -1860,6 +1868,14 @@ export default function GestorTreinamentosApp() {
           )}
           {currentTab === 'integracao' && <IntegracaoScreen onToast={showToast} />}
           {currentTab === 'dss' && <DssScreen onToast={showToast} />}
+          {currentTab === 'emerg-cronograma' && <EmergenciaCronogramaScreen onToast={showToast} onNavigate={setCurrentTab} />}
+          {currentTab === 'emerg-reunioes' && <EmergenciaReunioesScreen onToast={showToast} onNavigate={setCurrentTab} />}
+          {currentTab === 'emerg-simulados' && <EmergenciaSimuladosScreen onToast={showToast} onNavigate={setCurrentTab} />}
+          {currentTab === 'emerg-equipamentos' && <EmergenciaEquipamentosScreen onToast={showToast} onNavigate={setCurrentTab} />}
+          {currentTab === 'emerg-inspecoes' && <EmergenciaInspecoesScreen onToast={showToast} onNavigate={setCurrentTab} />}
+          {currentTab === 'emerg-mapa' && <EmergenciaMapaScreen onToast={showToast} onNavigate={setCurrentTab} />}
+          {currentTab === 'emerg-comite' && <EmergenciaComiteScreen onToast={showToast} onNavigate={setCurrentTab} />}
+          {currentTab === 'emerg-brigadistas' && <EmergenciaBrigadistasScreen onToast={showToast} onNavigate={setCurrentTab} />}
           {currentTab === 'monitoramento-medicao' && (
             <MonitoramentoMedicaoScreen onToast={showToast} onNavigate={setCurrentTab} />
           )}
