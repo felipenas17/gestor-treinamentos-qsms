@@ -634,7 +634,7 @@ export default function DssScreen({ onToast }: Props) {
   ];
 
   return (
-    <div className="space-y-4" data-testid="dss-screen">
+    <div className="p-4 sm:p-6 space-y-4" data-testid="dss-screen">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <h2 className="text-sm font-bold text-slate-800">DSS — Diálogo Semanal de Segurança</h2>
