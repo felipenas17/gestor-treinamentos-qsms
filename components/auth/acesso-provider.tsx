@@ -8,6 +8,7 @@ import {
 } from '@/lib/acesso';
 import { LoginScreen } from './login-screen';
 import { DesafioMfa } from './mfa';
+import { esquecerLinksTemporarios } from '@/lib/arquivos';
 
 interface AcessoCtx {
   acesso: Acesso;
@@ -126,6 +127,7 @@ export function AcessoGate({ children }: { children: React.ReactNode }) {
 
   const sair = useCallback(async () => {
     if (!supabase) return;
+    esquecerLinksTemporarios();
     await supabase.auth.signOut();
     setDados(null);
   }, []);

@@ -14,6 +14,7 @@ import {
   INPUT, BTN_PRIMARIO, BTN_SECUNDARIO, BTN_ICONE, Selo, Rotulo, Vazio, Modal, BotaoExcluir, BarraFaixas, MatrizRisco, LegendaFaixas, type PropsTela,
 } from './analise-risco-ui';
 import { AbaPerigos, AbaInventario, AbaAtividades } from './analise-risco-tabelas';
+import { LinkArquivo } from '@/components/arquivos';
 
 // Detalhe de uma análise de risco: resumo (matrizes antes/depois), perigos, inventário, atividades e histórico de revisões.
 
@@ -209,9 +210,9 @@ export default function AnaliseRiscoDetalhe({ analise, revisoes, perigos, invent
               <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-2.5" data-testid="painel-arquivo">
                 <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wide">Planilha original</h3>
                 {analise.arquivo_url ? (
-                  <a href={analise.arquivo_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs font-semibold text-emerald-700 hover:underline break-all" data-testid="link-arquivo">
+                  <LinkArquivo href={analise.arquivo_url} className="flex items-center gap-2 text-xs font-semibold text-emerald-700 hover:underline break-all" data-testid="link-arquivo">
                     <FileSpreadsheet className="w-5 h-5 shrink-0 text-slate-400" />{analise.arquivo_nome ?? 'Abrir arquivo'}<ExternalLink className="w-3 h-3 shrink-0" />
-                  </a>
+                  </LinkArquivo>
                 ) : <p className="text-[11px] text-slate-400" data-testid="sem-arquivo">Nenhum arquivo guardado ainda.</p>}
                 <input ref={campoArquivo} type="file" accept=".xlsx,.xls,.pdf,.doc,.docx" onChange={e => void enviarArquivo(e.target.files)} className="hidden" data-testid="arquivo-input" />
                 <button type="button" onClick={() => campoArquivo.current?.click()} disabled={enviando} className={BTN_SECUNDARIO} data-testid="btn-enviar-arquivo">

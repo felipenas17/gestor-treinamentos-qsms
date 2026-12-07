@@ -6,6 +6,7 @@ import {
   Scale, Plus, Edit2, Trash2, X, Save, FileText, ExternalLink,
   Upload, AlertCircle, RefreshCw, MapPin, CalendarDays, Layers,
 } from 'lucide-react';
+import { LinkArquivo } from '@/components/arquivos';
 
 // ── Supabase ─────────────────────────────────────────────────────────────────
 const BUCKET = 'grl-relatorios';
@@ -89,14 +90,12 @@ function safeFileName(name: string) {
 
 function PdfButton({ url }: { url: string }) {
   return (
-    <a
+    <LinkArquivo
       href={url}
-      target="_blank"
-      rel="noopener noreferrer"
       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/30 text-amber-200 text-xs font-medium transition-colors"
     >
       <ExternalLink size={13} /> Abrir PDF
-    </a>
+    </LinkArquivo>
   );
 }
 

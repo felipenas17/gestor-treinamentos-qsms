@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+import { LinkArquivo } from '@/components/arquivos';
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 
@@ -904,9 +905,9 @@ function ReunioesTab({ mandatos, reunioes, acoes, onRefresh, toast }: {
                       <p className="text-xs text-gray-500">Próxima reunião: <b className="text-gray-700">{fmtDate(r.proxima_reuniao)}</b></p>
                     )}
                     {r.arquivo_url && (
-                      <a href={r.arquivo_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-orange-600 hover:underline text-sm">
+                      <LinkArquivo href={r.arquivo_url} className="inline-flex items-center gap-1.5 text-orange-600 hover:underline text-sm">
                         <Eye className="w-4 h-4" />Visualizar ata
-                      </a>
+                      </LinkArquivo>
                     )}
 
                     {/* Ações */}
@@ -962,9 +963,9 @@ function ReunioesTab({ mandatos, reunioes, acoes, onRefresh, toast }: {
               <FLabel>Ata da reunião (PDF/imagem)</FLabel>
               <div className="mt-1 space-y-1.5">
                 {form.arquivo_url && (
-                  <a href={form.arquivo_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-orange-600 hover:underline text-sm">
+                  <LinkArquivo href={form.arquivo_url} className="inline-flex items-center gap-1.5 text-orange-600 hover:underline text-sm">
                     <Eye className="w-4 h-4" />Visualizar ata atual
-                  </a>
+                  </LinkArquivo>
                 )}
                 <label className="flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-gray-300 cursor-pointer hover:border-orange-400 transition-colors">
                   <Upload className="w-4 h-4 text-gray-400 flex-shrink-0" />
@@ -1275,10 +1276,10 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
                       <div className="flex flex-col items-start gap-1">
                         <StatusBadge status={eleicaoFinalizada(e) ? 'finalizada' : e.status} />
                         {e.processo_url && (
-                          <a href={e.processo_url} target="_blank" rel="noopener noreferrer" title={e.processo_nome ?? 'Arquivo do processo'}
+                          <LinkArquivo href={e.processo_url} title={e.processo_nome ?? 'Arquivo do processo'}
                              className="inline-flex items-center gap-1 text-[11px] text-orange-600 hover:underline">
                             <FileText className="w-3 h-3" /> Processo
-                          </a>
+                          </LinkArquivo>
                         )}
                         {e.status === 'concluida' && !e.processo_url && (
                           <span className="text-[11px] text-amber-600">Falta o arquivo do processo</span>
@@ -1355,9 +1356,9 @@ function EleicoesTab({ mandatos, eleicoes, onRefresh, toast }: {
           )}
           {selectedEleicao?.processo_url && (
             <p className="text-xs mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <a href={selectedEleicao.processo_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-orange-600 hover:underline">
+              <LinkArquivo href={selectedEleicao.processo_url} className="inline-flex items-center gap-1 text-orange-600 hover:underline">
                 <FileText className="w-3.5 h-3.5" /> Arquivo do processo{selectedEleicao.processo_nome ? `: ${selectedEleicao.processo_nome}` : ''}
-              </a>
+              </LinkArquivo>
               {selectedEleicao.finalizada_em && <span className="text-gray-500">finalizada em {fmtDate(selectedEleicao.finalizada_em.slice(0, 10))}</span>}
             </p>
           )}
@@ -2028,7 +2029,7 @@ function MapaRiscoTab({ mapas, onRefresh, toast }: {
                   <td className="px-4 py-3 text-gray-600">{fmtDate(m.data_elaboracao)}</td>
                   <td className="px-4 py-3 text-gray-600">{fmtDate(m.revisao_prevista)}</td>
                   <td className="px-4 py-3"><StatusBadge status={m.status} /></td>
-                  <td className="px-4 py-3">{m.arquivo_url ? <a href={m.arquivo_url} target="_blank" rel="noopener noreferrer" title="Visualizar arquivo" className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-orange-50 text-orange-600 hover:bg-orange-100 transition-colors"><Eye className="w-4 h-4" /></a> : <span className="text-gray-400 text-xs">—</span>}</td>
+                  <td className="px-4 py-3">{m.arquivo_url ? <LinkArquivo href={m.arquivo_url} title="Visualizar arquivo" className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-orange-50 text-orange-600 hover:bg-orange-100 transition-colors"><Eye className="w-4 h-4" /></LinkArquivo> : <span className="text-gray-400 text-xs">—</span>}</td>
                   <td className="px-4 py-3">
                     <div className="flex gap-1">
                       <button onClick={() => { setEditing(m); setForm({ ano: String(m.ano), area: m.area, descricao: m.descricao ?? '', arquivo_url: m.arquivo_url ?? '', data_elaboracao: m.data_elaboracao ?? '', revisao_prevista: m.revisao_prevista ?? '', status: m.status }); setMapaFile(null); setShowForm(true); }} className="p-1 rounded hover:bg-gray-200 text-gray-400"><Pencil className="w-3.5 h-3.5" /></button>
@@ -2054,9 +2055,9 @@ function MapaRiscoTab({ mapas, onRefresh, toast }: {
               <FLabel>Arquivo do mapa (PDF/imagem)</FLabel>
               <div className="mt-1 space-y-1.5">
                 {form.arquivo_url && (
-                  <a href={form.arquivo_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-orange-600 hover:underline text-sm">
+                  <LinkArquivo href={form.arquivo_url} className="inline-flex items-center gap-1.5 text-orange-600 hover:underline text-sm">
                     <Eye className="w-4 h-4" />Visualizar arquivo atual
-                  </a>
+                  </LinkArquivo>
                 )}
                 <label className="flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-gray-300 cursor-pointer hover:border-orange-400 transition-colors">
                   <Upload className="w-4 h-4 text-gray-400 flex-shrink-0" />
@@ -2146,7 +2147,7 @@ function InformativosTab({ informativos, onRefresh, toast }: {
                   <td className="px-4 py-3 font-medium text-gray-800">{i.titulo}</td>
                   <td className="px-4 py-3 text-gray-600">{i.categoria ?? '—'}</td>
                   <td className="px-4 py-3 text-gray-600">{fmtDate(i.data_publicacao)}</td>
-                  <td className="px-4 py-3">{i.arquivo_url ? <a href={i.arquivo_url} target="_blank" rel="noopener noreferrer" title="Visualizar arquivo" className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-orange-50 text-orange-600 hover:bg-orange-100 transition-colors"><Eye className="w-4 h-4" /></a> : <span className="text-gray-400 text-xs">—</span>}</td>
+                  <td className="px-4 py-3">{i.arquivo_url ? <LinkArquivo href={i.arquivo_url} title="Visualizar arquivo" className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-orange-50 text-orange-600 hover:bg-orange-100 transition-colors"><Eye className="w-4 h-4" /></LinkArquivo> : <span className="text-gray-400 text-xs">—</span>}</td>
                   <td className="px-4 py-3">
                     <div className="flex gap-1">
                       <button onClick={() => { setEditing(i); setForm({ titulo: i.titulo, categoria: i.categoria ?? '', arquivo_url: i.arquivo_url ?? '', data_publicacao: i.data_publicacao ?? '' }); setInfoFile(null); setShowForm(true); }} className="p-1 rounded hover:bg-gray-200 text-gray-400"><Pencil className="w-3.5 h-3.5" /></button>
@@ -2174,9 +2175,9 @@ function InformativosTab({ informativos, onRefresh, toast }: {
               <FLabel>Arquivo do informativo (PDF/imagem)</FLabel>
               <div className="mt-1 space-y-1.5">
                 {form.arquivo_url && (
-                  <a href={form.arquivo_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-orange-600 hover:underline text-sm">
+                  <LinkArquivo href={form.arquivo_url} className="inline-flex items-center gap-1.5 text-orange-600 hover:underline text-sm">
                     <Eye className="w-4 h-4" />Visualizar arquivo atual
-                  </a>
+                  </LinkArquivo>
                 )}
                 <label className="flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-gray-300 cursor-pointer hover:border-orange-400 transition-colors">
                   <Upload className="w-4 h-4 text-gray-400 flex-shrink-0" />

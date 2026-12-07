@@ -9,6 +9,7 @@ import {
   type Brigadista, type PresencaEmerg, type SituacaoPresenca, type Anexo, type TipoAnexo, type Unidade, type StatusEvento,
 } from '@/lib/emergencia';
 import { msgErro } from './emergencia-dados';
+import { LinkArquivo, ImagemArquivo } from '@/components/arquivos';
 
 // Peças de tela comuns às oito telas da Gestão de Emergência (mesmo visual das demais telas do SMS).
 
@@ -322,11 +323,10 @@ export function PainelAnexos({ titulo, anexos, tipos, tipoPadrao, vinculo, pasta
           {anexos.map(a => (
             <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2" data-testid={`anexo-${a.id}`}>
               {ehImagem(a.nome)
-                // eslint-disable-next-line @next/next/no-img-element
-                ? <img src={a.url} alt={a.nome} className="w-10 h-10 object-cover rounded-md border border-slate-200 shrink-0" />
+                ? <ImagemArquivo src={a.url} alt={a.nome} className="w-10 h-10 object-cover rounded-md border border-slate-200 shrink-0" />
                 : <FileText className="w-5 h-5 text-slate-400 shrink-0" />}
               <div className="flex-1 min-w-[160px]">
-                <a href={a.url} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-emerald-700 hover:underline break-all inline-flex items-center gap-1">{a.nome}<ExternalLink className="w-3 h-3 shrink-0" /></a>
+                <LinkArquivo href={a.url} className="text-xs font-semibold text-emerald-700 hover:underline break-all inline-flex items-center gap-1">{a.nome}<ExternalLink className="w-3 h-3 shrink-0" /></LinkArquivo>
                 <p className="text-[11px] text-slate-400">{[a.tipo, tamanhoLegivel(a.tamanho_bytes), a.criado_em ? dataBR(a.criado_em) : ''].filter(Boolean).join(' · ')}</p>
               </div>
               <button type="button" onClick={() => void remover(a)} disabled={removendo === a.id} className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-50" aria-label={`Remover ${a.nome}`} title="Remover da lista"><Trash2 className="w-3.5 h-3.5" /></button>

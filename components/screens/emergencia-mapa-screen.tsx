@@ -11,6 +11,8 @@ import { useCarga, buscarTodas, normalizarMapa, msgErro } from './emergencia-dad
 import {
   INPUT, BTN_PRIMARIO, BTN_SECUNDARIO, BTN_ICONE, Rotulo, Vazio, Carregando, FalhaCarga, BotaoAtualizar, CabecalhoTela, Pills, Modal, BotaoExcluir, type PropsTela,
 } from './emergencia-ui';
+import { ImagemArquivo } from '@/components/arquivos';
+import { urlParaAbrir } from '@/lib/arquivos';
 
 // SMS › Gestão de Emergência › Mapa de Incêndio: plantas com a rota de fuga, saídas de emergência, extintores e hidrantes de cada unidade.
 // As plantas de Macaé vieram do arquivo Mapa de Incêndio.pptm; as de Rio das Ostras entram assim que forem enviadas.
@@ -106,11 +108,14 @@ export default function EmergenciaMapaScreen({ onToast }: PropsTela) {
     }
   };
 
-  const imprimir = () => {
+  const imprimir = async () => {
     if (daUnidade.length === 0) return;
     const pw = window.open('', '_blank');
     if (!pw) { onToast?.('Permita pop-ups para imprimir os mapas.', 'error'); return; }
-    pw.document.write(montarMapasHtml(unidade, daUnidade));
+    // as plantas ficam em pasta privada: cada uma precisa do link temporário antes de montar a página
+    const links = await Promise.all(daUnidade.map(m => urlParaAbrir(m.imagem_url)));
+    if (links.some(l => !l)) { pw.close(); onToast?.('Não foi possível carregar as plantas para imprimir. Tente de novo.', 'error'); return; }
+    pw.document.write(montarMapasHtml(unidade, daUnidade.map((m, i) => ({ ...m, imagem_url: links[i] as string }))));
     pw.document.close();
   };
 
@@ -118,7 +123,7 @@ export default function EmergenciaMapaScreen({ onToast }: PropsTela) {
     <div className="p-4 sm:p-6 space-y-4" data-testid="emerg-mapa-screen">
       <CabecalhoTela titulo="Mapa de Incêndio e Rota de Fuga" sub="Plantas por unidade com saídas de emergência, extintores e hidrantes">
         <BotaoAtualizar carregando={carregando} onClick={() => void carregar()} />
-        <button type="button" onClick={imprimir} disabled={daUnidade.length === 0} className={BTN_SECUNDARIO} data-testid="btn-imprimir-mapas"><Printer className="w-3.5 h-3.5" />Imprimir mapas</button>
+        <button type="button" onClick={() => void imprimir()} disabled={daUnidade.length === 0} className={BTN_SECUNDARIO} data-testid="btn-imprimir-mapas"><Printer className="w-3.5 h-3.5" />Imprimir mapas</button>
         <button type="button" onClick={() => abrir(null)} className={BTN_PRIMARIO} data-testid="btn-nova-planta"><Plus className="w-3.5 h-3.5" />Adicionar planta</button>
       </CabecalhoTela>
 
@@ -135,8 +140,7 @@ export default function EmergenciaMapaScreen({ onToast }: PropsTela) {
                 {daUnidade.map((m, i) => (
                   <div key={m.id} className="bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col" data-testid={`planta-${m.ordem}`}>
                     <button type="button" onClick={() => setVisualizando(i)} className="relative block bg-slate-50 aspect-video group" aria-label={`Ver a planta ${m.nome}`} data-testid={`ver-${m.ordem}`}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={m.imagem_url} alt={m.nome} loading="lazy" className="w-full h-full object-contain" />
+                      <ImagemArquivo src={m.imagem_url} alt={m.nome} loading="lazy" className="w-full h-full object-contain" />
                       <span className="absolute right-2 top-2 p-1.5 rounded-lg bg-white/90 text-slate-600 opacity-0 group-hover:opacity-100 focus:opacity-100"><Maximize2 className="w-3.5 h-3.5" /></span>
                     </button>
                     <div className="flex items-center gap-2 px-3 py-2.5">
@@ -166,8 +170,7 @@ export default function EmergenciaMapaScreen({ onToast }: PropsTela) {
               <button type="button" onClick={() => setVisualizando(v => (v === null ? v : Math.min(daUnidade.length - 1, v + 1)))} disabled={(visualizando ?? 0) >= daUnidade.length - 1} className={BTN_SECUNDARIO} data-testid="planta-proxima">Próxima<ChevronRight className="w-3.5 h-3.5" /></button>
             </div>
           }>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={visto.imagem_url} alt={visto.nome} className="w-full max-h-[68vh] object-contain bg-slate-50 rounded-lg" data-testid="planta-grande" />
+          <ImagemArquivo src={visto.imagem_url} alt={visto.nome} className="w-full max-h-[68vh] min-h-40 object-contain bg-slate-50 rounded-lg" data-testid="planta-grande" />
           {visto.observacoes && <p className="text-xs text-slate-600">{visto.observacoes}</p>}
         </Modal>
       )}

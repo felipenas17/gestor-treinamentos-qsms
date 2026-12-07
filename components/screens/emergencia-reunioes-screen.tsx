@@ -15,6 +15,7 @@ import {
   INPUT, BTN_PRIMARIO, BTN_SECUNDARIO, BTN_ICONE, Tile, TILE_NEUTRO, TILE_VERDE, TILE_AZUL, TILE_ALERTA, Selo, SeloUnidade, Rotulo, Vazio, Carregando, FalhaCarga,
   BotaoAtualizar, CabecalhoTela, Pills, Modal, BotaoExcluir, PainelPresencaEvento, PainelAnexos, COR_EVENTO, type PropsTela,
 } from './emergencia-ui';
+import { LinkArquivo } from '@/components/arquivos';
 
 // SMS › Gestão de Emergência › Reuniões da Brigada: calendário das reuniões (previsto x realizado), pauta, ata no modelo da Brigada
 // para imprimir, presença dos brigadistas e a ata assinada digitalizada. Plano próprio: não altera a Matriz nem o Score.
@@ -251,7 +252,7 @@ export default function EmergenciaReunioesScreen({ onToast }: PropsTela) {
                       <span className="text-[11px] text-slate-500 whitespace-nowrap flex items-center gap-1" title="Arquivos guardados"><Paperclip className="w-3 h-3" />{arqs.length}</span>
                       <Selo classes={atrasada ? 'bg-amber-100 text-amber-700' : COR_EVENTO[NOME_STATUS[r.status]]}>{atrasada ? 'Atrasada' : r.status}</Selo>
                       <div className="flex shrink-0">
-                        {ata && <a href={ata.url} target="_blank" rel="noopener noreferrer" className={BTN_ICONE} title="Abrir a ata assinada" aria-label="Abrir a ata assinada" data-testid={`ata-${r.unidade}-${d}`}><FileText className="w-4 h-4" /></a>}
+                        {ata && <LinkArquivo href={ata.url} className={BTN_ICONE} title="Abrir a ata assinada" aria-label="Abrir a ata assinada" data-testid={`ata-${r.unidade}-${d}`}><FileText className="w-4 h-4" /></LinkArquivo>}
                         <button type="button" onClick={() => imprimirAta(r)} className={BTN_ICONE} title="Imprimir a ata" aria-label="Imprimir a ata" data-testid={`imprimir-${r.unidade}-${d}`}><Printer className="w-4 h-4" /></button>
                         <button type="button" onClick={() => abrir(r)} className={BTN_ICONE} title="Abrir a reunião" aria-label="Abrir a reunião" data-testid={`editar-${r.unidade}-${d}`}><Pencil className="w-4 h-4" /></button>
                       </div>

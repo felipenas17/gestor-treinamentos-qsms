@@ -27,6 +27,7 @@ import {
 import { SstProgram, SstProgramCategory, SstProgramStatus, SstProgramHistoryEntry } from '@/types';
 import { supabase, isSupabaseConfigured, hojeSP } from '@/lib/supabase';
 import { situacaoPrograma } from '@/lib/sst-programas';
+import { LinkArquivo } from '@/components/arquivos';
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
@@ -280,9 +281,9 @@ function ProgramModal({ isOpen, initial, onClose, onSave }: ProgramModalProps) {
               <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-blue-50 border border-blue-200 mb-2">
                 <FileText className="w-4 h-4 text-blue-500 shrink-0" />
                 <span className="flex-1 text-xs text-blue-700 truncate">{fileNameFromUrl(form.file_url)}</span>
-                <a href={form.file_url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800">
+                <LinkArquivo href={form.file_url} className="text-blue-600 hover:text-blue-800">
                   <ExternalLink className="w-3.5 h-3.5" />
-                </a>
+                </LinkArquivo>
                 <button type="button" onClick={() => set('file_url', '')} className="text-red-500 hover:text-red-700">
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -903,15 +904,13 @@ export function SstProgramsScreen({ onToast, onDadosAtualizados }: SstProgramsSc
                 {/* actions: Abrir documento + Editar */}
                 <div className="mt-auto flex gap-2 pt-1">
                   {hasDoc ? (
-                    <a
+                    <LinkArquivo
                       href={p.file_url!}
-                      target="_blank"
-                      rel="noopener noreferrer"
                       className="flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                       Abrir documento
-                    </a>
+                    </LinkArquivo>
                   ) : (
                     <button
                       onClick={() => { setEditTarget(p); setModalOpen(true); }}
@@ -972,15 +971,13 @@ export function SstProgramsScreen({ onToast, onDadosAtualizados }: SstProgramsSc
                       {daysLabel(p.daysUntilExpiry)}
                     </span>
                     {p.file_url && (
-                      <a
+                      <LinkArquivo
                         href={p.file_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
                         className="text-blue-500 hover:text-blue-700 shrink-0"
                         title="Abrir documento"
                       >
                         <ExternalLink className="w-4 h-4" />
-                      </a>
+                      </LinkArquivo>
                     )}
                   </div>
                 );

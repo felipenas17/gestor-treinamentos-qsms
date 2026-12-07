@@ -13,6 +13,7 @@ import {
   NCEffectiveness, NCStatusHistoryEntry, NCAttachment, NCAttachmentType,
 } from '@/types';
 import { fetchNCAttachments, addNCAttachment, deleteNCAttachment } from '@/lib/supabase';
+import { LinkArquivo, ImagemArquivo } from '@/components/arquivos';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -1537,8 +1538,7 @@ function NCTrativasModal({ nc, onClose }: { nc: NonConformity; onClose: () => vo
                   {/* Thumbnail / icon */}
                   <div className="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 bg-slate-100 flex items-center justify-center">
                     {att.type === 'image' ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={att.url} alt={att.filename} className="w-full h-full object-cover" />
+                      <ImagemArquivo src={att.url} alt={att.filename} className="w-full h-full object-cover" />
                     ) : (
                       <span className="text-slate-400">{ATTACH_TYPE_ICON[att.type]}</span>
                     )}
@@ -1560,15 +1560,13 @@ function NCTrativasModal({ nc, onClose }: { nc: NonConformity; onClose: () => vo
                         <Eye className="w-4 h-4" />
                       </button>
                     )}
-                    <a
+                    <LinkArquivo
                       href={att.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
                       className="p-1.5 rounded-lg hover:bg-blue-50 text-slate-400 hover:text-blue-600 transition-colors"
                       title="Abrir / baixar"
                     >
                       <Download className="w-4 h-4" />
-                    </a>
+                    </LinkArquivo>
                     <button
                       onClick={() => handleDelete(att.id)}
                       disabled={deletingId === att.id}
@@ -1602,11 +1600,10 @@ function NCTrativasModal({ nc, onClose }: { nc: NonConformity; onClose: () => vo
           onClick={() => setPreview(null)}
         >
           <div className="relative max-w-4xl max-h-full">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <ImagemArquivo
               src={preview.url}
               alt={preview.filename}
-              className="max-w-full max-h-[85vh] rounded-xl shadow-2xl object-contain"
+              className="max-w-full max-h-[85vh] min-h-24 min-w-24 rounded-xl shadow-2xl object-contain"
             />
             <button
               onClick={() => setPreview(null)}

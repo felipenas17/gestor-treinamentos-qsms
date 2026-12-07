@@ -10,6 +10,7 @@ import {
   AuditoriaPlano, AuditoriaRelatorio, NORMAS, NORMA_STYLE, UNIDADES, AUDITOR_PADRAO,
   hojeLocal, fmtDate, fmtPeriodo, fmtSize, safeFileName, msgErro, fimEfetivo,
 } from '@/lib/auditoria-interna';
+import { LinkArquivo } from '@/components/arquivos';
 
 // ── Supabase ─────────────────────────────────────────────────────────────────
 const BUCKET = 'auditoria-relatorios';
@@ -105,14 +106,12 @@ function extensao(nome: string) {
 
 function ArquivoButton({ url }: { url: string }) {
   return (
-    <a
+    <LinkArquivo
       href={url}
-      target="_blank"
-      rel="noopener noreferrer"
       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/30 text-rose-200 text-xs font-medium transition-colors"
     >
       <ExternalLink size={13} /> Abrir relatório
-    </a>
+    </LinkArquivo>
   );
 }
 

@@ -5,6 +5,7 @@ import { SignatureModal } from '@/components/modals/signature-modal';
 import { Check, Search, Plus, Eye, Printer, CheckCircle2, Clock, AlertTriangle, X, Paperclip, ExternalLink } from 'lucide-react';
 import { TrainingRecord } from '@/types';
 import { supabase } from '@/lib/supabase';
+import { LinkArquivo } from '@/components/arquivos';
 
 export interface CertificateRecord {
   id: string; employeeName: string; employeeCpf: string; employeeSignature?: string; sector: string;
@@ -419,17 +420,17 @@ export function CertificatesScreen({
                   </>}
                   {c.type==='normativo'&&<>
                     {c.certificateFileUrl
-                      ? <a href={c.certificateFileUrl} target="_blank" rel="noopener noreferrer" title="Ver PDF do certificado" className="p-1.5 rounded-lg border border-slate-200 hover:bg-blue-50 hover:border-blue-300 text-slate-500 hover:text-blue-600"><Eye className="w-3.5 h-3.5"/></a>
+                      ? <LinkArquivo href={c.certificateFileUrl} title="Ver PDF do certificado" className="p-1.5 rounded-lg border border-slate-200 hover:bg-blue-50 hover:border-blue-300 text-slate-500 hover:text-blue-600"><Eye className="w-3.5 h-3.5"/></LinkArquivo>
                       : <button onClick={()=>{setAttachTargetId(c.id);attachInputRef.current?.click();}} title="Anexar PDF" className="p-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-600"><Paperclip className="w-3.5 h-3.5"/></button>
                     }
                     {c.certificateFileUrl&&(
-                      <a href={c.certificateFileUrl} target="_blank" rel="noopener noreferrer" title="Imprimir PDF" className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-500"><Printer className="w-3.5 h-3.5"/></a>
+                      <LinkArquivo href={c.certificateFileUrl} title="Imprimir PDF" className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-500"><Printer className="w-3.5 h-3.5"/></LinkArquivo>
                     )}
                     {c.certificateFileUrl&&(
-                      <a href={c.certificateFileUrl} target="_blank" rel="noopener noreferrer" title="Ver arquivo"
+                      <LinkArquivo href={c.certificateFileUrl} title="Ver arquivo"
                         className="p-1.5 rounded-lg border border-teal-200 bg-teal-50 hover:bg-teal-100 text-teal-600">
                         <ExternalLink className="w-3.5 h-3.5"/>
-                      </a>
+                      </LinkArquivo>
                     )}
                   </>}
                 </div></td>

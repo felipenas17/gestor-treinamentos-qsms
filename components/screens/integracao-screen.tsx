@@ -12,6 +12,7 @@ import {
   type BaseIntegracao, type StatusTurma, type TurmaIntegracao, type ParticipanteIntegracao, type MaterialIntegracao,
   type FormularioIntegracao, type SecaoIntegracao, type ConteudoIntegracao, type SituacaoColaborador,
 } from '@/lib/integracao';
+import { LinkArquivo } from '@/components/arquivos';
 
 // Treinamentos › Integração: turmas de integração de novos colaboradores, lista de presença (FOR 620 01) para imprimir,
 // material dos decks (Macaé e RDO) e a situação de cada colaborador. Não altera a Matriz de Treinamentos nem o Score.
@@ -256,7 +257,7 @@ function ModalTurma({ turma, partes, colaboradores, formulario, conteudo, saving
             {turma ? (
               <div className="flex flex-wrap items-center gap-2">
                 {turma.lista_url ? (
-                  <a href={turma.lista_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline" data-testid="link-lista"><FileText className="w-3.5 h-3.5" />{turma.lista_nome ?? 'Abrir lista assinada'}<ExternalLink className="w-3 h-3" /></a>
+                  <LinkArquivo href={turma.lista_url} className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline" data-testid="link-lista"><FileText className="w-3.5 h-3.5" />{turma.lista_nome ?? 'Abrir lista assinada'}<ExternalLink className="w-3 h-3" /></LinkArquivo>
                 ) : (
                   <span className={`text-xs ${turma.status === 'Realizada' ? 'text-amber-700' : 'text-slate-500'}`}>{turma.status === 'Realizada' ? 'Turma realizada, mas a lista assinada ainda não foi anexada.' : 'Depois da turma, anexe aqui a lista assinada (foto ou PDF).'}</span>
                 )}
@@ -340,7 +341,7 @@ function CartaoMaterial({ m, trabalhando, onTrocar }: { m: MaterialIntegracao; t
       <div className="grid sm:grid-cols-2 gap-3">
         <div className="border border-slate-200 rounded-lg p-3 space-y-2">
           <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">PDF (para abrir no navegador)</p>
-          {m.pdf_url ? <a href={m.pdf_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline break-all" data-testid={`abrir-pdf-${m.base}`}><FileText className="w-3.5 h-3.5 shrink-0" />{m.pdf_nome ?? 'Abrir PDF'}<ExternalLink className="w-3 h-3 shrink-0" /></a>
+          {m.pdf_url ? <LinkArquivo href={m.pdf_url} className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline break-all" data-testid={`abrir-pdf-${m.base}`}><FileText className="w-3.5 h-3.5 shrink-0" />{m.pdf_nome ?? 'Abrir PDF'}<ExternalLink className="w-3 h-3 shrink-0" /></LinkArquivo>
             : <p className="text-xs text-slate-400">Nenhum PDF enviado.</p>}
           <p className="text-[10px] text-slate-400">Atualizado em {data(m.pdf_atualizado_em)}</p>
           <input ref={pdf} type="file" accept=".pdf,application/pdf" className="hidden" data-testid={`input-${idPdf}`} onChange={e => { const f = e.target.files?.[0]; if (f) onTrocar(m.base, 'pdf', f); e.target.value = ''; }} />
@@ -350,7 +351,7 @@ function CartaoMaterial({ m, trabalhando, onTrocar }: { m: MaterialIntegracao; t
         </div>
         <div className="border border-slate-200 rounded-lg p-3 space-y-2">
           <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">PPTX (arquivo original)</p>
-          {m.pptx_url ? <a href={m.pptx_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline break-all" data-testid={`baixar-pptx-${m.base}`}><Presentation className="w-3.5 h-3.5 shrink-0" />{m.pptx_nome ?? 'Baixar PPTX'}<ExternalLink className="w-3 h-3 shrink-0" /></a>
+          {m.pptx_url ? <LinkArquivo href={m.pptx_url} className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline break-all" data-testid={`baixar-pptx-${m.base}`}><Presentation className="w-3.5 h-3.5 shrink-0" />{m.pptx_nome ?? 'Baixar PPTX'}<ExternalLink className="w-3 h-3 shrink-0" /></LinkArquivo>
             : <p className="text-xs text-slate-400">Nenhum PPTX enviado.</p>}
           <p className="text-[10px] text-slate-400">Atualizado em {data(m.pptx_atualizado_em)}</p>
           <input ref={pptx} type="file" accept=".pptx,.ppt,application/vnd.openxmlformats-officedocument.presentationml.presentation" className="hidden" data-testid={`input-${idPptx}`} onChange={e => { const f = e.target.files?.[0]; if (f) onTrocar(m.base, 'pptx', f); e.target.value = ''; }} />
@@ -760,7 +761,7 @@ export default function IntegracaoScreen({ onToast }: Props) {
                         <td className="px-3 py-3 whitespace-nowrap">{ps.length === 0 ? <span className="text-slate-400">—</span> : <>{ps.length} {t.status === 'Realizada' ? <span className="text-slate-400">({pres} presentes)</span> : null}</>}</td>
                         <td className="px-3 py-3 whitespace-nowrap">{formatarDuracao(t.duracao_minutos)}</td>
                         <td className="px-3 py-3 whitespace-nowrap">
-                          {t.lista_url ? <a href={t.lista_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline"><CheckCircle2 className="w-3.5 h-3.5" />Anexada</a>
+                          {t.lista_url ? <LinkArquivo href={t.lista_url} className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline"><CheckCircle2 className="w-3.5 h-3.5" />Anexada</LinkArquivo>
                             : t.status === 'Realizada' ? <Selo classes="bg-amber-100 text-amber-700">Pendente</Selo> : <span className="text-slate-400">—</span>}
                         </td>
                         <td className="px-3 py-3"><Selo classes={COR_STATUS[t.status]}>{t.status}</Selo></td>
