@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import { clienteSupabase } from '@/lib/supabase';
 import {
   Handshake, Plus, Edit2, Trash2, ChevronDown, ChevronUp,
   ClipboardList, History, X, Save, Search, FileCheck2,
@@ -9,8 +9,6 @@ import {
 } from 'lucide-react';
 
 // ── Supabase ─────────────────────────────────────────────────────────────────
-const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface ParteInteressada {
@@ -115,7 +113,7 @@ function RiscoField({ label, value }: { label: string; value: string | null | un
 
 // ── Component ─────────────────────────────────────────────────────────────────
 export default function PartesInteressadas() {
-  const [supabase] = useState(() => createClient(SB_URL, SB_KEY));
+  const [supabase] = useState(() => clienteSupabase());
   const [activeTab, setActiveTab] = useState<Tab>('partes');
   const [partes,    setPartes]    = useState<ParteInteressada[]>([]);
   const [revisoes,  setRevisoes]  = useState<ParteRevisao[]>([]);

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { X, Sparkles, Loader2, FileText, CheckCircle2 } from 'lucide-react';
 import { Procedure, Sector } from '@/types';
+import { fetchAutenticado } from '@/lib/supabase';
 
 interface NewProcedureAiModalProps {
   isOpen: boolean;
@@ -32,7 +33,7 @@ export function NewProcedureAiModal({
     setError(null);
 
     try {
-      const res = await fetch('/api/gemini/generate-procedure', {
+      const res = await fetchAutenticado('/api/gemini/generate-procedure', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -1,13 +1,101 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { MatrizDados, MatrizDoc, MatrizRegistro, MatrizRegra } from '@/lib/matriz-documentos';
 import type { SstProgram } from '@/types';
+import { nivelNoModulo, type Acesso } from '@/lib/acesso';
+import { TABELA_ESCRITA } from '@/lib/acesso-tabelas';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
+// ─── Guarda de edição (aviso na tela) ───────────────────────────────────────
+// Quem manda é o banco (RLS). Esta guarda só impede que um "salvar" de quem está em modo
+// Somente visualização pareça ter dado certo: o banco, ao negar um UPDATE/DELETE, responde
+// "0 linhas" sem erro, e a tela ficaria mostrando um dado que não foi gravado.
+let acessoAtual: Acesso | null = null;
+
+/** Chamado pelo porteiro do portal quando a pessoa entra/sai ou o Administrador muda o acesso. */
+export function definirAcessoAtual(a: Acesso | null) {
+  acessoAtual = a;
+}
+
+export function podeEscreverNaTabela(tabela: string): boolean {
+  if (!acessoAtual) return true; // sem sessão (rotas do servidor, links públicos): o banco decide
+  const modulos = TABELA_ESCRITA[tabela];
+  if (!modulos) return true; // tabela fora do mapa: o banco decide
+  return modulos.some((m) => nivelNoModulo(acessoAtual as Acesso, m) === 'editar');
+}
+
+export const MSG_SOMENTE_LEITURA = 'Somente visualização: você não tem permissão para alterar dados neste módulo.';
+
+function respostaBloqueada() {
+  const resultado = {
+    data: null, count: null, status: 403, statusText: 'Forbidden',
+    error: { message: MSG_SOMENTE_LEITURA, details: '', hint: '', code: '42501', name: 'PostgrestError' },
+  };
+  // Imita o construtor de consultas: aceita .select().single().eq()... e vira a resposta no await
+  const cadeia: unknown = new Proxy(function () {}, {
+    get(_alvo, prop) {
+      if (prop === 'then') return (ok: (v: unknown) => unknown, nok?: (e: unknown) => unknown) => Promise.resolve(resultado).then(ok, nok);
+      return () => cadeia;
+    },
+    apply() { return cadeia; },
+  });
+  return cadeia;
+}
+
+const OPERACOES_ESCRITA = new Set(['insert', 'update', 'upsert', 'delete']);
+
+function comGuardaDeEdicao(cliente: SupabaseClient): SupabaseClient {
+  return new Proxy(cliente, {
+    get(alvo, prop) {
+      const valor = Reflect.get(alvo, prop);
+      if (prop === 'from') {
+        return (tabela: string) => {
+          const consulta = alvo.from(tabela);
+          if (podeEscreverNaTabela(tabela)) return consulta;
+          return new Proxy(consulta, {
+            get(q, p) {
+              if (typeof p === 'string' && OPERACOES_ESCRITA.has(p)) return () => respostaBloqueada();
+              const v = Reflect.get(q, p);
+              return typeof v === 'function' ? v.bind(q) : v;
+            },
+          });
+        };
+      }
+      return typeof valor === 'function' ? valor.bind(alvo) : valor;
+    },
+  });
+}
+
+/** fetch para as rotas /api/* protegidas: anexa o token de login do usuário. */
+export async function fetchAutenticado(input: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers);
+  try {
+    const { data } = (await supabase?.auth.getSession()) ?? { data: null };
+    const token = data?.session?.access_token;
+    if (token) headers.set('Authorization', `Bearer ${token}`);
+  } catch { /* sem sessão: a rota responde 401 */ }
+  return fetch(input, { ...init, headers });
+}
+
+// Cliente ÚNICO do portal: todas as telas usam este mesmo cliente, para que a
+// sessão de login (e-mail/senha) valha em qualquer parte do app.
 export const supabase = (supabaseUrl && supabaseAnonKey)
-  ? createClient(supabaseUrl, supabaseAnonKey)
+  ? comGuardaDeEdicao(createClient(supabaseUrl, supabaseAnonKey, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false,
+        storageKey: 'tiger-sgi-auth',
+      },
+    }))
   : null;
+
+/** Mesmo cliente de `supabase`, já sem o `null` (para telas que sempre rodam com o banco configurado). */
+export function clienteSupabase(): SupabaseClient {
+  if (!supabase) throw new Error('Supabase não configurado');
+  return supabase;
+}
 
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
 
@@ -95,20 +183,61 @@ export async function insertTraining(payload: {
   return data;
 }
 
-export async function generateAssessmentLink(assessmentId: string, employeeId?: string) {
-  if (!supabase) return null;
+/**
+ * Gera (ou reaproveita) o link público da prova. Roda no navegador de quem está logado:
+ * o banco só deixa quem edita Treinamentos criar o link. Só avaliação aprovada (Ativa) tem link.
+ */
+export async function gerarLinkProva(
+  assessmentId: string,
+  employeeId?: string | null
+): Promise<{ tokenUuid: string; reused?: boolean } | { erro: string }> {
+  if (!supabase) {
+    // Sem Supabase configurado (modo de demonstração): link de mentira para testes
+    return { tokenUuid: `mock-${assessmentId.slice(0, 8)}-${Date.now()}` };
+  }
+
+  const { data: avaliacao, error: avErr } = await supabase
+    .from('assessments')
+    .select('id, status, max_attempts')
+    .eq('id', assessmentId)
+    .maybeSingle();
+  if (avErr) { console.error('gerarLinkProva:', avErr); return { erro: 'Erro ao gerar link' }; }
+  if (!avaliacao) return { erro: 'Avaliação não encontrada' };
+  if (avaliacao.status !== 'Ativa') return { erro: 'Aprove a avaliação antes de gerar links' };
+
+  // Um único limite de tentativas em todo o sistema: o da própria avaliação (padrão 2)
+  const maxUses = avaliacao.max_attempts && avaliacao.max_attempts > 0 ? avaliacao.max_attempts : 2;
+
+  // Link individual já válido e com tentativas sobrando: devolve o mesmo (não cria duplicado)
+  if (employeeId) {
+    const { data: existente } = await supabase
+      .from('assessment_links')
+      .select('token_uuid, uses_count, max_uses')
+      .eq('assessment_id', assessmentId)
+      .eq('employee_id', employeeId)
+      .eq('is_active', true)
+      .gt('expires_at', new Date().toISOString())
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (existente && (existente.uses_count ?? 0) < (existente.max_uses ?? maxUses)) {
+      return { tokenUuid: existente.token_uuid, reused: true };
+    }
+  }
+
   const { data, error } = await supabase
     .from('assessment_links')
     .insert({
       assessment_id: assessmentId,
       employee_id: employeeId || null,
       expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-      max_uses: 2, // 2 tentativas (alinhado com API route e max_attempts da avaliação)
+      max_uses: maxUses,
+      is_active: true,
     })
     .select('token_uuid')
     .single();
-  if (error) { console.error('generateAssessmentLink:', error); return null; }
-  return data?.token_uuid;
+  if (error || !data) { console.error('gerarLinkProva:', error); return { erro: 'Erro ao gerar link' }; }
+  return { tokenUuid: data.token_uuid };
 }
 
 // ─── Employees ──────────────────────────────────────────────────────────────

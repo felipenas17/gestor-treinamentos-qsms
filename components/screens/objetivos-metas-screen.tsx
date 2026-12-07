@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import { clienteSupabase } from '@/lib/supabase';
 import {
   Target, Plus, Edit2, Trash2, ChevronDown, ChevronUp,
   ClipboardList, History, X, Save, Calendar, User,
@@ -10,8 +10,6 @@ import {
 } from 'lucide-react';
 
 // ── Supabase ─────────────────────────────────────────────────────────────────
-const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface ObjetivoMeta {
@@ -89,7 +87,7 @@ const EMPTY_FORM: Omit<ObjetivoMeta, 'id' | 'created_at' | 'updated_at'> = {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 export default function ObjetivosMetas() {
-  const [supabase] = useState(() => createClient(SB_URL, SB_KEY));
+  const [supabase] = useState(() => clienteSupabase());
   const [activeTab, setActiveTab]   = useState<Tab>('objetivos');
   const [anoFiltro, setAnoFiltro]   = useState(new Date().getFullYear());
   const [objetivos, setObjetivos]   = useState<ObjetivoMeta[]>([]);

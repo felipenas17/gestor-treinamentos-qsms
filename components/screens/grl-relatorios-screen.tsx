@@ -1,15 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import { clienteSupabase } from '@/lib/supabase';
 import {
   Scale, Plus, Edit2, Trash2, X, Save, FileText, ExternalLink,
   Upload, AlertCircle, RefreshCw, MapPin, CalendarDays, Layers,
 } from 'lucide-react';
 
 // ── Supabase ─────────────────────────────────────────────────────────────────
-const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 const BUCKET = 'grl-relatorios';
 const MAX_BYTES = 50 * 1024 * 1024; // limite do bucket
 
@@ -104,7 +102,7 @@ function PdfButton({ url }: { url: string }) {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 export default function GrlRelatorios() {
-  const [supabase] = useState(() => createClient(SB_URL, SB_KEY));
+  const [supabase] = useState(() => clienteSupabase());
   const [relatorios, setRelatorios] = useState<GrlRelatorio[]>([]);
   const [loading,    setLoading]    = useState(false);
   const [saving,     setSaving]     = useState(false);

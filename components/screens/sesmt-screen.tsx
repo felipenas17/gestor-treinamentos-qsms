@@ -1,7 +1,8 @@
 'use client';
 
 import { Fragment, useState } from 'react';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { clienteSupabase } from '@/lib/supabase';
 import {
   Stethoscope, Plus, Edit2, Trash2, X, Save, AlertCircle, RefreshCw, ChevronDown, ChevronUp,
   Paperclip, Upload, ExternalLink, FileText, Users, Info,
@@ -15,8 +16,6 @@ import { SITE_NOME, MIME_POR_EXT, ACCEPT_ANEXOS, extensao } from '@/lib/incident
 import { hojeLocal, fmtDate, fmtSize, safeFileName, msgErro } from '@/lib/auditoria-interna';
 import { validarAnexo } from '@/components/screens/sms-anexos-panel';
 
-const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 const URL_VALIDADE_S = 60 * 60; // links assinados valem 1 hora
 
 interface Props {
@@ -91,7 +90,7 @@ function Aplicavel({ s }: { s: Pick<Sesmt, 'grau_risco' | 'num_funcionarios' | '
 }
 
 export default function SesmtScreen({ onToast }: Props) {
-  const [supabase] = useState(() => createClient(SB_URL, SB_KEY));
+  const [supabase] = useState(() => clienteSupabase());
 
   const [linhas, setLinhas] = useState<Sesmt[]>([]);
   const [evidencias, setEvidencias] = useState<SesmtEvidencia[]>([]);

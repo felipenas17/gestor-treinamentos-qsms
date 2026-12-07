@@ -3,6 +3,7 @@
 import React from 'react';
 import { Menu } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { MenuUsuario } from '@/components/auth/menu-usuario';
 
 interface HeaderProps {
   currentTab: string;
@@ -74,6 +75,8 @@ export function Header({
       // SMS / Gestão Ambiental
       case 'indicadores-ambientais': return 'Indicadores Ambientais — ISO 14001';
       case 'residuos-ete':       return 'Resíduos / ETE — NBR 10004 · CONAMA';
+      // Administração
+      case 'usuarios':           return 'Usuários e Acessos — Convites, Perfis e Registro de Atividades';
       default:                   return 'SGI — Sistema de Gestão Integrado';
     }
   };
@@ -134,6 +137,7 @@ export function Header({
       // SMS / Gestão Ambiental
       case 'indicadores-ambientais': return 'SMS / Gestão Ambiental / Indicadores';
       case 'residuos-ete':       return 'SMS / Gestão Ambiental / Resíduos · ETE';
+      case 'usuarios':           return 'Administração / Usuários e Acessos';
       default:                   return 'Tiger Rentank / QSMS';
     }
   };
@@ -172,22 +176,8 @@ export function Header({
 
         <ThemeToggle />
 
-        {/* Perfil */}
-        <div className="flex items-center gap-2.5 pl-2 border-l border-slate-200">
-          <div className="w-8 h-8 rounded-full overflow-hidden bg-slate-200 border border-slate-300 shrink-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/avatar_engineer.svg"
-              alt="Luiz Felipe"
-              className="w-full h-full object-cover"
-              onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
-            />
-          </div>
-          <div className="hidden md:block min-w-0">
-            <p className="text-xs font-semibold text-slate-800 truncate leading-tight">Luiz Felipe</p>
-            <p className="text-[11px] text-slate-500 truncate leading-tight">Analista QSMS</p>
-          </div>
-        </div>
+        {/* Quem está logado + Sair */}
+        <MenuUsuario />
       </div>
     </header>
   );

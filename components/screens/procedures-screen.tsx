@@ -1,7 +1,7 @@
 'use client';
 import { NewProcedureModal } from '@/components/modals/new-procedure-modal';
 import { EditProcedureModal } from '@/components/modals/edit-procedure-modal';
-import { saveProcedure, saveAssessmentDraft } from '@/lib/supabase';
+import { saveProcedure, saveAssessmentDraft, fetchAutenticado } from '@/lib/supabase';
 
 import React, { useState, useMemo } from 'react';
 import {
@@ -49,7 +49,7 @@ export function ProceduresScreen({
       // Gera avaliação automaticamente em background (sem bloquear o fluxo)
       (async () => {
         try {
-          const res = await fetch('/api/gemini/generate-questions', {
+          const res = await fetchAutenticado('/api/gemini/generate-questions', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({

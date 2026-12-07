@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { clienteSupabase } from '@/lib/supabase';
 import {
   Gauge, LayoutDashboard, ClipboardCheck, ListChecks, BookOpen, RefreshCw, Loader2, AlertCircle, Plus, Search, Edit2, Copy, ChevronRight,
 } from 'lucide-react';
@@ -16,8 +17,6 @@ import {
   COR_STATUS, DetalheIndicador, PilulaAcao, PilulaEnvio, PilulaStatus, PilulaTendencia, VariacaoTri,
 } from '@/components/screens/indicadores-detalhe';
 
-const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
 interface Props {
   onToast?: (msg: string, type?: 'success' | 'error') => void;
@@ -154,7 +153,7 @@ function CardIndicador({ ind, resumo, envio, onAbrir }: {
 type ModalEnvio = { indId: string; tri: number };
 
 export function IndicadoresScreen({ onToast, onNavigate }: Props) {
-  const [sb] = useState<SupabaseClient>(() => createClient(SB_URL, SB_KEY));
+  const [sb] = useState<SupabaseClient>(() => clienteSupabase());
   const [inds, setInds] = useState<Indicador[]>([]);
   const [resultados, setResultados] = useState<Resultado[]>([]);
   const [analises, setAnalises] = useState<Analise[]>([]);

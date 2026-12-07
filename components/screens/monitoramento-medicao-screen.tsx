@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import { clienteSupabase } from '@/lib/supabase';
 import {
   Ruler, RefreshCw, Loader2, AlertCircle, Plus, Search, Edit2, ChevronRight, History, X, Save, Trash2, ClipboardList, Ban, Link2Off,
 } from 'lucide-react';
@@ -17,8 +17,6 @@ import {
 import { PilulaStatus, PilulaTendencia } from '@/components/screens/indicadores-detalhe';
 import { msgErro } from '@/lib/auditoria-interna';
 
-const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
 interface Props {
   onToast?: (msg: string, type?: 'success' | 'error') => void;
@@ -325,7 +323,7 @@ function ModalRevisao({ rev, saving, erro, onClose, onSalvar }: {
 
 // ─── tela ───────────────────────────────────────────────────────────────────
 export default function MonitoramentoMedicaoScreen({ onToast, onNavigate }: Props) {
-  const [sb] = useState(() => createClient(SB_URL, SB_KEY));
+  const [sb] = useState(() => clienteSupabase());
   const [hoje] = useState(() => hojeSP());
   const ano = Number(hoje.slice(0, 4));
 

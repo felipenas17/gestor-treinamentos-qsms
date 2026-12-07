@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import { clienteSupabase } from '@/lib/supabase';
 import {
   ClipboardCheck, Plus, Edit2, Trash2, X, Save, AlertCircle, RefreshCw,
   MapPin, User, Users, CalendarDays, ChevronLeft, ChevronRight, FileText,
@@ -14,8 +14,6 @@ import {
 } from '@/lib/auditoria-interna';
 
 // ── Supabase ─────────────────────────────────────────────────────────────────
-const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
 interface Props {
   /** Abre outra tela do sistema (Relatório da Auditoria, Plano Geral Anual). */
@@ -66,7 +64,7 @@ function cmpPlano(a: AuditoriaPlano, b: AuditoriaPlano) {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 export default function AuditoriaPlanoScreen({ onNavigate }: Props) {
-  const [supabase] = useState(() => createClient(SB_URL, SB_KEY));
+  const [supabase] = useState(() => clienteSupabase());
   const [hoje] = useState(hojeLocal);
 
   const [planos, setPlanos] = useState<AuditoriaPlano[]>([]);

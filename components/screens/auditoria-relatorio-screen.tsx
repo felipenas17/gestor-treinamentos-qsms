@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import { clienteSupabase } from '@/lib/supabase';
 import {
   FileText, Plus, Edit2, Trash2, X, Save, AlertCircle, RefreshCw, MapPin,
   User, Users, CalendarDays, ExternalLink, Upload, ClipboardCheck, Hourglass,
@@ -12,8 +12,6 @@ import {
 } from '@/lib/auditoria-interna';
 
 // ── Supabase ─────────────────────────────────────────────────────────────────
-const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 const BUCKET = 'auditoria-relatorios';
 const MAX_BYTES = 50 * 1024 * 1024; // limite do bucket
 
@@ -120,7 +118,7 @@ function ArquivoButton({ url }: { url: string }) {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 export default function AuditoriaRelatorioScreen({ onNavigate }: Props) {
-  const [supabase] = useState(() => createClient(SB_URL, SB_KEY));
+  const [supabase] = useState(() => clienteSupabase());
   const [hoje] = useState(hojeLocal);
 
   const [relatorios, setRelatorios] = useState<AuditoriaRelatorio[]>([]);

@@ -1,15 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { clienteSupabase } from '@/lib/supabase';
 import { FileText, Upload, Trash2, RefreshCw, ExternalLink, FileSpreadsheet, File as FileIcon } from 'lucide-react';
 import {
   SmsAnexo, CATEGORIAS_ANEXO, ACCEPT_ANEXOS, BUCKET_ANEXOS, MAX_ANEXO_BYTES, MIME_POR_EXT,
   extensao, ehImagem, fmtSize, safeFileName, msgErro,
 } from '@/lib/incidentes';
 
-const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 const URL_VALIDADE_S = 60 * 60; // links assinados valem 1 hora
 
 type Cliente = SupabaseClient;
@@ -63,7 +62,7 @@ function IconeArquivo({ nome }: { nome: string }) {
 }
 
 export default function SmsAnexosPanel({ dono, categorias = CATEGORIAS_ANEXO, categoriaPadrao, onChange, onError }: Props) {
-  const [supabase] = useState(() => createClient(SB_URL, SB_KEY));
+  const [supabase] = useState(() => clienteSupabase());
   const [anexos, setAnexos] = useState<SmsAnexo[]>([]);
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);

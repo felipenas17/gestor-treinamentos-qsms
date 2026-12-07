@@ -21,11 +21,9 @@ import {
   Search,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
-import { createClient } from '@supabase/supabase-js';
+import { clienteSupabase } from '@/lib/supabase';
 import { Assessment, Employee, Procedure, TrainingRecord } from '@/types';
 
-const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
 /** Link individual mais recente de um colaborador para a avaliação aberta. */
 interface EmpLink {
@@ -75,7 +73,7 @@ export function AssessmentsScreen({
   const [employeeSearch, setEmployeeSearch] = useState('');
   const [generatingEmpLink, setGeneratingEmpLink] = useState<string | null>(null); // employee id
   const [empLinksCopied, setEmpLinksCopied] = useState<Record<string, string>>({}); // employeeId → token
-  const [supabase] = useState(() => createClient(SB_URL, SB_KEY));
+  const [supabase] = useState(() => clienteSupabase());
   const [empLinks, setEmpLinks] = useState<Record<string, EmpLink>>({}); // employeeId → link mais recente
   const [loadingLinks, setLoadingLinks] = useState(false);
   const [linksErro, setLinksErro] = useState<string | null>(null);

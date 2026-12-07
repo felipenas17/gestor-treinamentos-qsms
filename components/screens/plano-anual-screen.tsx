@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import { clienteSupabase } from '@/lib/supabase';
 import {
   CalendarDays, ChevronLeft, ChevronRight, Plus, Trash2, X, Save,
   AlertCircle, RefreshCw, MapPin, User, CheckCircle2, Clock, XCircle,
@@ -9,8 +9,6 @@ import {
 } from 'lucide-react';
 
 // ── Supabase ─────────────────────────────────────────────────────────────────
-const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 // Evento = item exibido no calendário. Vem de duas fontes:
@@ -193,7 +191,7 @@ function StatusIcon({ status, size = 12 }: { status: string; size?: number }) {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 export default function PlanoAnual({ onNavigate }: PlanoAnualProps) {
-  const [supabase] = useState(() => createClient(SB_URL, SB_KEY));
+  const [supabase] = useState(() => clienteSupabase());
   const [hojeIso] = useState(hojeLocal);
 
   const [eventos, setEventos] = useState<Evento[]>([]);

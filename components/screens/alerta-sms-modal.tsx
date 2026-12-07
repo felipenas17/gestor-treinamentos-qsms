@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import { clienteSupabase } from '@/lib/supabase';
 import { Megaphone, X, Save, RefreshCw, Upload } from 'lucide-react';
 import {
   AlertaSms, Incidente, TIPOS_ALERTA, EMISSOR_PADRAO, NUMERO_RE, ACCEPT_ANEXOS,
@@ -9,8 +9,6 @@ import {
 } from '@/lib/incidentes';
 import SmsAnexosPanel, { enviarAnexo, validarAnexo } from '@/components/screens/sms-anexos-panel';
 
-const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
 interface Props {
   /** null = alerta novo. */
@@ -42,7 +40,7 @@ interface FormState {
 const CAMPO = 'w-full bg-slate-800 border border-slate-700/60 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-600';
 
 export default function AlertaSmsModal({ editing, incidenteBase, incidentes, alertas, onClose, onSaved }: Props) {
-  const [supabase] = useState(() => createClient(SB_URL, SB_KEY));
+  const [supabase] = useState(() => clienteSupabase());
   const [hoje] = useState(hojeLocal);
 
   const numeros = alertas.map(a => a.numero);

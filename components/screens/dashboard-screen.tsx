@@ -28,6 +28,7 @@ import {
   ComplianceStatus 
 } from '@/types';
 import type { ComplianceDelta } from '@/lib/supabase';
+import { fetchAutenticado } from '@/lib/supabase';
 
 interface DashboardScreenProps {
   metrics: DashboardMetrics;
@@ -69,7 +70,7 @@ export function DashboardScreen({
     setAssistantLoading(true);
 
     try {
-      const res = await fetch('/api/gemini/assistant', {
+      const res = await fetchAutenticado('/api/gemini/assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

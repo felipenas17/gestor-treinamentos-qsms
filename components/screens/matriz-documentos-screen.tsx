@@ -1,7 +1,8 @@
 'use client';
 
 import { Fragment, useCallback, useMemo, useState, type ReactNode } from 'react';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { clienteSupabase } from '@/lib/supabase';
 import {
   FileCheck2, LayoutDashboard, Plus, Search, ChevronDown, ChevronRight, Edit2, Trash2, MapPin, RefreshCw,
   ExternalLink, AlertCircle, BookOpen, Loader2, Info, GitCompare, Save,
@@ -18,8 +19,6 @@ import {
   type DocForm, type RegistroForm,
 } from '@/components/screens/matriz-documentos-modais';
 
-const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
 interface Props {
   onToast?: (msg: string, type?: 'success' | 'error') => void;
@@ -888,7 +887,7 @@ const ABAS: { id: Aba; label: string }[] = [
 ];
 
 export function MatrizDocumentosScreen({ onToast, onNavigate, onDadosAtualizados }: Props) {
-  const [sb] = useState<SupabaseClient>(() => createClient(SB_URL, SB_KEY));
+  const [sb] = useState<SupabaseClient>(() => clienteSupabase());
   const [docs, setDocs] = useState<MatrizDoc[]>([]);
   const [registros, setRegistros] = useState<MatrizRegistro[]>([]);
   const [regras, setRegras] = useState<MatrizRegra[]>([]);

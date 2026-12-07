@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
 import { gerarComGemini } from "@/lib/gemini-model";
+import { exigirLogin, urlDoStoragePropria } from "@/lib/api-auth";
 
 /** Strip markdown code fences Gemini sometimes wraps around JSON */
 function extractJSON(raw: string): string {
@@ -223,11 +224,16 @@ function mockQuestions(promptText: string, procedureCode: string, procedureName:
 }
 
 export async function POST(req: NextRequest) {
+  const auth = await exigirLogin(req, ["treinamentos", "processos"]);
+  if (!auth.ok) return auth.resposta;
   try {
     const { promptText, procedureCode, procedureName, fileUrl } = await req.json();
 
     if (!promptText || typeof promptText !== "string") {
       return NextResponse.json({ error: "Texto base é obrigatório" }, { status: 400 });
+    }
+    if (promptText.length > 60_000) {
+      return NextResponse.json({ error: "Texto base muito grande" }, { status: 413 });
     }
 
     const code = procedureCode || "GERAL";
@@ -252,13 +258,20 @@ export async function POST(req: NextRequest) {
     const parts: Part[] = [];
     let usingPdf = false;
 
-    if (fileUrl && typeof fileUrl === "string") {
+    // Só baixa arquivo do storage deste próprio projeto (evita usar a rota para
+    // buscar endereços de terceiros ou da rede interna).
+    const urlPermitida = fileUrl && typeof fileUrl === "string" ? urlDoStoragePropria(fileUrl) : null;
+    if (urlPermitida) {
       try {
-        const fileRes = await fetch(fileUrl, {
+        const fileRes = await fetch(urlPermitida.toString(), {
           signal: AbortSignal.timeout(20_000),
+          redirect: "error",
         });
-        if (!fileRes.ok) throw new Error(`HTTP ${fileRes.status} ao buscar ${fileUrl}`);
+        if (!fileRes.ok) throw new Error(`HTTP ${fileRes.status} ao buscar o documento`);
+        const tam = Number(fileRes.headers.get("content-length") || 0);
+        if (tam > 20 * 1024 * 1024) throw new Error("Documento maior que 20 MB");
         const buffer = await fileRes.arrayBuffer();
+        if (buffer.byteLength > 20 * 1024 * 1024) throw new Error("Documento maior que 20 MB");
         const base64 = Buffer.from(buffer).toString("base64");
         const ct = fileRes.headers.get("content-type") || "application/pdf";
         const mimeType = ct.split(";")[0].trim();

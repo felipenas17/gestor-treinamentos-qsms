@@ -1,8 +1,11 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
 import { gerarComGemini } from "@/lib/gemini-model";
+import { exigirLogin } from "@/lib/api-auth";
 
 export async function POST(req: NextRequest) {
+  const auth = await exigirLogin(req);
+  if (!auth.ok) return auth.resposta;
   try {
     const { message, contextData } = await req.json();
 

@@ -9,3 +9,5 @@ coverage/
 supabase/.temp/
 supabase/.branches/
 tsconfig.tsbuildinfo
+__pycache__/
+*.pyc

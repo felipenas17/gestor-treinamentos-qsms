@@ -2,6 +2,9 @@
 
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Sidebar } from '@/components/sidebar';
+import { AcessoGate, useAcesso } from '@/components/auth/acesso-provider';
+import { SemAcessoModulo, FaixaSomenteLeitura, AvisoModulosBloqueados } from '@/components/auth/avisos-acesso';
+import { primeiraAbaPermitida, modulosBloqueados, nivelNoModulo } from '@/lib/acesso';
 import { Header } from '@/components/header';
 import { DashboardScreen } from '@/components/screens/dashboard-screen';
 import { ProceduresScreen } from '@/components/screens/procedures-screen';
@@ -62,6 +65,7 @@ import PlanoAnual from '@/components/screens/plano-anual-screen';
 import AuditoriaPlano from '@/components/screens/auditoria-plano-screen';
 import AuditoriaRelatorio from '@/components/screens/auditoria-relatorio-screen';
 import IncidentesScreen from '@/components/screens/incidentes-screen';
+import UsuariosScreen from '@/components/screens/usuarios-screen';
 import AlertasSmsScreen from '@/components/screens/alertas-sms-screen';
 // import { ImportDocumentModal } from '@/components/modals/import-document-modal'; // modal não ativo
 
@@ -72,6 +76,7 @@ import {
 
 import {
   supabase,
+  clienteSupabase,
   isSupabaseConfigured,
   fetchDashboardMetrics,
   fetchProcedures,
@@ -82,6 +87,8 @@ import {
   updateAssessmentStatus,
   saveAssessmentDraft,
   deleteAssessment,
+  gerarLinkProva,
+  fetchAutenticado,
   autoGenerateMatrixForProcedure,
   syncMatrixForAllActiveProcedures,
   fetchNormativeCerts,
@@ -117,7 +124,17 @@ import { alertasSst, calcularScoreSst, chaveProgramaSst } from '@/lib/sst-progra
 import { CheckCircle2, XCircle, Loader2 } from 'lucide-react';
 
 export default function GestorTreinamentosApp() {
-  const [currentTab, setCurrentTab] = useState('relatorio');
+  return (
+    <AcessoGate>
+      <PortalApp />
+    </AcessoGate>
+  );
+}
+
+function PortalApp() {
+  const { acesso, nivelAba, podeVerAba } = useAcesso();
+  const [currentTab, setCurrentTab] = useState(() => primeiraAbaPermitida(acesso));
+  const nivelDaTela = nivelAba(currentTab);
   const [isLoading, setIsLoading] = useState(isSupabaseConfigured);
 
   // Core reactive data states (inicia com mock, substitui com Supabase quando disponível)
@@ -512,8 +529,7 @@ export default function GestorTreinamentosApp() {
 
   const handleAttachNormativeCert = useCallback(async (id: string, file: File) => {
     if (!isSupabaseConfigured) { showToast('Supabase não configurado', 'error'); return; }
-    const { createClient } = await import('@supabase/supabase-js');
-    const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+    const sb = clienteSupabase();
     const ext = file.name.split('.').pop() || 'pdf';
     const path = `certs/${id}.${ext}`;
     const { error: upErr } = await sb.storage.from('normative-certificates').upload(path, file, { upsert: true });
@@ -826,10 +842,13 @@ export default function GestorTreinamentosApp() {
 
   useEffect(() => {
     if (isLoading || scoreRegistrado.current || !scoreCompleto.current) return;
+    // Quem tem módulo travado enxerga só parte dos dados: o Score Global (histórico da empresa) só é gravado por quem vê tudo.
+    // e só quem edita o Painel Geral (administrador/editor) — visualizador não altera o histórico.
+    if (!acesso || modulosBloqueados(acesso).length > 0 || nivelNoModulo(acesso, 'visao_geral') !== 'editar') return;
     if (!complianceScore.modules.some((m) => m.total > 0)) return;
     scoreRegistrado.current = true;
     saveOverallScore(complianceScore.overall).catch(() => { /* não-crítico */ });
-  }, [isLoading, complianceScore]);
+  }, [isLoading, complianceScore, acesso]);
 
   // ─── Realtime: atualiza trainings/metrics quando qualquer linha mudar ────
   const reloadLiveData = useCallback(async () => {
@@ -1043,17 +1062,12 @@ export default function GestorTreinamentosApp() {
 
   const handleGenerateEmployeeLink = async (assessmentId: string, employeeId: string): Promise<string | null> => {
     try {
-      const res = await fetch('/api/assessments/generate-link', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ assessmentId, employeeId }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.tokenUuid) {
-        showToast(data?.error || 'Erro ao gerar link para o colaborador.', 'error');
+      const r = await gerarLinkProva(assessmentId, employeeId);
+      if ('erro' in r) {
+        showToast(r.erro || 'Erro ao gerar link para o colaborador.', 'error');
         return null;
       }
-      return data.tokenUuid as string;
+      return r.tokenUuid;
     } catch {
       showToast('Erro ao gerar link.', 'error');
       return null;
@@ -1062,7 +1076,7 @@ export default function GestorTreinamentosApp() {
 
   const handleGenerateAssessmentForProcedure = async (proc: Procedure): Promise<boolean> => {
     try {
-      const res = await fetch('/api/gemini/generate-questions', {
+      const res = await fetchAutenticado('/api/gemini/generate-questions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1546,6 +1560,7 @@ export default function GestorTreinamentosApp() {
     <div className="native-light h-screen bg-slate-50 dark:bg-[#060b18] text-slate-800 flex font-sans antialiased overflow-hidden">
       <Sidebar
         currentTab={currentTab}
+        podeVerAba={podeVerAba}
         onSelectTab={(tab) => { setCurrentTab(tab); setMenuMobileAberto(false); }}
         mobileOpen={menuMobileAberto}
         onCloseMobile={() => setMenuMobileAberto(false)}
@@ -1566,6 +1581,13 @@ export default function GestorTreinamentosApp() {
         )}
 
         <main className={`${TELAS_ESCURAS.has(currentTab) ? 'native-dark' : 'native-light'} flex-1 pb-12`}>
+          {nivelDaTela === 'nenhum' ? (
+            <SemAcessoModulo aba={currentTab} onIrParaInicio={() => setCurrentTab(primeiraAbaPermitida(acesso))} />
+          ) : (<>
+          {nivelDaTela === 'ver' && <FaixaSomenteLeitura />}
+          {(currentTab === 'relatorio' || currentTab === 'plano-anual') && (
+            <AvisoModulosBloqueados nomes={modulosBloqueados(acesso)} />
+          )}
           {currentTab === 'dashboard' && (
             <DashboardScreen
               metrics={adjustedMetrics}
@@ -1898,6 +1920,8 @@ export default function GestorTreinamentosApp() {
           {currentTab === 'auditoria-relatorio' && (
             <AuditoriaRelatorio onNavigate={setCurrentTab} />
           )}
+          {currentTab === 'usuarios' && <UsuariosScreen onToast={showToast} />}
+          </>)}
         </main>
       </div>
 

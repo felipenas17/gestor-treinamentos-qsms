@@ -12,6 +12,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { TrainingRecord, Assessment } from '@/types';
+import { gerarLinkProva } from '@/lib/supabase';
 
 interface NotifyModalProps {
   isOpen: boolean;
@@ -46,14 +47,9 @@ export function NotifyModal({ isOpen, onClose, record, assessments }: NotifyModa
     if (!activeAssessment) return;
     setGenerating(true);
     try {
-      const res = await fetch('/api/assessments/generate-link', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ assessmentId: activeAssessment.id }),
-      });
-      const json = await res.json();
-      if (json.tokenUuid) {
-        setGeneratedToken(json.tokenUuid);
+      const r = await gerarLinkProva(activeAssessment.id);
+      if ('tokenUuid' in r) {
+        setGeneratedToken(r.tokenUuid);
         setCopied(false);
       }
     } catch (err) {

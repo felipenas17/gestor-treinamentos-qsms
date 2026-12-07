@@ -45,6 +45,7 @@ import {
   UsersRound,
   CalendarRange,
   ClipboardList,
+  UserCog,
 } from 'lucide-react';
 
 interface NavItem {
@@ -93,6 +94,8 @@ interface SidebarProps {
   /** celular (< md): o menu vira uma gaveta que abre por cima da tela */
   mobileOpen?: boolean;
   onCloseMobile?: () => void;
+  /** esconde do menu o que a pessoa não pode abrir (padrão: mostra tudo) */
+  podeVerAba?: (aba: string) => boolean;
 }
 
 const MODULES: Module[] = [
@@ -234,9 +237,36 @@ const MODULES: Module[] = [
       },
     ],
   },
+  {
+    id: 'administracao',
+    label: 'Administração',
+    icon: UserCog,
+    items: [
+      { id: 'usuarios', label: 'Usuários e Acessos', sublabel: 'Convites, perfis e registro', icon: UserCog },
+    ],
+  },
 ];
 
-export function Sidebar({ currentTab, onSelectTab, mobileOpen = false, onCloseMobile }: SidebarProps) {
+/** Cópia do módulo só com o que a pessoa pode abrir (null se não sobrar nada). */
+function filtrarModulo(mod: Module, pode: (aba: string) => boolean): Module | null {
+  const items = mod.items?.filter((i) => pode(i.id));
+  const groups = mod.groups
+    ?.map((g) => ({ ...g, items: g.items.filter((i) => pode(i.id)) }))
+    .filter((g) => g.items.length > 0);
+  const children = mod.children
+    ?.map((c): ModuleChild => (isSubGroup(c) ? { ...c, items: c.items.filter((i) => pode(i.id)) } : c))
+    .filter((c) => (isSubGroup(c) ? c.items.length > 0 : pode(c.id)));
+  if (!items?.length && !groups?.length && !children?.length) return null;
+  return { ...mod, items, groups, children };
+}
+
+export function Sidebar({ currentTab, onSelectTab, mobileOpen = false, onCloseMobile, podeVerAba }: SidebarProps) {
+  const modulosVisiveis = useMemo(
+    () => (podeVerAba
+      ? MODULES.map((m) => filtrarModulo(m, podeVerAba)).filter((m): m is Module => m !== null)
+      : MODULES),
+    [podeVerAba],
+  );
   const activeModuleId = useMemo(() => {
     for (const mod of MODULES) {
       if (getAllItemIds(mod).includes(currentTab)) return mod.id;
@@ -399,7 +429,7 @@ export function Sidebar({ currentTab, onSelectTab, mobileOpen = false, onCloseMo
 
       {/* Modules Navigation */}
       <div className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-        {MODULES.map((mod) => {
+        {modulosVisiveis.map((mod) => {
           const ModIcon = mod.icon;
           const isOpen = openModules.has(mod.id);
           const hasActive = getAllItemIds(mod).includes(currentTab);

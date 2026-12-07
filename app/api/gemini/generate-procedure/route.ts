@@ -1,6 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
 import { gerarComGemini } from "@/lib/gemini-model";
+import { exigirLogin } from "@/lib/api-auth";
 
 const EMPTY = { code: "", name: "", description: "", hours: "", validityMonths: "12", criticality: "Alta" };
 
@@ -24,6 +25,8 @@ Analise o documento abaixo e extraia as informações em JSON puro (sem markdown
 }`;
 
 export async function POST(req: NextRequest) {
+  const auth = await exigirLogin(req, ["processos", "treinamentos"]);
+  if (!auth.ok) return auth.resposta;
   try {
     const body = await req.json();
     const apiKey = process.env.GEMINI_API_KEY;
@@ -32,6 +35,9 @@ export async function POST(req: NextRequest) {
     const ai = new GoogleGenAI({ apiKey });
 
     if (body.fileData) {
+      if (typeof body.fileData !== "string" || body.fileData.length > 28_000_000) {
+        return NextResponse.json({ error: "Arquivo inválido ou maior que 20 MB" }, { status: 413 });
+      }
       const mimeType = (body.mimeType && body.mimeType !== "application/octet-stream")
         ? body.mimeType : "application/pdf";
 

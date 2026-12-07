@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import { clienteSupabase } from '@/lib/supabase';
 import {
   Siren, Plus, Edit2, Trash2, X, Save, AlertCircle, RefreshCw, Search, Paperclip, Megaphone,
   ChevronDown, ChevronUp, Link2,
@@ -18,8 +18,6 @@ import {
 import SmsAnexosPanel from '@/components/screens/sms-anexos-panel';
 import AlertaSmsModal from '@/components/screens/alerta-sms-modal';
 
-const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
 interface Props {
   /** Abre outra tela do sistema (Alertas de SMS). */
@@ -170,7 +168,7 @@ function contar(lista: Incidente[], chave: (i: Incidente) => string, topo = 8) {
 
 // ── Tela ─────────────────────────────────────────────────────────────────────
 export default function IncidentesScreen({ onNavigate, onToast }: Props) {
-  const [supabase] = useState(() => createClient(SB_URL, SB_KEY));
+  const [supabase] = useState(() => clienteSupabase());
   const [hoje] = useState(hojeLocal);
 
   const [incidentes, setIncidentes] = useState<Incidente[]>([]);

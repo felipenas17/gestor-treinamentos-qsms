@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useRef, useCallback } from 'react';
 import { X, FileText, Check, Upload, Loader2, Sparkles, Paperclip, ClipboardList } from 'lucide-react';
+import { fetchAutenticado } from '@/lib/supabase';
 
 const SETORES = ['Operacional','Brascabo','Operacional RDO','Transbordo MC','CS','QSMS','Suprimentos','Terceiros'];
 
@@ -67,7 +68,7 @@ export function NewProcedureModal({ onSaved, onClose }: NewProcedureModalProps) 
         try {
           const base64 = (reader.result as string).split(',')[1];
           const mimeType = file.type || 'application/pdf';
-          const res = await fetch('/api/gemini/generate-procedure', {
+          const res = await fetchAutenticado('/api/gemini/generate-procedure', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ fileData: base64, mimeType, fileName: file.name })
