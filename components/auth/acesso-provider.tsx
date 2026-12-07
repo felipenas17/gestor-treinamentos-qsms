@@ -7,6 +7,7 @@ import {
   nivelNaAba, nivelNoModulo, type Acesso, type Nivel,
 } from '@/lib/acesso';
 import { LoginScreen } from './login-screen';
+import { DesafioMfa } from './mfa';
 
 interface AcessoCtx {
   acesso: Acesso;
@@ -31,6 +32,7 @@ export function useAcesso(): AcessoCtx {
 type Resultado =
   | { tipo: 'ok'; acesso: Acesso }
   | { tipo: 'sem-cadastro' }
+  | { tipo: 'mfa' }
   | { tipo: 'desativado'; acesso: Acesso }
   | { tipo: 'erro' };
 
@@ -41,6 +43,8 @@ async function buscarAcesso(): Promise<Resultado> {
   const d = data as Record<string, unknown>;
   if (!d.logado) return { tipo: 'erro' };
   if (!d.cadastrado) return { tipo: 'sem-cadastro' };
+  // quem ativou a 2ª etapa e ainda não digitou o código desta sessão
+  if (d.mfa_ok === false) return { tipo: 'mfa' };
   const acesso: Acesso = {
     user_id: String(d.user_id),
     email: String(d.email ?? ''),
@@ -183,6 +187,14 @@ export function AcessoGate({ children }: { children: React.ReactNode }) {
           <BotaoSair onClick={() => void sair()} />
         </div>
       </TelaCentral>
+    );
+  }
+  if (resultado?.tipo === 'mfa') {
+    return (
+      <DesafioMfa
+        onVerificado={() => { setDados(null); setTentativa((t) => t + 1); }}
+        onSair={() => void sair()}
+      />
     );
   }
   if (resultado?.tipo === 'sem-cadastro') {

@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { Sidebar } from '@/components/sidebar';
 import { AcessoGate, useAcesso } from '@/components/auth/acesso-provider';
 import { SemAcessoModulo, FaixaSomenteLeitura, AvisoModulosBloqueados } from '@/components/auth/avisos-acesso';
+import { AvisoMfa } from '@/components/auth/mfa';
 import { primeiraAbaPermitida, modulosBloqueados, nivelNoModulo } from '@/lib/acesso';
 import { Header } from '@/components/header';
 import { DashboardScreen } from '@/components/screens/dashboard-screen';
@@ -1579,6 +1580,8 @@ function PortalApp() {
             Carregando dados do Supabase...
           </div>
         )}
+
+        <AvisoMfa ehAdmin={acesso.perfil === 'admin'} />
 
         <main className={`${TELAS_ESCURAS.has(currentTab) ? 'native-dark' : 'native-light'} flex-1 pb-12`}>
           {nivelDaTela === 'nenhum' ? (

@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, KeyRound, Loader2, LogOut, X } from 'lucide-react';
+import { ChevronDown, KeyRound, Loader2, LogOut, ShieldCheck, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAcesso } from './acesso-provider';
+import { ModalMfa, useMfaAtiva } from './mfa';
 import { iniciais, nomeCurto, PERFIS } from '@/lib/acesso';
 
 function TrocarSenhaModal({ onFechar }: { onFechar: () => void }) {
@@ -78,6 +79,8 @@ export function MenuUsuario() {
   const { acesso, sair } = useAcesso();
   const [aberto, setAberto] = useState(false);
   const [trocandoSenha, setTrocandoSenha] = useState(false);
+  const [configurandoMfa, setConfigurandoMfa] = useState(false);
+  const { ativa: mfaAtiva } = useMfaAtiva();
   const raiz = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -122,6 +125,17 @@ export function MenuUsuario() {
             <KeyRound className="w-4 h-4 text-slate-500" /> Alterar minha senha
           </button>
           <button
+            type="button" role="menuitem" data-testid="menu-mfa" onClick={() => { setAberto(false); setConfigurandoMfa(true); }}
+            className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
+          >
+            <ShieldCheck className="w-4 h-4 text-slate-500" /> Verificação em 2 etapas
+            {mfaAtiva !== null && (
+              <span className={`ml-auto rounded-full px-2 py-0.5 text-[10px] font-semibold ${mfaAtiva ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500 border border-slate-200'}`}>
+                {mfaAtiva ? 'Ativa' : 'Desativada'}
+              </span>
+            )}
+          </button>
+          <button
             type="button" role="menuitem" onClick={() => { setAberto(false); void sair(); }}
             className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
           >
@@ -130,6 +144,7 @@ export function MenuUsuario() {
         </div>
       )}
       {trocandoSenha && <TrocarSenhaModal onFechar={() => setTrocandoSenha(false)} />}
+      {configurandoMfa && <ModalMfa onFechar={() => setConfigurandoMfa(false)} />}
     </div>
   );
 }

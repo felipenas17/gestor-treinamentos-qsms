@@ -2,11 +2,12 @@
 
 import React, { useMemo, useState } from 'react';
 import {
-  Check, ChevronDown, ChevronRight, Copy, History, KeyRound, Loader2, Mail, MessageCircle, Pencil,
+  Check, ChevronDown, ChevronRight, ClipboardList, Copy, History, KeyRound, Loader2, Mail, MessageCircle, Pencil,
   Power, RefreshCw, Send, ShieldCheck, Trash2, UserPlus, Users, X,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAcesso } from '@/components/auth/acesso-provider';
+import HistoricoAlteracoes from '@/components/screens/historico-alteracoes';
 import {
   MODULOS, NIVEIS, PERFIS, iniciais, nivelDoPerfil, nomeCurto,
   type Nivel, type Perfil,
@@ -28,7 +29,7 @@ interface Evento {
 }
 interface CodigoGerado { titulo: string; email: string; codigo: string; expira_em: string; mensagem: string }
 
-type Aba = 'pessoas' | 'convites' | 'registro';
+type Aba = 'pessoas' | 'convites' | 'registro' | 'alteracoes';
 type Toast = (msg: string, type?: 'success' | 'error') => void;
 
 const NIVEIS_ORDEM: Nivel[] = ['nenhum', 'ver', 'editar'];
@@ -70,6 +71,9 @@ function descreverEvento(e: Evento): string {
     case 'modulo_alterado': return `Mudou ${nomeModulo(String(d.modulo))} de ${alvo}: ${nivel(d.de)} → ${nivel(d.para)}`;
     case 'redefinicao_gerada': return `Gerou código de redefinição de senha para ${alvo}`;
     case 'senha_redefinida': return 'Redefiniu a senha com código';
+    case 'mfa_ativado': return 'Ativou a verificação em 2 etapas';
+    case 'mfa_desativado': return 'Desativou a verificação em 2 etapas';
+    case 'mfa_removido': return `Removeu a verificação em 2 etapas de ${alvo}`;
     default: return e.acao;
   }
 }
@@ -167,6 +171,8 @@ export default function UsuariosScreen({ onToast }: { onToast: Toast }) {
   const [aberta, setAberta] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [codigoGerado, setCodigoGerado] = useState<CodigoGerado | null>(null);
+  const [mfaPessoas, setMfaPessoas] = useState<string[]>([]);
+  const [confirmaMfa, setConfirmaMfa] = useState<string | null>(null);
 
   // formulário de convite
   const [fEmail, setFEmail] = useState('');
@@ -183,11 +189,12 @@ export default function UsuariosScreen({ onToast }: { onToast: Toast }) {
   async function carregar() {
     if (!supabase) return;
     setCarregando(true);
-    const [p, a, c, r] = await Promise.all([
+    const [p, a, c, r, m] = await Promise.all([
       supabase.from('acesso_usuarios').select('*').order('criado_em'),
       supabase.from('acesso_usuario_modulos').select('*'),
       supabase.from('acesso_convites').select('id,email,nome,perfil,modulos,expira_em,usado_em,revogado_em,criado_em').order('criado_em', { ascending: false }).limit(100),
       supabase.from('acesso_registro').select('*').order('quando', { ascending: false }).limit(400),
+      supabase.rpc('acesso_mfa_pessoas'),
     ]);
     const falha = p.error ?? a.error ?? c.error ?? r.error;
     if (falha) setErroCarga(falha.message); else setErroCarga(null);
@@ -195,6 +202,7 @@ export default function UsuariosScreen({ onToast }: { onToast: Toast }) {
     setAjustes((a.data as Ajuste[]) ?? []);
     setConvites((c.data as Convite[]) ?? []);
     setEventos((r.data as Evento[]) ?? []);
+    setMfaPessoas(!m.error && Array.isArray(m.data) ? (m.data as string[]) : []);
     setCarregando(false);
   }
   useState(() => { void carregar(); return null; });
@@ -224,6 +232,16 @@ export default function UsuariosScreen({ onToast }: { onToast: Toast }) {
     setOcupado(null);
     if (error) { onToast(error.message, 'error'); return; }
     onToast(p.ativo ? `Acesso de ${nomeCurto(p)} desativado.` : `Acesso de ${nomeCurto(p)} reativado.`, 'success');
+    await carregar();
+  }
+
+  async function removerMfa(p: Pessoa) {
+    if (!supabase) return;
+    setOcupado(p.user_id);
+    const { error } = await supabase.rpc('acesso_resetar_mfa', { p_user_id: p.user_id });
+    setOcupado(null); setConfirmaMfa(null);
+    if (error) { onToast(error.message, 'error'); return; }
+    onToast(`Verificação em 2 etapas de ${nomeCurto(p)} removida. A pessoa pode ativar de novo quando quiser.`, 'success');
     await carregar();
   }
 
@@ -348,7 +366,8 @@ export default function UsuariosScreen({ onToast }: { onToast: Toast }) {
         {([
           ['pessoas', 'Pessoas', Users, pessoas.length],
           ['convites', 'Convites', UserPlus, pendentes],
-          ['registro', 'Registro', History, 0],
+          ['registro', 'Acessos', History, 0],
+          ['alteracoes', 'Alterações', ClipboardList, 0],
         ] as const).map(([id, rotulo, Icon, n]) => (
           <button
             key={id} type="button" role="tab" aria-selected={aba === id} data-testid={`aba-${id}`} onClick={() => setAba(id)}
@@ -385,6 +404,7 @@ export default function UsuariosScreen({ onToast }: { onToast: Toast }) {
                       <p className="text-sm font-semibold text-slate-900 truncate">
                         {nomeCurto(p)} {eu && <span className="ml-1 text-[11px] font-medium text-blue-700 bg-blue-50 border border-blue-100 rounded-full px-1.5 py-0.5">você</span>}
                         {!p.ativo && <span className="ml-1 text-[11px] font-medium text-slate-600 bg-slate-100 border border-slate-200 rounded-full px-1.5 py-0.5">desativado</span>}
+                        {mfaPessoas.includes(p.user_id) && <span data-testid={`mfa-badge-${p.email}`} className="ml-1 inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-1.5 py-0.5"><ShieldCheck className="w-3 h-3" />2 etapas</span>}
                       </p>
                       <p className="text-xs text-slate-500 truncate flex items-center gap-1"><Mail className="w-3 h-3 shrink-0" />{p.email}</p>
                       <p className="text-[11px] text-slate-400 mt-0.5">Último acesso: {dataHora(p.ultimo_acesso)}</p>
@@ -409,6 +429,18 @@ export default function UsuariosScreen({ onToast }: { onToast: Toast }) {
                         <KeyRound className="w-3.5 h-3.5" /> Redefinir senha
                       </button>
                     )}
+                    {!eu && mfaPessoas.includes(p.user_id) && (confirmaMfa === p.user_id ? (
+                      <>
+                        <button type="button" className={`${BTN} border bg-red-600 border-red-600 text-white hover:bg-red-700`} disabled={ocupado === p.user_id} onClick={() => void removerMfa(p)} data-testid={`mfa-remover-sim-${p.email}`}>
+                          <ShieldCheck className="w-3.5 h-3.5" /> Confirmar remoção
+                        </button>
+                        <button type="button" className={BTN_SEC} onClick={() => setConfirmaMfa(null)}>Cancelar</button>
+                      </>
+                    ) : (
+                      <button type="button" className={BTN_SEC} disabled={ocupado === p.user_id} onClick={() => setConfirmaMfa(p.user_id)} data-testid={`mfa-remover-${p.email}`} title="Use só se a pessoa perdeu o celular. Ela entra só com a senha e pode ativar de novo.">
+                        <ShieldCheck className="w-3.5 h-3.5" /> Remover 2ª etapa
+                      </button>
+                    ))}
                     <button
                       type="button" disabled={ocupado === p.user_id || eu} onClick={() => void alternarAtivo(p)} data-testid={`ativo-${p.email}`}
                       title={eu ? 'Você não pode desativar o próprio acesso' : p.ativo ? 'Impede a pessoa de usar o portal (pode reativar depois)' : 'Libera o acesso de novo'}
@@ -582,6 +614,9 @@ export default function UsuariosScreen({ onToast }: { onToast: Toast }) {
           <p className="text-xs text-slate-500 mt-2">Mostrando até os 400 registros mais recentes.</p>
         </div>
       )}
+
+      {/* ───────── ALTERAÇÕES (histórico dos dados) ───────── */}
+      {aba === 'alteracoes' && <HistoricoAlteracoes emails={pessoas.map((p) => p.email).sort()} />}
 
       {codigoGerado && <ModalCodigo info={codigoGerado} onFechar={() => setCodigoGerado(null)} onToast={onToast} />}
     </div>

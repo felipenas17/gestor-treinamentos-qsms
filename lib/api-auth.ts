@@ -49,6 +49,8 @@ export async function exigirLogin(req: Request, modulos?: string[]): Promise<Res
   const d = data as Record<string, unknown>;
   if (!d.logado || !d.cadastrado) return negar(401, 'Sessão inválida ou expirada. Entre novamente.');
   if (!d.ativo) return negar(403, 'Acesso desativado.');
+  // 2ª etapa ativada, mas esta sessão ainda não digitou o código
+  if (d.mfa_ok === false) return negar(401, 'Confirme o código de 2 etapas para continuar.');
 
   const acesso: Acesso = {
     user_id: String(d.user_id),
