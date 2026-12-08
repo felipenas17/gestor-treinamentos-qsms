@@ -8,8 +8,7 @@ import {
 } from 'lucide-react';
 
 import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
-import { comTemaClaro } from '@/lib/tema';
+import { capturarBloco } from '@/lib/pdf-captura';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   Legend, ResponsiveContainer, Cell,
@@ -316,12 +315,7 @@ export function ManagementReportScreen({
       // Capture the report DOM at 2× resolution for sharp text
       // o PDF sai sempre no tema claro, mesmo com a tela no modo escuro
       const alvo = reportRef.current;
-      const canvas = await comTemaClaro(() => html2canvas(alvo, {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: '#f8fafc',
-        logging: false,
-      }));
+      const canvas = await capturarBloco(alvo, { scale: 2, backgroundColor: '#f8fafc' });
 
       const imgData = canvas.toDataURL('image/png');
       const imgW = canvas.width;
@@ -334,7 +328,7 @@ export function ManagementReportScreen({
       const printW = pageW - marginMm * 2;
       const printH = (imgH * printW) / imgW;    // maintain aspect ratio
 
-      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
 
       let yOffset = marginMm;
       let remainingH = printH;

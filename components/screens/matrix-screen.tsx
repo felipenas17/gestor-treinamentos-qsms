@@ -18,8 +18,7 @@ import {
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
-import { comTemaClaro } from '@/lib/tema';
+import { capturarBloco } from '@/lib/pdf-captura';
 import { TrainingRecord, ComplianceStatus, Assessment, Employee } from '@/types';
 
 interface MatrixScreenProps {
@@ -129,7 +128,7 @@ export function MatrixScreen({
     setIsExportingPdf(true);
     try {
       const alvo = tableRef.current; // o PDF sai sempre no tema claro, mesmo com a tela no modo escuro
-      const canvas = await comTemaClaro(() => html2canvas(alvo, { scale: 1.5, useCORS: true, backgroundColor: '#f8fafc', logging: false }));
+      const canvas = await capturarBloco(alvo, { scale: 1.5, backgroundColor: '#f8fafc' });
       const imgData = canvas.toDataURL('image/png');
       const imgW = canvas.width;
       const imgH = canvas.height;
@@ -138,7 +137,7 @@ export function MatrixScreen({
       const margin = 8;
       const printW = pageW - margin * 2;
       const printH = (imgH * printW) / imgW;
-      const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4', compress: true });
       let yOffset = margin;
       let remaining = printH;
       while (remaining > 0) {
