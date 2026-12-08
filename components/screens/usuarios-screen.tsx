@@ -3,10 +3,11 @@
 import React, { useMemo, useState } from 'react';
 import {
   Check, ChevronDown, ChevronRight, ClipboardList, Copy, History, KeyRound, Loader2, Mail, MessageCircle, Pencil,
-  Power, RefreshCw, Send, ShieldCheck, Trash2, UserPlus, Users, X,
+  Power, RefreshCw, Send, ShieldAlert, ShieldCheck, Trash2, UserPlus, Users, X,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAcesso } from '@/components/auth/acesso-provider';
+import { avisarAvisosMudaram } from '@/components/auth/avisos-seguranca';
 import HistoricoAlteracoes from '@/components/screens/historico-alteracoes';
 import {
   MODULOS, NIVEIS, PERFIS, iniciais, nivelDoPerfil, nomeCurto,
@@ -26,6 +27,7 @@ interface Convite {
 interface Evento {
   id: number; quando: string; user_id: string | null; email: string | null; acao: string;
   alvo_id: string | null; alvo_email: string | null; detalhe: Record<string, unknown> | null;
+  novo?: boolean; // só nos avisos de segurança: aconteceu depois do último "marcar como visto"
 }
 interface CodigoGerado { titulo: string; email: string; codigo: string; expira_em: string; mensagem: string }
 
@@ -74,6 +76,16 @@ function descreverEvento(e: Evento): string {
     case 'mfa_ativado': return 'Ativou a verificação em 2 etapas';
     case 'mfa_desativado': return 'Desativou a verificação em 2 etapas';
     case 'mfa_removido': return `Removeu a verificação em 2 etapas de ${alvo}`;
+    case 'codigo_travado': {
+      const ano = d.eleicao_ano ? ` da CIPA ${String(d.eleicao_ano)}` : ' da CIPA';
+      switch (d.tipo) {
+        case 'convite': return `Bloqueou o código de convite de ${alvo} (8 tentativas erradas, 15 min)`;
+        case 'redefinicao': return `Bloqueou o código de redefinição de senha de ${alvo} (8 tentativas erradas, 15 min)`;
+        case 'votacao_cpf': return `Bloqueou a identificação na votação${ano}: CPF de ${String(d.colaborador ?? 'um colaborador')} (tentativas erradas, 15 min)`;
+        case 'votacao_eleicao': return `Pausou a identificação na votação${ano} por 5 min (muitas tentativas erradas na eleição)`;
+        default: return 'Bloqueou um código por tentativas erradas';
+      }
+    }
     default: return e.acao;
   }
 }
@@ -159,15 +171,19 @@ function ModalCodigo({ info, onFechar, onToast }: { info: CodigoGerado; onFechar
 }
 
 // ─── tela ───────────────────────────────────────────────────────────────────
-export default function UsuariosScreen({ onToast }: { onToast: Toast }) {
+export default function UsuariosScreen({ onToast, abrirAvisos = false }: { onToast: Toast; abrirAvisos?: boolean }) {
   const { acesso, recarregar } = useAcesso();
-  const [aba, setAba] = useState<Aba>('pessoas');
+  // abrirAvisos: veio do aviso de segurança no topo do portal → já abre em Acessos, filtrado nos avisos
+  const [aba, setAba] = useState<Aba>(abrirAvisos ? 'registro' : 'pessoas');
   const [carregando, setCarregando] = useState(true);
   const [erroCarga, setErroCarga] = useState<string | null>(null);
   const [pessoas, setPessoas] = useState<Pessoa[]>([]);
   const [ajustes, setAjustes] = useState<Ajuste[]>([]);
   const [convites, setConvites] = useState<Convite[]>([]);
   const [eventos, setEventos] = useState<Evento[]>([]);
+  const [avisos, setAvisos] = useState<Evento[]>([]);
+  const [avisosUltimo, setAvisosUltimo] = useState<string | null>(null);
+  const [marcando, setMarcando] = useState(false);
   const [aberta, setAberta] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [codigoGerado, setCodigoGerado] = useState<CodigoGerado | null>(null);
@@ -184,25 +200,29 @@ export default function UsuariosScreen({ onToast }: { onToast: Toast }) {
 
   // filtros do registro
   const [rQuem, setRQuem] = useState('');
-  const [rTipo, setRTipo] = useState<'todos' | 'entradas' | 'mudancas'>('todos');
+  const [rTipo, setRTipo] = useState<'todos' | 'entradas' | 'mudancas' | 'avisos'>(abrirAvisos ? 'avisos' : 'todos');
 
   async function carregar() {
     if (!supabase) return;
     setCarregando(true);
-    const [p, a, c, r, m] = await Promise.all([
+    const [p, a, c, r, m, av] = await Promise.all([
       supabase.from('acesso_usuarios').select('*').order('criado_em'),
       supabase.from('acesso_usuario_modulos').select('*'),
       supabase.from('acesso_convites').select('id,email,nome,perfil,modulos,expira_em,usado_em,revogado_em,criado_em').order('criado_em', { ascending: false }).limit(100),
       supabase.from('acesso_registro').select('*').order('quando', { ascending: false }).limit(400),
       supabase.rpc('acesso_mfa_pessoas'),
+      supabase.rpc('acesso_avisos', { p_limite: 200 }),
     ]);
-    const falha = p.error ?? a.error ?? c.error ?? r.error;
+    const falha = p.error ?? a.error ?? c.error ?? r.error ?? av.error;
     if (falha) setErroCarga(falha.message); else setErroCarga(null);
     setPessoas((p.data as Pessoa[]) ?? []);
     setAjustes((a.data as Ajuste[]) ?? []);
     setConvites((c.data as Convite[]) ?? []);
     setEventos((r.data as Evento[]) ?? []);
     setMfaPessoas(!m.error && Array.isArray(m.data) ? (m.data as string[]) : []);
+    const dAv = (av.error ? null : av.data) as { itens?: Evento[]; ultimo?: string | null } | null;
+    setAvisos(Array.isArray(dAv?.itens) ? dAv.itens : []);
+    setAvisosUltimo(dAv?.ultimo ?? null);
     setCarregando(false);
   }
   useState(() => { void carregar(); return null; });
@@ -330,13 +350,28 @@ export default function UsuariosScreen({ onToast }: { onToast: Toast }) {
     await carregar();
   }
 
+  async function marcarVistos() {
+    if (!supabase || marcando) return;
+    setMarcando(true);
+    // só até o aviso mais recente que esta tela mostrou: se chegar outro no meio do caminho, ele continua novo
+    const { error } = await supabase.rpc('acesso_avisos_vistos', { p_ate: avisosUltimo });
+    setMarcando(false);
+    if (error) { onToast(error.message, 'error'); return; }
+    onToast('Avisos marcados como vistos.', 'success');
+    await carregar();
+    avisarAvisosMudaram();
+  }
+
   // ── registro filtrado ──
-  const eventosFiltrados = useMemo(() => eventos.filter((e) => {
+  const eventosFiltrados = useMemo(() => (rTipo === 'avisos' ? avisos : eventos).filter((e) => {
     if (rQuem && e.email !== rQuem && e.alvo_email !== rQuem) return false;
     if (rTipo === 'entradas') return ACOES_ENTRADA.has(e.acao);
     if (rTipo === 'mudancas') return !ACOES_ENTRADA.has(e.acao);
     return true;
-  }), [eventos, rQuem, rTipo]);
+  }), [eventos, avisos, rQuem, rTipo]);
+
+  const avisosNovos = avisos.filter((a) => a.novo).length;
+  const idsNovos = useMemo(() => new Set(avisos.filter((a) => a.novo).map((a) => a.id)), [avisos]);
 
   const emailsRegistro = useMemo(
     () => Array.from(new Set(eventos.flatMap((e) => [e.email, e.alvo_email]).filter((x): x is string => !!x))).sort(),
@@ -362,11 +397,11 @@ export default function UsuariosScreen({ onToast }: { onToast: Toast }) {
 
       {erroCarga && <p role="alert" className="mb-4 text-sm text-red-600">Não consegui carregar tudo: {erroCarga}</p>}
 
-      <div className="flex gap-1 p-1 rounded-lg bg-slate-100 border border-slate-200 w-full sm:w-fit mb-5" role="tablist">
+      <div className="flex gap-1 p-1 rounded-lg bg-slate-100 border border-slate-200 w-full sm:w-fit max-w-full overflow-x-auto mb-5" role="tablist">
         {([
           ['pessoas', 'Pessoas', Users, pessoas.length],
           ['convites', 'Convites', UserPlus, pendentes],
-          ['registro', 'Acessos', History, 0],
+          ['registro', 'Acessos', History, avisosNovos],
           ['alteracoes', 'Alterações', ClipboardList, 0],
         ] as const).map(([id, rotulo, Icon, n]) => (
           <button
@@ -376,7 +411,13 @@ export default function UsuariosScreen({ onToast }: { onToast: Toast }) {
             }`}
           >
             <Icon className="w-4 h-4" /> {rotulo}
-            {n > 0 && <span className="text-[11px] font-semibold bg-blue-600 text-white rounded-full px-1.5">{n}</span>}
+            {n > 0 && (
+              <span
+                data-testid={`aba-${id}-contador`}
+                className={`text-[11px] font-semibold text-white rounded-full px-1.5 ${id === 'registro' ? 'bg-amber-600' : 'bg-blue-600'}`}
+                title={id === 'registro' ? 'Avisos de segurança novos' : undefined}
+              >{n}</span>
+            )}
           </button>
         ))}
       </div>
@@ -593,25 +634,43 @@ export default function UsuariosScreen({ onToast }: { onToast: Toast }) {
               <option value="">Todas as pessoas</option>
               {emailsRegistro.map((m) => <option key={m} value={m}>{m}</option>)}
             </select>
-            <select value={rTipo} onChange={(e) => setRTipo(e.target.value as typeof rTipo)} className={`${INPUT} sm:w-56`} aria-label="Filtrar por tipo">
+            <select value={rTipo} onChange={(e) => setRTipo(e.target.value as typeof rTipo)} className={`${INPUT} sm:w-72`} aria-label="Filtrar por tipo">
               <option value="todos">Tudo</option>
               <option value="entradas">Só entradas</option>
               <option value="mudancas">Só mudanças de acesso</option>
+              <option value="avisos">Só avisos de segurança{avisosNovos > 0 ? ` (${avisosNovos} novo${avisosNovos > 1 ? 's' : ''})` : ''}</option>
             </select>
           </div>
+          {rTipo === 'avisos' && (
+            <div data-testid="avisos-faixa" className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-950 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <ShieldAlert className="w-4 h-4 shrink-0 text-amber-700" />
+              <p className="flex-1 min-w-[14rem]">
+                Novo Administrador, senha redefinida, 2 etapas desativada, códigos bloqueados por tentativas erradas e ações de outro Administrador.
+                Senha errada na tela de entrada <strong>não</strong> aparece aqui: o serviço de login não grava isso no banco.
+              </p>
+              <button type="button" data-testid="avisos-marcar-vistos" className={BTN_SEC} disabled={avisosNovos === 0 || marcando} onClick={() => void marcarVistos()}>
+                {marcando ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />} Marcar como vistos
+              </button>
+            </div>
+          )}
           <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-100" data-testid="lista-registro">
             {eventosFiltrados.length === 0 && <p className="text-sm text-slate-500 py-8 text-center">Nada registrado com esse filtro.</p>}
             {eventosFiltrados.map((e) => (
-              <div key={e.id} className="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
+              <div key={e.id} data-testid={`evento-${e.id}`} className="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
                 <span className="text-xs text-slate-500 tabular-nums whitespace-nowrap sm:w-36">{dataHora(e.quando)}</span>
                 <span className="text-sm text-slate-800 flex-1 min-w-0">
+                  {idsNovos.has(e.id) && (
+                    <span data-testid="evento-novo" className="mr-2 align-middle text-[10px] font-bold uppercase tracking-wide bg-amber-600 text-white rounded px-1.5 py-0.5">Novo</span>
+                  )}
                   <strong className="font-semibold">{e.email ?? 'Sistema'}</strong>{' '}
                   <span className="text-slate-600">{descreverEvento(e).replace(/^./, (c) => c.toLowerCase())}</span>
                 </span>
               </div>
             ))}
           </div>
-          <p className="text-xs text-slate-500 mt-2">Mostrando até os 400 registros mais recentes.</p>
+          <p className="text-xs text-slate-500 mt-2">
+            {rTipo === 'avisos' ? 'Mostrando até os 200 avisos mais recentes.' : 'Mostrando até os 400 registros mais recentes.'}
+          </p>
         </div>
       )}
 

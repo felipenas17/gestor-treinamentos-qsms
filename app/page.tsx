@@ -5,6 +5,7 @@ import { Sidebar } from '@/components/sidebar';
 import { AcessoGate, useAcesso } from '@/components/auth/acesso-provider';
 import { SemAcessoModulo, FaixaSomenteLeitura, AvisoModulosBloqueados } from '@/components/auth/avisos-acesso';
 import { AvisoMfa } from '@/components/auth/mfa';
+import { AvisoSeguranca } from '@/components/auth/avisos-seguranca';
 import { primeiraAbaPermitida, modulosBloqueados, nivelNoModulo } from '@/lib/acesso';
 import { Header } from '@/components/header';
 import { DashboardScreen } from '@/components/screens/dashboard-screen';
@@ -137,6 +138,8 @@ export default function GestorTreinamentosApp() {
 function PortalApp() {
   const { acesso, nivelAba, podeVerAba } = useAcesso();
   const [currentTab, setCurrentTab] = useState(() => primeiraAbaPermitida(acesso));
+  // cada clique em "Ver agora" (aviso de segurança) soma 1: a tela de Usuários reabre já nos avisos; o menu zera
+  const [avisosPedido, setAvisosPedido] = useState(0);
   const nivelDaTela = nivelAba(currentTab);
   const [isLoading, setIsLoading] = useState(isSupabaseConfigured);
 
@@ -1590,7 +1593,7 @@ function PortalApp() {
       <Sidebar
         currentTab={currentTab}
         podeVerAba={podeVerAba}
-        onSelectTab={(tab) => { setCurrentTab(tab); setMenuMobileAberto(false); }}
+        onSelectTab={(tab) => { setCurrentTab(tab); setAvisosPedido(0); setMenuMobileAberto(false); }}
         mobileOpen={menuMobileAberto}
         onCloseMobile={() => setMenuMobileAberto(false)}
       />
@@ -1610,6 +1613,7 @@ function PortalApp() {
         )}
 
         <AvisoMfa ehAdmin={acesso.perfil === 'admin'} />
+        <AvisoSeguranca ehAdmin={acesso.perfil === 'admin'} onVer={() => { setAvisosPedido((n) => n + 1); setCurrentTab('usuarios'); }} />
 
         <main className={`${TELAS_ESCURAS.has(currentTab) ? 'native-dark' : 'native-light'} flex-1 pb-12`}>
           {nivelDaTela === 'nenhum' ? (
@@ -1957,7 +1961,7 @@ function PortalApp() {
           {currentTab === 'auditoria-relatorio' && (
             <AuditoriaRelatorio onNavigate={setCurrentTab} />
           )}
-          {currentTab === 'usuarios' && <UsuariosScreen onToast={showToast} />}
+          {currentTab === 'usuarios' && <UsuariosScreen key={avisosPedido} abrirAvisos={avisosPedido > 0} onToast={showToast} />}
           </>)}
         </main>
       </div>
