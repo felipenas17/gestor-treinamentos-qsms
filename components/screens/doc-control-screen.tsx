@@ -5,10 +5,12 @@ import {
   Shield, Search, LayoutList, LayoutGrid, Plus, AlertCircle,
   CheckCircle2, Clock, HelpCircle, FileText, Calendar, User,
   Building2, ExternalLink, Filter, History, RefreshCw, X,
-  Paperclip,
+  Paperclip, Trash2,
 } from 'lucide-react';
 import { DocControl, DocStatus, RenewalStatus, DocControlRenewal } from '@/types';
 import { NewDocModal } from '@/components/modals/new-doc-modal';
+import { ConfirmarExclusao } from '@/components/confirmar-exclusao';
+import { useAcesso } from '@/components/auth/acesso-provider';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -383,6 +385,10 @@ interface DocControlScreenProps {
     renewalStatus: string; file?: File | null;
   }) => Promise<void>;
   onLoadRenewals?: (docControlId: string) => Promise<DocControlRenewal[]>;
+  /** exclui o documento; devolve true se saiu mesmo (a tela só fecha a confirmação nesse caso) */
+  onDelete?: (id: string, label: string) => Promise<boolean>;
+  /** quantas condicionantes estão ligadas a cada documento (id → total), só para avisar na confirmação */
+  linkedObligations?: Record<string, number>;
 }
 
 // ─── Component ───────────────────────────────────────────────────────────────
@@ -392,7 +398,13 @@ export function DocControlScreen({
   onDocumentSaved,
   onAddRenewal,
   onLoadRenewals,
+  onDelete,
+  linkedObligations,
 }: DocControlScreenProps) {
+  const { podeEditarAba } = useAcesso();
+  const podeExcluir = Boolean(onDelete) && podeEditarAba('doc-controle');
+  const [deleteDoc, setDeleteDoc] = useState<DocControl | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
   const [search, setSearch] = useState('');
   const [filterType, setFilterType] = useState('');
@@ -605,9 +617,10 @@ export function DocControlScreen({
           docs={filtered}
           onRenew={onAddRenewal ? d => setRenewalDoc(d) : undefined}
           onHistory={onLoadRenewals ? d => setHistoryDoc(d) : undefined}
+          onDelete={podeExcluir ? d => setDeleteDoc(d) : undefined}
         />
       ) : (
-        <GridView docs={filtered} />
+        <GridView docs={filtered} onDelete={podeExcluir ? d => setDeleteDoc(d) : undefined} />
       )}
 
       {isNewDocOpen && (
@@ -623,6 +636,30 @@ export function DocControlScreen({
           onConfirm={handleAddRenewal}
           onClose={() => setRenewalDoc(null)}
         />
+      )}
+
+      {deleteDoc && onDelete && (
+        <ConfirmarExclusao
+          titulo={`Excluir ${deleteDoc.code}?`}
+          ocupado={deleting}
+          onCancelar={() => setDeleteDoc(null)}
+          onConfirmar={async () => {
+            setDeleting(true);
+            const ok = await onDelete(deleteDoc.id, deleteDoc.code);
+            setDeleting(false);
+            if (ok) setDeleteDoc(null);
+          }}
+        >
+          <p><strong className="text-slate-800">{deleteDoc.name}</strong></p>
+          <p>O histórico de renovações deste documento também será apagado. Não dá para desfazer.</p>
+          {(linkedObligations?.[deleteDoc.id] ?? 0) > 0 && (() => {
+            const n = linkedObligations![deleteDoc.id];
+            return n > 1
+              ? <p>{n} condicionantes ligadas a ele ficarão sem vínculo (não são apagadas).</p>
+              : <p>{n} condicionante ligada a ele ficará sem vínculo (não é apagada).</p>;
+          })()}
+          <p>O arquivo anexado continua guardado.</p>
+        </ConfirmarExclusao>
       )}
 
       {historyDoc && (
@@ -642,9 +679,10 @@ interface ListViewProps {
   docs: DocControl[];
   onRenew?: (doc: DocControl) => void;
   onHistory?: (doc: DocControl) => void;
+  onDelete?: (doc: DocControl) => void;
 }
 
-function ListView({ docs, onRenew, onHistory }: ListViewProps) {
+function ListView({ docs, onRenew, onHistory, onDelete }: ListViewProps) {
   return (
     <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
       <div className="overflow-x-auto">
@@ -660,7 +698,7 @@ function ListView({ docs, onRenew, onHistory }: ListViewProps) {
               <th className="text-left px-4 py-2.5 font-semibold text-slate-500 whitespace-nowrap">Renovação</th>
               <th className="text-left px-4 py-2.5 font-semibold text-slate-500 whitespace-nowrap">Responsável</th>
               <th className="text-left px-4 py-2.5 font-semibold text-slate-500 whitespace-nowrap">Arquivo</th>
-              {(onRenew || onHistory) && (
+              {(onRenew || onHistory || onDelete) && (
                 <th className="text-left px-4 py-2.5 font-semibold text-slate-500 whitespace-nowrap">Ações</th>
               )}
             </tr>
@@ -704,7 +742,7 @@ function ListView({ docs, onRenew, onHistory }: ListViewProps) {
                         </a>
                       : <span className="text-slate-300">—</span>}
                   </td>
-                  {(onRenew || onHistory) && (
+                  {(onRenew || onHistory || onDelete) && (
                     <td className="px-4 py-3 whitespace-nowrap">
                       <div className="flex items-center gap-1.5">
                         {onRenew && (
@@ -726,6 +764,18 @@ function ListView({ docs, onRenew, onHistory }: ListViewProps) {
                             <History className="w-3.5 h-3.5" />
                           </button>
                         )}
+                        {onDelete && (
+                          <button
+                            type="button"
+                            onClick={() => onDelete(d)}
+                            title="Excluir documento"
+                            aria-label={`Excluir ${d.code}`}
+                            data-testid="excluir-doc"
+                            className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md border border-transparent hover:border-red-200"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </div>
                     </td>
                   )}
@@ -744,7 +794,7 @@ function ListView({ docs, onRenew, onHistory }: ListViewProps) {
 
 // ─── Grid View ───────────────────────────────────────────────────────────────
 
-function GridView({ docs }: { docs: DocControl[] }) {
+function GridView({ docs, onDelete }: { docs: DocControl[]; onDelete?: (doc: DocControl) => void }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
       {docs.map(d => {
@@ -804,6 +854,17 @@ function GridView({ docs }: { docs: DocControl[] }) {
                   className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 mt-1">
                   <ExternalLink className="w-3 h-3" />Abrir arquivo
                 </a>
+              )}
+              {onDelete && (
+                <button
+                  type="button"
+                  onClick={() => onDelete(d)}
+                  aria-label={`Excluir ${d.code}`}
+                  data-testid="excluir-doc"
+                  className="flex items-center gap-1 text-xs text-slate-400 hover:text-red-600 mt-1"
+                >
+                  <Trash2 className="w-3 h-3" />Excluir
+                </button>
               )}
             </div>
           </div>

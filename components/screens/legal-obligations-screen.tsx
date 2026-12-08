@@ -5,10 +5,12 @@ import {
   ClipboardCheck, Search, Plus, AlertCircle,
   CheckCircle2, Clock, HelpCircle, User, Calendar,
   RefreshCw, Filter, Link2, History, FileText, X,
-  Paperclip, ExternalLink,
+  Paperclip, ExternalLink, Trash2,
 } from 'lucide-react';
 import { LegalObligation, ObligationStatus, ExecutionStatus, ObligationRealization, DocControl } from '@/types';
 import { NewObligationModal } from '@/components/modals/new-obligation-modal';
+import { ConfirmarExclusao } from '@/components/confirmar-exclusao';
+import { useAcesso } from '@/components/auth/acesso-provider';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -385,6 +387,8 @@ interface LegalObligationsScreenProps {
     file?: File | null;
   }) => Promise<void>;
   onLoadRealizations: (obligationId: string) => Promise<ObligationRealization[]>;
+  /** exclui a condicionante; devolve true se saiu mesmo (a tela só fecha a confirmação nesse caso) */
+  onDelete?: (id: string, title: string) => Promise<boolean>;
 }
 
 // ─── Component ───────────────────────────────────────────────────────────────
@@ -397,7 +401,12 @@ export function LegalObligationsScreen({
   onObligationSaved,
   onAddRealization,
   onLoadRealizations,
+  onDelete,
 }: LegalObligationsScreenProps) {
+  const { podeEditarAba } = useAcesso();
+  const podeExcluir = Boolean(onDelete) && podeEditarAba('obrigacoes-legais');
+  const [deleteTarget, setDeleteTarget] = useState<LegalObligation | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [isNewOpen, setIsNewOpen] = useState(false);
   const [registerTarget, setRegisterTarget] = useState<LegalObligation | null>(null);
   const [historyTarget, setHistoryTarget] = useState<LegalObligation | null>(null);
@@ -645,6 +654,18 @@ export function LegalObligationsScreen({
                           >
                             <History className="w-3 h-3" />
                           </button>
+                          {podeExcluir && (
+                            <button
+                              type="button"
+                              onClick={() => setDeleteTarget(o)}
+                              title="Excluir condicionante"
+                              aria-label={`Excluir condicionante ${o.title}`}
+                              data-testid="excluir-condicionante"
+                              className="flex items-center px-2 py-1 text-slate-400 hover:text-red-600 hover:bg-red-50 border border-transparent hover:border-red-200 rounded-lg transition-colors"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -673,6 +694,23 @@ export function LegalObligationsScreen({
           onConfirm={onAddRealization}
           onClose={() => setRegisterTarget(null)}
         />
+      )}
+      {deleteTarget && onDelete && (
+        <ConfirmarExclusao
+          titulo="Excluir condicionante?"
+          ocupado={deleting}
+          onCancelar={() => setDeleteTarget(null)}
+          onConfirmar={async () => {
+            setDeleting(true);
+            const ok = await onDelete(deleteTarget.id, deleteTarget.title);
+            setDeleting(false);
+            if (ok) setDeleteTarget(null);
+          }}
+        >
+          <p><strong className="text-slate-800">{deleteTarget.title}</strong></p>
+          <p>Todo o histórico de realizações dela também será apagado. Não dá para desfazer.</p>
+          <p>O documento ligado a ela (se houver) não é afetado.</p>
+        </ConfirmarExclusao>
       )}
       {historyTarget && (
         <HistoryModal

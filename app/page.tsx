@@ -101,6 +101,8 @@ import {
   saveDocument,
   fetchLegalObligations,
   saveLegalObligation,
+  deleteLegalObligation,
+  deleteDocControl,
   addObligationRealization,
   fetchObligationRealizations,
   fetchDocControlRenewals,
@@ -1213,6 +1215,32 @@ function PortalApp() {
     if (dbObs) setObligations(mapObligations(dbObs));
   }, [showToast, mapObligations]);
 
+  const handleDeleteObligation = useCallback(async (id: string, title: string) => {
+    const result = await deleteLegalObligation(id);
+    if (result.error) {
+      showToast('Não foi possível excluir a condicionante: ' + result.error, 'error');
+      return false;
+    }
+    showToast(`Condicionante "${title}" excluída ✓`);
+    const dbObs = await fetchLegalObligations();
+    if (dbObs) setObligations(mapObligations(dbObs));
+    return true;
+  }, [showToast, mapObligations]);
+
+  const handleDeleteDocument = useCallback(async (id: string, label: string) => {
+    const result = await deleteDocControl(id);
+    if (result.error) {
+      showToast('Não foi possível excluir o documento: ' + result.error, 'error');
+      return false;
+    }
+    showToast(`Documento "${label}" excluído ✓`);
+    // as condicionantes ligadas a ele ficam sem vínculo (o banco faz isso) → recarrega as duas listas
+    const [dbDocs, dbObs] = await Promise.all([fetchDocuments(), fetchLegalObligations()]);
+    if (dbDocs) setDocuments(mapDocuments(dbDocs));
+    if (dbObs) setObligations(mapObligations(dbObs));
+    return true;
+  }, [showToast, mapDocuments, mapObligations]);
+
   const handleAddRealization = useCallback(async (data: {
     obligationId: string;
     doneDate: string;
@@ -1677,6 +1705,11 @@ function PortalApp() {
               onDocumentSaved={handleSaveDocument}
               onAddRenewal={handleAddDocRenewal}
               onLoadRenewals={handleLoadDocRenewals}
+              onDelete={handleDeleteDocument}
+              linkedObligations={obligations.reduce<Record<string, number>>((m, o) => {
+                if (o.docControlId) m[o.docControlId] = (m[o.docControlId] ?? 0) + 1;
+                return m;
+              }, {})}
             />
           )}
           {currentTab === 'obrigacoes-legais' && (
@@ -1686,6 +1719,7 @@ function PortalApp() {
               onObligationSaved={handleSaveObligation}
               onAddRealization={handleAddRealization}
               onLoadRealizations={handleLoadRealizations}
+              onDelete={handleDeleteObligation}
             />
           )}
           {currentTab === 'colaboradores' && <EmployeesScreen />}

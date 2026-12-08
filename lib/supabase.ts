@@ -957,6 +957,31 @@ export async function fetchLegalObligations() {
   return data;
 }
 
+/**
+ * Exclui uma condicionante (o histórico de realizações dela vai junto, por cascata no banco).
+ * O banco só deixa quem pode editar "documentos"; sem permissão o DELETE não apaga nada e não dá erro,
+ * por isso conferimos que 1 linha realmente saiu.
+ */
+export async function deleteLegalObligation(id: string): Promise<{ error: string | null }> {
+  if (!supabase) return { error: 'Supabase não configurado' };
+  const { data, error } = await supabase.from('legal_obligations').delete().eq('id', id).select('id');
+  if (error) { console.error('deleteLegalObligation:', error); return { error: error.message }; }
+  if (!data || data.length === 0) return { error: 'sem permissão para excluir (ou já foi excluída)' };
+  return { error: null };
+}
+
+/**
+ * Exclui um documento/licença. Por cascata no banco: o histórico de renovações vai junto e as condicionantes
+ * ligadas a ele ficam sem vínculo (não são apagadas). O arquivo anexado no Storage é mantido.
+ */
+export async function deleteDocControl(id: string): Promise<{ error: string | null }> {
+  if (!supabase) return { error: 'Supabase não configurado' };
+  const { data, error } = await supabase.from('doc_control').delete().eq('id', id).select('id');
+  if (error) { console.error('deleteDocControl:', error); return { error: error.message }; }
+  if (!data || data.length === 0) return { error: 'sem permissão para excluir (ou já foi excluído)' };
+  return { error: null };
+}
+
 export async function saveLegalObligation(data: {
   title: string;
   description?: string;
