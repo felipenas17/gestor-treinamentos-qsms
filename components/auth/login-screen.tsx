@@ -25,6 +25,12 @@ function emailValido(v: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 }
 
+// "15 minutos" a partir dos segundos que o banco devolve quando trava por tentativas erradas
+function textoEspera(segundos?: number): string {
+  const m = Math.max(1, Math.ceil((segundos ?? 900) / 60));
+  return `${m} minuto${m > 1 ? 's' : ''}`;
+}
+
 function traduzirErro(err: { message?: string; status?: number; code?: string } | null, contexto: Modo): string {
   const msg = (err?.message ?? '').toLowerCase();
   const code = (err?.code ?? '').toLowerCase();
@@ -108,7 +114,9 @@ export function LoginScreen() {
     const { data: conv, error: eConv } = await supabase.rpc('acesso_validar_convite', { p_email: mail, p_codigo: codigo });
     if (eConv) { setErro(traduzirErro(eConv, 'primeiro')); setCarregando(false); return; }
     if (!conv?.ok) {
-      setErro('Convite inválido, vencido ou já usado. Confira o e-mail e o código, ou peça um novo ao Administrador.');
+      setErro(conv?.bloqueado
+        ? `Muitas tentativas com o código errado. Aguarde ${textoEspera(conv.espera_s)} e tente de novo, ou peça um novo código ao Administrador.`
+        : 'Convite inválido, vencido ou já usado. Confira o e-mail e o código, ou peça um novo ao Administrador.');
       setCarregando(false);
       return;
     }
@@ -143,7 +151,9 @@ export function LoginScreen() {
     if (!data?.ok) {
       setErro(data?.motivo === 'senha_fraca'
         ? 'A senha precisa ter 10 caracteres ou mais, com letras e números.'
-        : 'Código inválido, vencido ou já usado. Peça um novo ao Administrador.');
+        : data?.motivo === 'muitas_tentativas'
+          ? `Muitas tentativas com o código errado. Aguarde ${textoEspera(data.espera_s)} e tente de novo, ou peça um novo código ao Administrador.`
+          : 'Código inválido, vencido ou já usado. Peça um novo ao Administrador.');
       return;
     }
     setAviso('Senha alterada. Entre com a senha nova.');
