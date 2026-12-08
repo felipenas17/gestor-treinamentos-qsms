@@ -9,6 +9,8 @@ import {
 import { LoginScreen } from './login-screen';
 import { DesafioMfa } from './mfa';
 import { esquecerLinksTemporarios } from '@/lib/arquivos';
+import { VigiaDeSessao } from './vigia-sessao';
+import { marcarMotivoSaida } from '@/lib/inatividade';
 
 interface AcessoCtx {
   acesso: Acesso;
@@ -18,6 +20,8 @@ interface AcessoCtx {
   podeVerAba: (aba: string) => boolean;
   podeEditarAba: (aba: string) => boolean;
   sair: () => Promise<void>;
+  /** encerra a sessão em TODOS os aparelhos (inclusive este) */
+  sairDeTodos: () => Promise<void>;
   /** busca de novo as permissões (o Administrador pode ter mudado algo) */
   recarregar: () => Promise<void>;
 }
@@ -93,11 +97,17 @@ export function AcessoGate({ children }: { children: React.ReactNode }) {
   const [dados, setDados] = useState<{ uid: string; r: Resultado } | null>(null);
   const [tentativa, setTentativa] = useState(0);
   const ultimaBusca = useRef(0);
+  const saidaPropria = useRef(false); // fui eu (este aparelho) que pedi para sair?
+  const tinhaSessao = useRef(false);
 
   useEffect(() => {
     if (!supabase) return;
     const { data } = supabase.auth.onAuthStateChange((evento, sessao) => {
       if (evento === 'TOKEN_REFRESHED') return;
+      // a sessão caiu sem eu pedir (saiu em outra aba/aparelho, ou o servidor a encerrou): a tela de login explica
+      if (evento === 'SIGNED_OUT' && tinhaSessao.current && !saidaPropria.current) marcarMotivoSaida('encerrada');
+      if (evento === 'SIGNED_OUT') saidaPropria.current = false;
+      tinhaSessao.current = Boolean(sessao);
       setSessaoId(sessao?.user?.id ?? null);
     });
     return () => data.subscription.unsubscribe();
@@ -128,7 +138,17 @@ export function AcessoGate({ children }: { children: React.ReactNode }) {
   const sair = useCallback(async () => {
     if (!supabase) return;
     esquecerLinksTemporarios();
-    await supabase.auth.signOut();
+    saidaPropria.current = true;
+    // só este aparelho: o padrão do supabase-js ('global') derrubaria também os outros
+    await supabase.auth.signOut({ scope: 'local' });
+    setDados(null);
+  }, []);
+
+  const sairDeTodos = useCallback(async () => {
+    if (!supabase) return;
+    esquecerLinksTemporarios();
+    saidaPropria.current = true;
+    await supabase.auth.signOut({ scope: 'global' });
     setDados(null);
   }, []);
 
@@ -152,16 +172,17 @@ export function AcessoGate({ children }: { children: React.ReactNode }) {
       podeVerAba: (aba) => nivelNaAba(acessoOk, aba) !== 'nenhum',
       podeEditarAba: (aba) => nivelNaAba(acessoOk, aba) === 'editar',
       sair,
+      sairDeTodos,
       recarregar,
     };
-  }, [acessoOk, sair, recarregar]);
+  }, [acessoOk, sair, sairDeTodos, recarregar]);
 
   // sem Supabase configurado (desenvolvimento com dados de exemplo): sem porteiro
   if (!supabase) {
     const dev: Acesso = { user_id: 'local', email: 'local@dev', nome: 'Desenvolvimento', perfil: 'admin', ativo: true, modulos: {} };
     const vDev: AcessoCtx = {
       acesso: dev, nivelAba: () => 'editar', nivelModulo: () => 'editar',
-      podeVerAba: () => true, podeEditarAba: () => true, sair: async () => {}, recarregar: async () => {},
+      podeVerAba: () => true, podeEditarAba: () => true, sair: async () => {}, sairDeTodos: async () => {}, recarregar: async () => {},
     };
     return <Ctx.Provider value={vDev}>{children}</Ctx.Provider>;
   }
@@ -216,5 +237,10 @@ export function AcessoGate({ children }: { children: React.ReactNode }) {
     );
   }
 
-  return <Ctx.Provider value={valor!}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider value={valor!}>
+      {children}
+      <VigiaDeSessao onSair={sair} />
+    </Ctx.Provider>
+  );
 }

@@ -11,12 +11,17 @@ export function ConfirmarExclusao({
   titulo,
   children,
   ocupado = false,
+  rotulo = 'Excluir',
+  rotuloOcupado = 'Excluindo…',
   onConfirmar,
   onCancelar,
 }: {
   titulo: string;
   children?: React.ReactNode;
   ocupado?: boolean;
+  /** texto do botão vermelho (padrão "Excluir") */
+  rotulo?: string;
+  rotuloOcupado?: string;
   onConfirmar: () => void;
   onCancelar: () => void;
 }) {
@@ -69,7 +74,7 @@ export function ConfirmarExclusao({
             onClick={onConfirmar}
             className="px-3.5 py-2 rounded-lg bg-red-600 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60"
           >
-            {ocupado ? 'Excluindo…' : 'Excluir'}
+            {ocupado ? rotuloOcupado : rotulo}
           </button>
         </div>
       </div>

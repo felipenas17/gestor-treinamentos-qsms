@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, KeyRound, Loader2, LogOut, ShieldCheck, X } from 'lucide-react';
+import { ChevronDown, KeyRound, Loader2, LogOut, MonitorOff, ShieldCheck, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAcesso } from './acesso-provider';
 import { ModalMfa, useMfaAtiva } from './mfa';
+import { ConfirmarExclusao } from '@/components/confirmar-exclusao';
 import { iniciais, nomeCurto, PERFIS } from '@/lib/acesso';
 
 function TrocarSenhaModal({ onFechar }: { onFechar: () => void }) {
@@ -76,10 +77,12 @@ function TrocarSenhaModal({ onFechar }: { onFechar: () => void }) {
 
 /** Quem está logado + botão Sair (canto direito do cabeçalho). */
 export function MenuUsuario() {
-  const { acesso, sair } = useAcesso();
+  const { acesso, sair, sairDeTodos } = useAcesso();
   const [aberto, setAberto] = useState(false);
   const [trocandoSenha, setTrocandoSenha] = useState(false);
   const [configurandoMfa, setConfigurandoMfa] = useState(false);
+  const [confirmandoSairTodos, setConfirmandoSairTodos] = useState(false);
+  const [saindoTodos, setSaindoTodos] = useState(false);
   const { ativa: mfaAtiva } = useMfaAtiva();
   const raiz = useRef<HTMLDivElement>(null);
 
@@ -141,10 +144,29 @@ export function MenuUsuario() {
           >
             <LogOut className="w-4 h-4 text-slate-500" /> Sair
           </button>
+          <button
+            type="button" role="menuitem" data-testid="menu-sair-todos" onClick={() => { setAberto(false); setConfirmandoSairTodos(true); }}
+            className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
+          >
+            <MonitorOff className="w-4 h-4 text-slate-500" /> Sair de todos os aparelhos
+          </button>
         </div>
       )}
       {trocandoSenha && <TrocarSenhaModal onFechar={() => setTrocandoSenha(false)} />}
       {configurandoMfa && <ModalMfa onFechar={() => setConfigurandoMfa(false)} />}
+      {confirmandoSairTodos && (
+        <ConfirmarExclusao
+          titulo="Sair de todos os aparelhos?"
+          rotulo="Sair de todos"
+          rotuloOcupado="Saindo…"
+          ocupado={saindoTodos}
+          onCancelar={() => setConfirmandoSairTodos(false)}
+          onConfirmar={async () => { setSaindoTodos(true); await sairDeTodos(); }}
+        >
+          <p>Sua conta será desconectada em todos os computadores e celulares, inclusive neste.</p>
+          <p>Use se perdeu um aparelho ou entrou em um computador que não é seu. Depois é só entrar de novo.</p>
+        </ConfirmarExclusao>
+      )}
     </div>
   );
 }

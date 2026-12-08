@@ -3,9 +3,10 @@
 import React, { useState } from 'react';
 import {
   Anchor, Mail, Lock, KeyRound, Eye, EyeOff, ShieldCheck, Loader2, AlertCircle, CheckCircle2,
-  ClipboardCheck, History, UserCog, ArrowLeft,
+  ClipboardCheck, History, UserCog, ArrowLeft, Timer,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { consumirMotivoSaida, MotivoSaida } from '@/lib/inatividade';
 
 type Modo = 'entrar' | 'primeiro' | 'redefinir';
 
@@ -68,15 +69,17 @@ export function LoginScreen() {
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  // por que a pessoa caiu aqui (saída por inatividade / sessão encerrada em outro aparelho); lido uma vez
+  const [motivoSaida, setMotivoSaida] = useState<MotivoSaida | null>(() => consumirMotivoSaida());
 
   const trocarModo = (m: Modo) => {
-    setModo(m); setErro(null); setAviso(null); setSenha(''); setSenha2('');
+    setModo(m); setErro(null); setAviso(null); setMotivoSaida(null); setSenha(''); setSenha2('');
   };
 
   const entrar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supabase || carregando) return;
-    setErro(null); setAviso(null);
+    setErro(null); setAviso(null); setMotivoSaida(null);
     if (!emailValido(email)) { setErro('Digite um e-mail válido.'); return; }
     if (!senha) { setErro('Digite a senha.'); return; }
     setCarregando(true);
@@ -303,6 +306,16 @@ export function LoginScreen() {
               </>
             )}
 
+            {motivoSaida && (
+              <div role="status" data-testid="motivo-saida" className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-950/40 px-3 py-2.5 text-sm text-amber-200">
+                <Timer className="w-4 h-4 mt-0.5 shrink-0 text-amber-400" />
+                <span>
+                  {motivoSaida === 'inatividade'
+                    ? 'Você foi desconectado por inatividade. Entre de novo para continuar.'
+                    : 'Sua sessão foi encerrada (por exemplo, você saiu em outra tela ou em outro aparelho). Entre de novo para continuar.'}
+                </span>
+              </div>
+            )}
             {erro && (
               <div role="alert" className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-950/40 px-3 py-2.5 text-sm text-red-200">
                 <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-red-400" />
