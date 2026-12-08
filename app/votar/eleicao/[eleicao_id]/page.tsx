@@ -77,6 +77,7 @@ export default function VotarEleicaoPage() {
     const cpfDigits = cpf.replace(/\D/g, '');
     if (cpfDigits.length !== 11) { setErrorMsg('Informe o CPF completo (11 dígitos).'); return; }
     if (!nome.trim()) { setErrorMsg('Informe seu nome completo.'); return; }
+    if (nome.trim().split(/\s+/).length < 2) { setErrorMsg('Informe nome e sobrenome.'); return; }
 
     setErrorMsg('');
     setStep('identifying_loading');
@@ -188,13 +189,13 @@ export default function VotarEleicaoPage() {
           {/* Nome */}
           <div>
             <label className="block text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-1.5">
-              Nome completo
+              Nome e sobrenome
             </label>
             <div className="relative">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
                 type="text"
-                placeholder="Como está no cadastro"
+                placeholder="Como está no cadastro da empresa"
                 value={nome}
                 onChange={e => setNome(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') identify(); }}
@@ -269,7 +270,7 @@ export default function VotarEleicaoPage() {
       <StatusCard
         icon={<XCircle className="w-16 h-16 text-red-500" />}
         title="Nome não confere"
-        message="O nome informado não corresponde ao cadastro. Digite seu nome completo exatamente como está registrado na empresa."
+        message="O nome informado não corresponde ao cadastro. Digite seu nome e sobrenome como estão registrados na empresa (o primeiro nome precisa ser igual)."
         color="red"
         onBack={() => setStep('identifying')}
       />
