@@ -100,6 +100,7 @@ import {
   saveOverallScore,
   fetchDocuments,
   saveDocument,
+  updateDocument,
   fetchLegalObligations,
   saveLegalObligation,
   deleteLegalObligation,
@@ -121,7 +122,7 @@ import {
   type ComplianceDelta,
 } from '@/lib/supabase';
 
-import { Employee, Procedure, TrainingRecord, Assessment, RespondentStatus, ChartProjectionMetric, DocControl, LegalObligation, ExecutionStatus, ObligationRealization, DocControlRenewal, RenewalStatus, NonConformity, GlobalComplianceScore, ModuleScore, AlertItem, NCStatusHistoryEntry, SstProgram } from '@/types';
+import { Employee, Procedure, TrainingRecord, Assessment, RespondentStatus, ChartProjectionMetric, DocControl, DocControlInput, LegalObligation, ExecutionStatus, ObligationRealization, DocControlRenewal, RenewalStatus, NonConformity, GlobalComplianceScore, ModuleScore, AlertItem, NCStatusHistoryEntry, SstProgram } from '@/types';
 import { CertificateRecord } from '@/components/screens/certificates-screen';
 import { alertasMatriz, calcularScoreMatriz, hojeSP, type MatrizDados } from '@/lib/matriz-documentos';
 import { alertasSst, calcularScoreSst, chaveProgramaSst } from '@/lib/sst-programas';
@@ -328,11 +329,13 @@ function PortalApp() {
     documents.forEach((d) => {
       if (d.expiryDate && d.docStatus && d.docStatus !== 'Vigente') {
         const days = Math.floor((new Date(d.expiryDate).getTime() - now.getTime()) / 86400000);
-        if (days <= 60) {
+        // documento com avisos próprios aparece assim que entra na janela dele (pode ser bem antes de 60 dias)
+        const comPrazoProprio = d.entryLeadDays != null || (d.alertDays?.length ?? 0) > 0;
+        if (days <= 60 || comPrazoProprio) {
           alerts.push({
             id: d.id, module: 'Documentos', label: d.name,
             daysUntilExpiry: days,
-            severity: days < 0 ? 'expired' : days <= 30 ? 'critical' : 'warning',
+            severity: days < 0 ? 'expired' : days <= 30 || d.docFase === 'Dar entrada' ? 'critical' : 'warning',
           });
         }
       }
@@ -607,6 +610,9 @@ function PortalApp() {
       expiryDate: d.expiry_date || null,
       renewalMonths: d.renewal_months ?? 12,
       docStatus: d.doc_status || 'Indefinido',
+      docFase: d.doc_fase || 'Indefinido',
+      entryLeadDays: d.entry_lead_days ?? null,
+      alertDays: Array.isArray(d.alert_days) ? d.alert_days : [],
       renewalStatus: (d.renewal_status || 'Não iniciado') as RenewalStatus,
       responsible: d.responsible || null,
       fileUrl: d.file_url || null,
@@ -1187,11 +1193,7 @@ function PortalApp() {
     if (dbProcs) setProcedures(mapProcedures(dbProcs));
   }, [showToast]);
 
-  const handleSaveDocument = useCallback(async (data: {
-    code: string; name: string; docType: string; issuingBody?: string;
-    issueDate?: string; expiryDate?: string; renewalMonths?: number;
-    responsible?: string; notes?: string; file?: File | null; base?: string;
-  }) => {
+  const handleSaveDocument = useCallback(async (data: DocControlInput) => {
     const result = await saveDocument(data);
     if (result.error) {
       showToast('Erro ao salvar documento: ' + result.error, 'error');
@@ -1199,6 +1201,18 @@ function PortalApp() {
     }
     showToast(`Documento ${data.code} cadastrado ✓`);
     // Reload from DB to get trigger-computed status
+    const dbDocs = await fetchDocuments();
+    if (dbDocs) setDocuments(mapDocuments(dbDocs));
+  }, [showToast, mapDocuments]);
+
+  const handleUpdateDocument = useCallback(async (id: string, data: DocControlInput) => {
+    const result = await updateDocument(id, data);
+    if (result.error) {
+      showToast('Não foi possível salvar as alterações: ' + result.error, 'error');
+      return;
+    }
+    showToast(`Documento ${data.code} atualizado ✓`);
+    // recarrega para trazer o status e a fase calculados pelo banco
     const dbDocs = await fetchDocuments();
     if (dbDocs) setDocuments(mapDocuments(dbDocs));
   }, [showToast, mapDocuments]);
@@ -1280,6 +1294,8 @@ function PortalApp() {
     notes?: string;
     renewalStatus: string;
     file?: File | null;
+    newIssueDate?: string;
+    newExpiryDate?: string;
   }) => {
     const result = await addDocControlRenewal(data);
     if (result.error) {
@@ -1707,6 +1723,7 @@ function PortalApp() {
             <DocControlScreen
               documents={documents}
               onDocumentSaved={handleSaveDocument}
+              onDocumentUpdated={handleUpdateDocument}
               onAddRenewal={handleAddDocRenewal}
               onLoadRenewals={handleLoadDocRenewals}
               onDelete={handleDeleteDocument}

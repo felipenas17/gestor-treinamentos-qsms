@@ -19,6 +19,8 @@ export type ProcedureStatus = 'Ativo' | 'Em Revisão' | 'Arquivado';
 export type DocRevisionStatus = 'Vigente' | 'Para Revisão' | 'Vencido' | 'Indefinido';
 export type DocStatus = 'Vigente' | 'Para Renovar' | 'Vencido' | 'Indefinido';
 export type RenewalStatus = 'Não iniciado' | 'Em processo' | 'Aguardando aprovação' | 'Concluído';
+/** Fase do documento dentro do ciclo de renovação (calculada no banco, todo dia). */
+export type DocFase = 'Indefinido' | 'Vigente' | 'Avisar' | 'Dar entrada' | 'Em renovação' | 'Vencido';
 
 export interface DocControl {
   id: string;
@@ -30,11 +32,34 @@ export interface DocControl {
   expiryDate?: string | null;
   renewalMonths?: number;
   docStatus?: DocStatus;
+  /** Fase atual: Vigente · Avisar · Dar entrada · Em renovação · Vencido */
+  docFase?: DocFase;
+  /** "Dar entrada com X dias antes do vencimento" (null = não definido) */
+  entryLeadDays?: number | null;
+  /** "Avisar com X dias antes do vencimento" (vazio = regra padrão de 90 dias) */
+  alertDays?: number[];
   renewalStatus: RenewalStatus;
   responsible?: string | null;
   fileUrl?: string | null;
   notes?: string | null;
   base?: string | null;
+}
+
+/** Dados de um documento ao cadastrar ou editar (tela → banco). */
+export interface DocControlInput {
+  code: string;
+  name: string;
+  docType: string;
+  issuingBody?: string;
+  issueDate?: string;
+  expiryDate?: string;
+  renewalMonths?: number;
+  responsible?: string;
+  notes?: string;
+  file?: File | null;
+  base?: string;
+  entryLeadDays?: number | null;
+  alertDays?: number[];
 }
 
 export interface DocControlRenewal {

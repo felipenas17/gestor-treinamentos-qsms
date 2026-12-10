@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { MatrizDados, MatrizDoc, MatrizRegistro, MatrizRegra } from '@/lib/matriz-documentos';
-import type { SstProgram } from '@/types';
+import type { SstProgram, DocControlInput } from '@/types';
 import { nivelNoModulo, type Acesso } from '@/lib/acesso';
 import { TABELA_ESCRITA } from '@/lib/acesso-tabelas';
 
@@ -894,39 +894,41 @@ export async function fetchRevisionHistory(procedureId: string): Promise<Revisio
   return (data ?? []) as RevisionHistoryEntry[];
 }
 
-export async function saveDocument(data: {
-  code: string;
-  name: string;
-  docType: string;
-  issuingBody?: string;
-  issueDate?: string;
-  expiryDate?: string;
-  renewalMonths?: number;
-  responsible?: string;
-  fileUrl?: string;
-  notes?: string;
-  file?: File | null;
-  base?: string;
-}) {
+/** Envia o arquivo de um documento para o Storage. Devolve a URL, ou null se o envio falhar. */
+async function enviarArquivoDocumento(code: string, file: File, nomeUnico: boolean): Promise<string | null> {
+  if (!supabase) return null;
+  const ext = file.name.split('.').pop() || 'pdf';
+  const safeName = code.replace(/[^a-zA-Z0-9-]/g, '_');
+  // Ao trocar o arquivo de um documento já cadastrado o nome é novo, para não servir a versão antiga guardada em cache.
+  const path = `institutional-docs/${safeName}${nomeUnico ? `-${Date.now()}` : ''}.${ext}`;
+  const { error: uploadError } = await supabase.storage
+    .from('procedure-docs')
+    .upload(path, file, { upsert: true, contentType: file.type || 'application/pdf' });
+  if (uploadError) {
+    console.warn('enviarArquivoDocumento: upload falhou', uploadError);
+    return null;
+  }
+  const { data: urlData } = supabase.storage.from('procedure-docs').getPublicUrl(path);
+  return urlData.publicUrl;
+}
+
+/** Campos de ciclo/avisos gravados junto com o documento (a fase é calculada pelo banco) */
+function camposCiclo(data: DocControlInput) {
+  return {
+    entry_lead_days: data.entryLeadDays ?? null,
+    alert_days: data.alertDays ?? [],
+  };
+}
+
+export async function saveDocument(data: DocControlInput & { fileUrl?: string }) {
   if (!supabase) return { error: 'Supabase não configurado' };
 
   // Upload do arquivo para o Storage
   let fileUrl = data.fileUrl ?? null;
   if (data.file) {
-    const ext = data.file.name.split('.').pop() || 'pdf';
-    const safeName = data.code.replace(/[^a-zA-Z0-9-]/g, '_');
-    const path = `institutional-docs/${safeName}.${ext}`;
-    const { error: uploadError } = await supabase.storage
-      .from('procedure-docs')
-      .upload(path, data.file, { upsert: true, contentType: data.file.type || 'application/pdf' });
-    if (!uploadError) {
-      const { data: urlData } = supabase.storage
-        .from('procedure-docs')
-        .getPublicUrl(path);
-      fileUrl = urlData.publicUrl;
-    } else {
-      console.warn('saveDocument: upload falhou, documento será salvo sem arquivo', uploadError);
-    }
+    const url = await enviarArquivoDocumento(data.code, data.file, false);
+    if (url) fileUrl = url;
+    else console.warn('saveDocument: upload falhou, documento será salvo sem arquivo');
   }
 
   const { error } = await supabase.from('doc_control').insert({
@@ -941,8 +943,43 @@ export async function saveDocument(data: {
     file_url: fileUrl,
     notes: data.notes || null,
     base: data.base || null,
+    ...camposCiclo(data),
   });
   return { error: error?.message ?? null };
+}
+
+/**
+ * Edita um documento já cadastrado. Sem arquivo novo, o arquivo atual é mantido.
+ * O banco recalcula status e fase sozinho (gatilho). Sem permissão, o UPDATE não grava nada e não dá erro,
+ * por isso conferimos que 1 linha realmente foi alterada.
+ */
+export async function updateDocument(id: string, data: DocControlInput): Promise<{ error: string | null }> {
+  if (!supabase) return { error: 'Supabase não configurado' };
+
+  const patch: Record<string, unknown> = {
+    code: data.code,
+    name: data.name,
+    doc_type: data.docType,
+    issuing_body: data.issuingBody || null,
+    issue_date: data.issueDate || null,
+    expiry_date: data.expiryDate || null,
+    renewal_months: data.renewalMonths ?? 12,
+    responsible: data.responsible || null,
+    notes: data.notes || null,
+    base: data.base || null,
+    ...camposCiclo(data),
+  };
+
+  if (data.file) {
+    const url = await enviarArquivoDocumento(data.code, data.file, true);
+    if (!url) return { error: 'não foi possível enviar o arquivo — nada foi alterado' };
+    patch.file_url = url;
+  }
+
+  const { data: linhas, error } = await supabase.from('doc_control').update(patch).eq('id', id).select('id');
+  if (error) { console.error('updateDocument:', error); return { error: error.message }; }
+  if (!linhas || linhas.length === 0) return { error: 'sem permissão para editar (ou o documento foi excluído)' };
+  return { error: null };
 }
 
 // ─── Obrigações Legais ───────────────────────────────────────────────────────
@@ -1315,6 +1352,9 @@ export async function addDocControlRenewal(data: {
   notes?: string;
   renewalStatus: string;
   file?: File | null;
+  /** Só ao concluir a renovação: datas do novo ciclo (o documento volta a contar a partir delas) */
+  newIssueDate?: string;
+  newExpiryDate?: string;
 }) {
   if (!supabase) return { error: 'Supabase não configurado' };
 
@@ -1336,22 +1376,42 @@ export async function addDocControlRenewal(data: {
     }
   }
 
+  const novoCiclo = data.renewalStatus === 'Concluído' && Boolean(data.newExpiryDate);
+  const fmt = (iso: string) => iso.split('-').reverse().join('/');
+  const notaCiclo = novoCiclo
+    ? `Novo ciclo: ${data.newIssueDate ? `emissão ${fmt(data.newIssueDate)} · ` : ''}vencimento ${fmt(data.newExpiryDate as string)}`
+    : null;
+  const notas = [data.notes?.trim(), notaCiclo].filter(Boolean).join('\n') || null;
+
   const { error: insErr } = await supabase.from('doc_control_renewals').insert({
     doc_control_id: data.docControlId,
     event_date: data.eventDate,
-    notes: data.notes || null,
+    notes: notas,
     file_url: fileUrl,
     file_name: fileName,
     renewal_status: data.renewalStatus,
   });
   if (insErr) return { error: insErr.message };
 
-  // Atualiza renewal_status na tabela pai
-  const { error: statusErr } = await supabase
+  // Atualiza o documento: etapa da renovação e, ao concluir, as datas do novo ciclo
+  // (a etapa volta para "Não iniciado" e o banco recalcula status e fase)
+  const patch: Record<string, unknown> = novoCiclo
+    ? {
+        ...(data.newIssueDate ? { issue_date: data.newIssueDate } : {}),
+        expiry_date: data.newExpiryDate,
+        renewal_status: 'Não iniciado',
+      }
+    : { renewal_status: data.renewalStatus };
+
+  const { data: linhas, error: statusErr } = await supabase
     .from('doc_control')
-    .update({ renewal_status: data.renewalStatus })
-    .eq('id', data.docControlId);
-  if (statusErr) console.warn('addDocControlRenewal: status update falhou', statusErr);
+    .update(patch)
+    .eq('id', data.docControlId)
+    .select('id');
+  if (statusErr || !linhas || linhas.length === 0) {
+    console.warn('addDocControlRenewal: atualização do documento falhou', statusErr);
+    return { error: `o evento foi registrado no histórico, mas o documento não foi atualizado${statusErr ? ` (${statusErr.message})` : ''}` };
+  }
 
   return { error: null };
 }

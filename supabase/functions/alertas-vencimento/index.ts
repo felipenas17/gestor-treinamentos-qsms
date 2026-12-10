@@ -12,6 +12,9 @@
  *
  * Teste sem enviar nada: chamar com ?dry=1 (devolve o que seria enviado).
  *
+ * Controle Documental: cada documento pode ter seus próprios avisos (alert_days) e prazo de entrada na renovação
+ * (entry_lead_days) — ver avaliarDoc(). Documento sem isso mantém a regra padrão (30/15/7 dias e no vencimento).
+ *
  * Agendamento: pg_cron chama esta função todo dia às 11:00 UTC (08:00 BRT) — ver
  * supabase/migrations/20261201_alertas_vencimento_cron.sql
  */
@@ -48,6 +51,34 @@ function daysUntil(dateStr: string | null | undefined): number | null {
 function shouldAlert(d: number): boolean {
   if (d >= 0) return d === 0 || d === 7 || d === 15 || d === 30;
   return d === -1 || d % 7 === 0; // dia seguinte ao vencimento + semanalmente
+}
+
+/**
+ * Controle Documental: decide se hoje é dia de avisar sobre este documento e por quê.
+ *  · Documento sem avisos configurados → regra padrão (shouldAlert), como sempre foi.
+ *  · Documento com avisos próprios → avisa só nos dias escolhidos (alert_days), no prazo de entrada
+ *    (entry_lead_days) e no dia do vencimento; passado o prazo de entrada sem a renovação começar, lembra toda semana.
+ *    Com a renovação em andamento ("Em processo" / "Aguardando aprovação") não avisa antes do vencimento.
+ *  · Depois de vencido, segue a regra padrão (dia seguinte e toda semana).
+ */
+function avaliarDoc(doc: any, d: number): { alertar: boolean; motivo?: string } {
+  const entrada: number | null = doc.entry_lead_days ?? null;
+  const avisos: number[] = Array.isArray(doc.alert_days) ? doc.alert_days : [];
+  if (entrada === null && avisos.length === 0) return { alertar: shouldAlert(d) };
+  if (d < 0) return { alertar: shouldAlert(d) };
+
+  const emAndamento = doc.renewal_status === 'Em processo' || doc.renewal_status === 'Aguardando aprovação';
+  if (emAndamento) return { alertar: false };
+
+  if (entrada !== null && d === entrada) {
+    return { alertar: true, motivo: entrada === 0 ? 'hoje é o último dia para dar entrada na renovação' : `prazo para dar entrada na renovação (${entrada} dias antes)` };
+  }
+  if (avisos.includes(d)) return { alertar: true, motivo: `aviso de ${d} dias antes do vencimento` };
+  if (entrada !== null && d < entrada && (entrada - d) % 7 === 0) {
+    return { alertar: true, motivo: `prazo de entrada passou há ${entrada - d} dias e a renovação ainda não começou` };
+  }
+  if (d === 0) return { alertar: true };
+  return { alertar: false };
 }
 
 async function sendEmail(to: string, subject: string, html: string, dry = false): Promise<Envio> {
@@ -252,7 +283,7 @@ Deno.serve(async (req) => {
     // ── 2. Controle Documental ────────────────────────────────────────────────
     const { data: docs, error: dErr } = await supabase
       .from('doc_control')
-      .select('id, code, name, expiry_date, base')
+      .select('id, code, name, expiry_date, base, entry_lead_days, alert_days, renewal_status')
       .not('expiry_date', 'is', null);
 
     if (dErr) {
@@ -261,11 +292,13 @@ Deno.serve(async (req) => {
 
     for (const doc of (docs || []) as any[]) {
       const d = daysUntil(doc.expiry_date);
-      if (d === null || !shouldAlert(d)) continue;
+      if (d === null) continue;
+      const { alertar, motivo } = avaliarDoc(doc, d);
+      if (!alertar) continue;
       docDigest.push({
         label: `${doc.code} — ${doc.name}`,
         d,
-        extra: doc.base || undefined,
+        extra: [doc.base, motivo].filter(Boolean).join(' · ') || undefined,
       });
     }
 
